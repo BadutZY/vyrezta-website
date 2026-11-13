@@ -278,6 +278,9 @@
 [data-theme='dark'] .ms-path .route { stroke: var(--cream); stroke-opacity: 0.5; }
 .ms-path .line { stroke: var(--accent-hot); stroke-width: 2.6; }
 .ms-path .glow { stroke: var(--red); stroke-width: 9; opacity: 0.28; filter: blur(3.5px); }
+/* garis merah tergambar sekali; tingginya dibuka mengikuti penjelajah (diatur dari JS). Lebih lebar 20px kiri-kanan agar glow tidak terpotong. */
+.ms-drawn { position: absolute; left: -20px; top: 0; width: calc(100% + 40px); height: 0; overflow: hidden; z-index: 0; pointer-events: none; contain: layout paint style; }
+.ms-drawn .ms-path { left: 20px; }
 
 .ms-year { position: relative; z-index: 1; }
 .ms-yh { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 14px; margin: 30px 0 22px; }
@@ -345,7 +348,7 @@
 .ms-row.on::before { transform: scaleX(1); }
 
 /* kartu: tersembunyi sampai penjelajah tiba, lalu tumbuh dari titiknya */
-.ms-card { visibility: hidden; opacity: 0; filter: blur(6px); transform: translate3d(var(--from, 34px), 0, 0) scale(0.9); will-change: transform, opacity;
+.ms-card { visibility: hidden; opacity: 0; filter: blur(6px); transform: translate3d(var(--from, 34px), 0, 0) scale(0.9);
   transition: opacity 0.35s var(--ease), transform 0.6s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.4s var(--ease), visibility 0s 0.6s; }
 .ms-row.l .ms-card { --from: 34px; transform-origin: right center; }
 .ms-row.r .ms-card { --from: -34px; transform-origin: left center; }
@@ -371,6 +374,9 @@
   .ms-row.l::before, .ms-row.r::before { left: 11px; width: 24px; transform-origin: left center; background: linear-gradient(90deg, var(--accent-hot), color-mix(in srgb, var(--accent-hot) 20%, transparent)); }
   .ms-row.l .ms-card, .ms-row.r .ms-card { --from: 24px; transform-origin: left center; }
   .ms-trav { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  /* HP: kartu muncul tanpa blur (filter animasi per kartu berat); fade + geser + zoom tetap ada */
+  .ms-card { filter: none; transition: opacity 0.3s var(--ease), transform 0.5s cubic-bezier(0.22, 1.25, 0.36, 1), visibility 0s 0.5s; }
+  .ms-row.on .ms-card { transition-delay: 0.04s, 0.04s, 0s; }
 }
 
 /* polaroid */
@@ -427,6 +433,17 @@
   .ms-row .ms-card, .ms-row.l .ms-card, .ms-row.r .ms-card { width: auto; margin-left: 34px; flex-direction: row; }
   .ms-row.l .ms-dot, .ms-row.r .ms-dot, .ms-dot.end { left: 11px; }
   .pol { width: 82px; }
+}
+/* modal foto polaroid: lebih kecil & ringan di HP */
+@media (max-width: 760px) {
+  .lb { padding: 16px; background: rgba(20, 5, 4, 0.9); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .lb-pol { min-width: 0; padding: 9px 9px 36px; box-shadow: 0 18px 32px -16px rgba(0, 0, 0, 0.8); }
+  .lb-photo { max-width: min(calc(100vw - 90px), 250px); max-height: min(38svh, 320px); }
+  .lb-img { width: min(54vw, 210px); }
+  .lb-pol > span { bottom: 8px; font-size: 19px; }
+  .lb-in h4 { margin-top: 14px; font-size: 19px; }
+  .lb-in small { font-size: 10px; }
+  .lb-x { width: 34px; height: 34px; right: -8px; top: -12px; }
 }
 @media (max-width: 560px) {
   .ab-facts-list { grid-template-columns: 1fr; }

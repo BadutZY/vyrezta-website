@@ -81,9 +81,11 @@ h2 em { font-style: normal; color: var(--accent); }
   background: radial-gradient(55% 45% at 78% 28%, color-mix(in srgb, var(--peach) 55%, transparent), transparent 70%);
 }
 [data-theme='dark'] .hero::after { background: radial-gradient(50% 45% at 72% 35%, rgba(168, 0, 0, 0.35), transparent 70%); }
-.contours { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; transform: translate(calc(var(--mx) * -18px), calc(var(--my) * -12px)); transition: transform 0.3s ease-out; }
-.contours path { fill: none; stroke: var(--brick); stroke-opacity: 0.2; stroke-width: 1; animation: contour 14s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.8s); transform-origin: 900px 420px; }
-[data-theme='dark'] .contours path { stroke: var(--peach); stroke-opacity: 0.12; }
+.contours { position: absolute; inset: 0; z-index: 0; transform: translate(calc(var(--mx) * -18px), calc(var(--my) * -12px)); transition: transform 0.3s ease-out; contain: layout paint; }
+/* Animasi dijalankan di level lapisan SVG (transform = dikerjakan GPU), bukan di tiap path. */
+.contour-layer { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 56% 47%; will-change: transform; animation: contour 14s ease-in-out infinite alternate; animation-delay: calc(var(--l) * -3.5s); }
+.contour-layer path { fill: none; stroke: var(--brick); stroke-opacity: 0.2; stroke-width: 1; }
+[data-theme='dark'] .contour-layer path { stroke: var(--peach); stroke-opacity: 0.12; }
 @keyframes contour { from { transform: scale(0.985) rotate(-0.6deg); } to { transform: scale(1.02) rotate(0.6deg); } }
 .hero-bgmark { position: absolute; right: -6%; top: 6%; width: min(62vw, 880px); height: auto; z-index: 0; opacity: 0.07; transform: translate(calc(var(--mx) * 26px), calc(var(--my) * 18px)); transition: transform 0.4s ease-out; filter: grayscale(1); mix-blend-mode: multiply; }
 [data-theme='dark'] .hero-bgmark { mix-blend-mode: screen; opacity: 0.06; }
@@ -123,7 +125,12 @@ h2 em { font-style: normal; color: var(--accent); }
 @keyframes revealUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes revealCircle { from { clip-path: circle(0% at 100% 100%); } to { clip-path: circle(150% at 100% 100%); } }
 @keyframes revealSlash { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 150% 0, 100% 100%, 0 100%); } }
-@keyframes slideLeave { from { transform: scale(1); filter: brightness(1); } to { transform: scale(1.07) translateY(-2%); filter: brightness(0.45); } }
+@keyframes slideLeave { from { transform: scale(1); } to { transform: scale(1.07) translateY(-2%); } }
+/* meredup lewat lapisan hitam (opacity = dikerjakan GPU) menggantikan filter: brightness() yang berat */
+.slide.prev::after { content: ''; position: absolute; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: slideDim 1.3s cubic-bezier(0.65, 0, 0.2, 1) both; }
+@keyframes slideDim { from { opacity: 0; } to { opacity: 0.55; } }
+.slide.on, .slide.prev { will-change: clip-path, transform; }
+.slide.on img { will-change: transform; }
 /* kilau cahaya tipis yang lewat setiap pergantian foto */
 .slide-sweep { position: absolute; top: -10%; bottom: -10%; left: -40%; width: 40%; z-index: 4; pointer-events: none; transform: translateX(-120%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255, 238, 220, 0.34), transparent); animation: slideSweep 1.3s cubic-bezier(0.65, 0, 0.2, 1) 0.1s both; }
 @keyframes slideSweep { to { transform: translateX(420%) skewX(-18deg); } }
@@ -166,6 +173,9 @@ h2 em { font-style: normal; color: var(--accent); }
 .flame i:nth-child(1) { height: 60%; animation-delay: -0.3s; } .flame i:nth-child(2) { height: 88%; animation-delay: -1s; } .flame i:nth-child(3) { height: 100%; animation-delay: -1.7s; } .flame i:nth-child(4) { height: 80%; animation-delay: -0.6s; } .flame i:nth-child(5) { height: 58%; animation-delay: -1.3s; }
 @keyframes flick { 0%, 100% { transform: scaleY(1) skewX(0); } 40% { transform: scaleY(0.82) skewX(3deg); } 70% { transform: scaleY(1.1) skewX(-3deg); } }
 
+/* hero di luar layar: hentikan semua animasi (hemat baterai & CPU/GPU) */
+.hero.off *, .hero.off *::before, .hero.off *::after { animation-play-state: paused !important; }
+
 /* side */
 .hero-side { position: absolute; right: 0; top: 6%; width: min(300px, 21vw); z-index: 3; display: grid; gap: 12px; opacity: 0; translate: 0 30px; transition: opacity 1s var(--ease) 0.9s, translate 1s var(--ease) 0.9s; }
 .hero.ready .hero-side { opacity: 1; translate: 0 0; }
@@ -177,6 +187,18 @@ h2 em { font-style: normal; color: var(--accent); }
 .scroll-hint { justify-self: start; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; font: 800 10px var(--body); letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-2); }
 .scroll-hint .down { transform: rotate(180deg); animation: nudge 1.6s ease-in-out infinite; color: var(--accent-hot); }
 @keyframes nudge { 50% { translate: 0 -5px; } }
+
+/* ---- HP / tablet: tampilan tetap sama, tapi tanpa filter blur & blend-mode yang berat ---- */
+@media (max-width: 1100px), (hover: none) {
+  /* api: blur(14px) pada elemen yang terus bergerak = di-blur ulang tiap frame. Diganti gradasi radial lembut. */
+  .flame { filter: none; }
+  .flame i {
+    background: radial-gradient(ellipse 64% 100% at 50% 100%, var(--red) 0%, color-mix(in srgb, var(--brick) 85%, transparent) 36%, color-mix(in srgb, var(--peach) 50%, transparent) 60%, transparent 80%);
+    opacity: 0.85; will-change: transform;
+  }
+  /* mix-blend-mode memaksa komposit ulang dengan latar yang bergerak di setiap frame */
+  .hero-bgmark { mix-blend-mode: normal; }
+}
 
 @media (max-width: 1100px) {
   .hero { align-items: flex-start; }

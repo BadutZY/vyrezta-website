@@ -155,7 +155,10 @@ export function usePresence(active, ms = 320) {
   return [active || mounted, !active && mounted];
 }
 
-/** Progres scroll 0..1 untuk seluruh halaman. */
+/**
+ * Progres scroll 0..1. (Tidak dipakai App lagi: setState di setiap frame scroll membuat SELURUH halaman
+ * dirender ulang puluhan kali per detik dan terasa patah-patah di HP. Gunakan useScrolled / ScrollUi.)
+ */
 export function useScrollProgress() {
   const [p, setP] = useState(0);
   const [y, setY] = useState(0);
@@ -179,6 +182,30 @@ export function useScrollProgress() {
     };
   }, []);
   return [p, y];
+}
+
+/**
+ * true saat halaman sudah di-scroll melewati `threshold` px.
+ * State HANYA berubah saat melewati ambang (bukan di setiap frame), jadi scroll tidak memicu render ulang.
+ */
+export function useScrolled(threshold = 30) {
+  const [scrolled, setScrolled] = useState(() => typeof scrollY !== 'undefined' && scrollY > threshold);
+  useEffect(() => {
+    let raf = 0;
+    let cur = scrollY > threshold;
+    const on = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const v = scrollY > threshold;
+        if (v !== cur) { cur = v; setScrolled(v); }
+      });
+    };
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, [threshold]);
+  return scrolled;
 }
 
 /** Section yang sedang aktif (scrollspy). */

@@ -612,7 +612,7 @@ function buildRoute(anchors, wander, { band, amp }) {
 }
 
 /** Tabel sampel jalur (panjang, x, y) untuk pencarian cepat tanpa memanggil DOM tiap frame. */
-function sampleRoute(pathEl, step = 3) {
+function sampleRoute(pathEl, step = 4) {
   const total = pathEl.getTotalLength();
   const n = Math.max(2, Math.ceil(total / step));
   const ls = new Float32Array(n + 1);
@@ -658,8 +658,8 @@ function Milestone() {
   const dots = useRef([]);
   const yearEls = useRef([]);
   const ghostRef = useRef(null);
-  const lineRef = useRef(null);
-  const glowRef = useRef(null);
+  const drawnRef = useRef(null); // pembungkus garis merah: dibuka dengan mengubah tingginya (tanpa menggambar ulang SVG)
+  const sigRef = useRef('');
   const travRef = useRef(null);
   const table = useRef(null); // { ls, xs, ys, total, n, dotLen[], yearLen[] }
   const anim = useRef({ cur: 0, target: 0 });
@@ -702,6 +702,10 @@ function Milestone() {
     const band = mobile ? [5, 27] : [W * 0.4, W * 0.78];
     const amp = mobile ? 6 : clamp(W * 0.05, 16, 62);
     const start = [pts[0][0], 0];
+    // Ukuran tidak berubah (mis. bilah alamat HP naik/turun saat scroll) -> jangan bangun ulang jalur.
+    const sig = [mobile ? 1 : 0, W | 0, wr.height | 0, ...pts.map((p) => `${p[0] | 0},${p[1] | 0}`)].join('|');
+    if (sig === sigRef.current) return;
+    sigRef.current = sig;
     const d = buildRoute([start, ...pts], wander, { band, amp });
     const yearYs = yearEls.current.map((el) => {
       if (!el) return 0;
@@ -715,10 +719,9 @@ function Milestone() {
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(wrapRef.current);
-    addEventListener('resize', measure);
     document.fonts?.ready.then(measure);
     const t = setTimeout(measure, 600);
-    return () => { ro?.disconnect(); removeEventListener('resize', measure); clearTimeout(t); };
+    return () => { ro?.disconnect(); clearTimeout(t); };
   }, [measure]);
 
   // Sampling jalur setiap kali bentuknya berubah
@@ -739,21 +742,26 @@ function Milestone() {
     let raf = 0;
     let last = 0;
 
+    let lastH = -1;
+    let reachedN = 0;
+    let yearsN = 0;
     const paint = () => {
       const T = table.current;
       if (!T) return;
       const l = S.cur;
-      const dash = `${l.toFixed(1)} ${(T.total + 80).toFixed(1)}`;
-      lineRef.current?.setAttribute('stroke-dasharray', dash);
-      glowRef.current?.setAttribute('stroke-dasharray', dash);
       const [x, y] = pointAtLen(T, l);
+      // Garis merah sudah tergambar utuh (sekali), lalu "dibuka" sampai posisi penjelajah.
+      // Jalur selalu menurun, jadi membuka sampai y sama persis dengan menggambar sampai panjang l.
+      // Hanya mengubah tinggi 1 elemen: tidak ada repaint SVG raksasa + blur di setiap frame.
+      const h = Math.round(y * 2) / 2;
+      if (h !== lastH && drawnRef.current) { lastH = h; drawnRef.current.style.height = h + 'px'; }
       if (travRef.current) travRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       let u = 0;
       while (u < T.dotLen.length && T.dotLen[u] <= l + 1) u++;
-      setReached((p) => (u > p ? u : p)); // sekali terbuka, tetap terbuka
+      if (u > reachedN) { reachedN = u; setReached(u); } // sekali terbuka, tetap terbuka
       let yo = 0;
       while (yo < T.yearLen.length && T.yearLen[yo] <= l + 1) yo++;
-      setYearsOn((p) => (yo > p ? yo : p));
+      if (yo > yearsN) { yearsN = yo; setYearsOn(yo); }
     };
 
     const frame = (t) => {
@@ -805,9 +813,13 @@ function Milestone() {
         <div className="ms" ref={wrapRef}>
           <svg className="ms-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
             <path ref={ghostRef} d={geo.d} className="route" />
-            <path ref={glowRef} d={geo.d} className="glow" strokeDasharray="0 100000" />
-            <path ref={lineRef} d={geo.d} className="line" strokeDasharray="0 100000" />
           </svg>
+          <div className="ms-drawn" ref={drawnRef} aria-hidden="true">
+            <svg className="ms-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`}>
+              <path d={geo.d} className="glow" />
+              <path d={geo.d} className="line" />
+            </svg>
+          </div>
           <span ref={travRef} className={`ms-trav ${geo.d ? 'ready' : ''}`} aria-hidden="true"><i /></span>
 
           {years.map((y, yi) => (

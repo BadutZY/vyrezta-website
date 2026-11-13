@@ -5,10 +5,16 @@ import Icon from './Icons';
 import { heroSlides, site } from '../data/content';
 import { goTo, prefersReducedMotion } from '../hooks/hooks';
 
-/** Garis kontur topografi (dibangkitkan, tanpa aset gambar). */
+/**
+ * Garis kontur topografi (dibangkitkan, tanpa aset gambar).
+ * 16 garis dibagi ke 4 lapisan SVG; yang dianimasikan adalah lapisan-nya (transform di GPU),
+ * bukan tiap <path> (yang memaksa repaint SVG di setiap frame dan berat di HP). Tampilannya tetap sama:
+ * tiap lapisan bergoyang dengan fase berbeda sehingga garis tetap terlihat "bernapas" bergantian.
+ */
+const CONTOUR_LAYERS = 4;
 function Contours() {
-  const paths = useMemo(() => {
-    const out = [];
+  const layers = useMemo(() => {
+    const out = Array.from({ length: CONTOUR_LAYERS }, () => []);
     const cx = 900, cy = 420;
     for (let k = 0; k < 16; k++) {
       const base = 70 + k * 52;
@@ -20,16 +26,20 @@ function Contours() {
         const r = base * w;
         const x = cx + Math.cos(a) * r * 1.45;
         const y = cy + Math.sin(a) * r * 0.9;
-        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+        d += (i ? 'L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(0);
       }
-      out.push(d + 'Z');
+      out[k % CONTOUR_LAYERS].push(d + 'Z');
     }
     return out;
   }, []);
   return (
-    <svg className="contours" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {paths.map((d, i) => <path key={i} d={d} style={{ '--i': i }} />)}
-    </svg>
+    <div className="contours" aria-hidden="true">
+      {layers.map((paths, l) => (
+        <svg key={l} className="contour-layer" style={{ '--l': l }} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          {paths.map((d, i) => <path key={i} d={d} />)}
+        </svg>
+      ))}
+    </div>
   );
 }
 
@@ -63,6 +73,8 @@ export default function Hero({ ready }) {
   const [slide, setSlide] = useState(0);
   const [prev, setPrev] = useState(-1); // slide yang sedang keluar (tetap terlihat sampai transisi selesai)
   const [hold, setHold] = useState(false);
+  const [live, setLive] = useState(true); // false saat hero sudah di luar layar -> semua animasi & slider dijeda
+  const paused = hold || !live;
   const stage = useRef(null);
   const cur = useRef(0);
   const clearPrev = useRef(0);
@@ -79,10 +91,19 @@ export default function Hero({ ready }) {
   useEffect(() => () => clearTimeout(clearPrev.current), []);
 
   useEffect(() => {
-    if (hold || prefersReducedMotion()) return;
+    if (paused || prefersReducedMotion()) return;
     const t = setInterval(() => go((cur.current + 1) % heroSlides.length), SLIDE_MS);
     return () => clearInterval(t);
-  }, [hold, go]);
+  }, [paused, go]);
+
+  // Jeda animasi (kontur, api, kilau, slider) saat hero tidak terlihat: hemat CPU/GPU/baterai di HP
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // parallax mouse
   useEffect(() => {
@@ -98,7 +119,7 @@ export default function Hero({ ready }) {
   }, []);
 
   return (
-    <section id="home" className={`hero ${ready ? 'ready' : ''}`} ref={stage}>
+    <section id="home" className={`hero ${ready ? 'ready' : ''} ${live ? '' : 'off'}`} ref={stage}>
       <Contours />
       <VMark className="hero-bgmark" />
 
@@ -108,19 +129,19 @@ export default function Hero({ ready }) {
           <span className="t2 outline"><Split text={site.name} base={560} /></span>
         </h1>
 
-        <div className="hero-card" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+        <div className="hero-card" onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}>
           <div className="hero-card-in">
             {heroSlides.map((s, i) => (
               <div key={i} className={`slide ${slide === i ? 'on' : ''} ${prev === i ? 'prev' : ''}`} aria-hidden={slide !== i}>
-                {site.heroImages[i] ? <img src={site.heroImages[i]} alt="" /> : <SlideArt i={i} />}
+                {site.heroImages[i] ? <img src={site.heroImages[i]} alt="" decoding="async" draggable="false" {...(i === 0 ? { fetchPriority: 'high' } : {})} /> : <SlideArt i={i} />}
               </div>
             ))}
             <i key={`sw${slide}`} className="slide-sweep" aria-hidden="true" />
             <div className="slide-count">
               <span>{String(slide + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}</span>
-              <span className={`dots ${hold ? 'held' : ''}`}>
+              <span className={`dots ${paused ? 'held' : ''}`}>
                 {heroSlides.map((_, i) => (
-                  <button key={`${i}-${slide === i ? slide : ''}-${hold}`} className={slide === i ? 'on' : ''} onClick={() => go(i)} aria-label={`Slide ${i + 1}`} />
+                  <button key={`${i}-${slide === i ? slide : ''}-${paused}`} className={slide === i ? 'on' : ''} onClick={() => go(i)} aria-label={`Slide ${i + 1}`} />
                 ))}
               </span>
             </div>

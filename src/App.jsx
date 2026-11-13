@@ -5,7 +5,7 @@ import Hero from './components/Hero';
 import { Explore, Info, Journey, Moments } from './components/Sections';
 import { Calendar, Footer, Videos } from './components/Sections2';
 import { marqueeA, marqueeB, marqueeC } from './data/content';
-import { goTo, prefersReducedMotion, takePendingSection, useRoute, useScrollProgress, useTheme } from './hooks/hooks';
+import { goTo, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './hooks/hooks';
 import { VMark } from './components/Logo';
 import AboutKimmy from './components/AboutKimmy';
 import AboutVyrezta from './components/AboutVyrezta';
@@ -30,7 +30,7 @@ const T_OPEN = 900; // lama animasi membuka sebelum overlay disembunyikan
 export default function App() {
   const [ready, setReady] = useState(false);
   const [theme, toggleTheme] = useTheme();
-  const [progress, y] = useScrollProgress();
+  const scrolled = useScrolled(30);
   const [toast, setToast] = useState('');
   const route = useRoute();
 
@@ -107,8 +107,8 @@ export default function App() {
     <>
       {!ready && <Loader onDone={() => setReady(true)} />}
       <Embers />
-      <Navbar theme={theme} onTheme={toggleTheme} scrolled={y > 30} route={route} />
-      <ScrollUi progress={progress} />
+      <Navbar theme={theme} onTheme={toggleTheme} scrolled={scrolled} route={route} />
+      <ScrollUi />
 
       {shown === 'about-kimmy' ? (
         <AboutKimmy />

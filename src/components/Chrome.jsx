@@ -222,15 +222,51 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
 }
 
 /* ---------- Progress bar + tombol ke atas ---------- */
-export function ScrollUi({ progress }) {
+export function ScrollUi() {
   const C = 2 * Math.PI * 22;
+  const barRef = useRef(null);
+  const ringRef = useRef(null);
+  const [show, setShow] = useState(false);
+
+  // Progres di-update langsung ke DOM (tanpa setState per frame) agar scroll tidak memicu render ulang halaman.
+  useEffect(() => {
+    let raf = 0;
+    let max = 0;
+    let shown = false;
+    const root = document.documentElement;
+    const measure = () => { max = Math.max(0, root.scrollHeight - innerHeight); };
+    const paint = () => {
+      raf = 0;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+      if (ringRef.current) ringRef.current.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2));
+      const s = p > 0.08;
+      if (s !== shown) { shown = s; setShow(s); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const onSize = () => { measure(); onScroll(); };
+    measure();
+    paint();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onSize);
+    // tinggi halaman berubah (ganti halaman, gambar/konten selesai dimuat) -> ukur ulang tanpa memaksa layout saat scroll
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onSize) : null;
+    ro?.observe(document.body);
+    return () => {
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onSize);
+      ro?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [C]);
+
   return (
     <>
-      <div className="progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>
-      <button className={`totop ${progress > 0.08 ? 'show' : ''}`} onClick={() => goTo('home')} aria-label="Kembali ke atas">
+      <div className="progress" aria-hidden="true"><i ref={barRef} style={{ transform: 'scaleX(0)' }} /></div>
+      <button className={`totop ${show ? 'show' : ''}`} onClick={() => goTo('home')} aria-label="Kembali ke atas">
         <svg viewBox="0 0 52 52" className="totop-ring" aria-hidden="true">
           <circle cx="26" cy="26" r="22" />
-          <circle cx="26" cy="26" r="22" className="bar" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
+          <circle ref={ringRef} cx="26" cy="26" r="22" className="bar" strokeDasharray={C} strokeDashoffset={C} />
         </svg>
         <Icon name="arrowUp" size={18} />
       </button>
