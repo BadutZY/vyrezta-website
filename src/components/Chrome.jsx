@@ -6,16 +6,17 @@ import { ROUTE_PATH, goTo, navigate, prefersReducedMotion, useScrollLock } from 
 
 /* ---------- Loader ---------- */
 export function Loader({ onDone }) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useState(1);
   const [out, setOut] = useState(false);
   useEffect(() => {
     const quick = prefersReducedMotion();
     let raf;
     const t0 = performance.now();
-    const dur = quick ? 200 : 1500;
+    const dur = quick ? 300 : 2000;
     const tick = (t) => {
       const k = Math.min(1, (t - t0) / dur);
-      setN(Math.round(100 * (1 - Math.pow(1 - k, 3))));
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // mulus: awal & akhir sedikit melambat
+      setN(Math.min(100, Math.max(1, Math.round(100 * e))));
       if (k < 1) raf = requestAnimationFrame(tick);
       else setTimeout(() => { setOut(true); setTimeout(onDone, 800); }, 200);
     };
@@ -24,11 +25,11 @@ export function Loader({ onDone }) {
     // eslint-disable-next-line
   }, []);
   return (
-    <div className={`loader ${out ? 'out' : ''}`} role="status" aria-label="Memuat">
+    <div className={`loader ${out ? 'out' : ''}`} role="progressbar" aria-label="Memuat" aria-valuemin={1} aria-valuemax={100} aria-valuenow={n}>
       <div className="loader-in">
         <VMark className="loader-mark" />
         <div className="loader-bar"><i style={{ width: `${n}%` }} /></div>
-        <div className="loader-row"><span>VYRÉZTA</span><span>{String(n).padStart(3, '0')}</span></div>
+        <div className="loader-row"><span>VYRÉZTA</span><span className="loader-pct">{n}%</span></div>
       </div>
     </div>
   );
@@ -55,6 +56,9 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
   const [dd, setDd] = useState(null); // id dropdown desktop yang terbuka
   const [sub, setSub] = useState(null); // id accordion yang terbuka di drawer
   const navRef = useRef(null);
+  const burgerRef = useRef(null);
+  const closeRef = useRef(null);
+  const wasOpen = useRef(false);
 
   const isActive = (n) => (n.children ? n.children.some((c) => c.to === route) : n.to === route);
 
@@ -74,6 +78,28 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
       removeEventListener('pointerdown', outside);
     };
   }, [open]);
+
+  // fokus: pindah ke tombol X saat menu terbuka, kembali ke hamburger saat ditutup
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      const t = setTimeout(() => closeRef.current && closeRef.current.focus({ preventScroll: true }), 420);
+      return () => clearTimeout(t);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      setSub(null);
+      burgerRef.current && burgerRef.current.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  // tutup menu mobile otomatis jika layar melebar ke ukuran desktop
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1081px)');
+    const onChange = (e) => e.matches && setOpen(false);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // tutup semua menu saat pindah halaman
   useEffect(() => { setOpen(false); setDd(null); }, [route]);
@@ -141,13 +167,24 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
             <Icon key={theme} name={theme === 'light' ? 'moon' : 'sun'} size={18} className="theme-ic" />
           </button>
           <a className={`nav-cta ${route === 'gabung' ? 'active' : ''}`} href={`#${ROUTE_PATH.gabung}`} onClick={go('gabung')} aria-current={route === 'gabung' ? 'page' : undefined}>Gabung</a>
-          <button className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">
+          <button ref={burgerRef} className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label="Buka menu">
+            <u className="burger-ring" aria-hidden="true" />
             <i /><i /><i />
           </button>
         </div>
       </header>
 
-      <div className={`drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
+      <div id="mobile-menu" className={`drawer ${open ? 'open' : ''}`} aria-hidden={!open} role="dialog" aria-modal="true" aria-label="Menu navigasi">
+        <div className="drawer-top">
+          <div className="drawer-brand" aria-hidden="true">
+            <VMark className="nav-mark" />
+            <span><b>VYRÉZTA</b><small>Official Fanbase</small></span>
+          </div>
+          <button ref={closeRef} className="drawer-close" onClick={() => setOpen(false)} aria-label="Tutup menu" tabIndex={open ? 0 : -1}>
+            <u className="drawer-close-ring" aria-hidden="true" />
+            <i /><i />
+          </button>
+        </div>
         <div className="drawer-in">
           {navItems.map((n, i) =>
             n.children ? (
