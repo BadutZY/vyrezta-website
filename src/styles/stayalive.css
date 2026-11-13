@@ -1,0 +1,187 @@
+/* ============================================================
+   Merchandise · Stay Alive (kelas "sa-", dipakai bersama struktur "fm-" dari merch.css)
+   Tema abu-biru (slate) dari desain Figma (stay-alive.pdf):
+     latar   #F4F1EF  #EDEAE6  #F9F6F4     kartu   #FCFBFA   kartu inti #E9E7E2
+     judul   #4B5563 → #8A91A0 (gradasi)   aksen  #3970EB (biru)   strip #A9ABC8 (lavender)
+   Token ditimpa di .fm.sa, jadi hanya isi halaman ini yang berubah; header & footer tetap tema website.
+   Ada varian terang & gelap.
+   ============================================================ */
+.fm.sa {
+  --crimson: #4B5563; --red: #3970EB; --brick: #5B6B85; --peach: #D5DAE6; --cream: #F6F7FA; --paper: #FCFBFA;
+  --line-c: #DDDFE5; --mute: #A3A9B6; --slate: #5B6475; --ink: #3F4756; --ink-2: #4B5563;
+  --bg: #F4F1EF; --bg-2: #EDEAE6; --bg-3: #F9F6F4; --card: #FCFBFA; --text: #3A3F4B; --text-2: #626B7B;
+  --accent: #3466D6; --accent-hot: #3970EB; --head: #4B5563; --head-2: #8A91A0; --lav: #A9ABC8;
+  --line: rgba(75, 85, 99, 0.16); --shadow: 0 30px 60px -38px rgba(60, 70, 95, 0.4);
+  --dark-bg: #1B2029; --dark-card: #262C38; --on-dark: #F6F7FA; --ghost: rgba(75, 85, 99, 0.14);
+  --ab-card: #FCFBFA; --ab-paper: #FCFBFA;
+}
+[data-theme='dark'] .fm.sa {
+  --crimson: #8FA8E8; --red: #7FA2FF; --brick: #9AB0E6; --peach: #C9D4EC; --cream: #EEF1F8; --paper: #FCFBFA;
+  --ink: #0B0F16; --ink-2: #1B2029;
+  --bg: #11151C; --bg-2: #171C25; --bg-3: #141922; --card: #1C222D; --text: #DDE3EE; --text-2: #A5AFC2;
+  --accent: #8EAEFF; --accent-hot: #7FA2FF; --head: #C4CEE2; --head-2: #8190AC; --lav: #7F83AA;
+  --line: rgba(160, 178, 214, 0.18); --shadow: 0 30px 60px -38px rgba(0, 0, 0, 0.9);
+  --dark-bg: #0B0F16; --dark-card: #1B2029; --ghost: rgba(160, 178, 214, 0.14);
+  --ab-card: #1C222D; --ab-paper: #232A37;
+}
+.sa ::selection { background: var(--accent-hot); color: #fff; }
+.sa .btn-dark { box-shadow: 0 14px 28px -16px rgba(40, 48, 66, 0.8); }
+[data-theme='dark'] .sa .btn-dark { background: var(--accent-hot); color: #0d1424; }
+[data-theme='dark'] .sa .btn-dark:hover { background: var(--accent); }
+.sa .vy-sub-bar { background: rgba(249, 246, 244, 0.86); box-shadow: 0 18px 36px -24px rgba(60, 70, 95, 0.5); }
+[data-theme='dark'] .sa .vy-sub-bar { background: rgba(17, 21, 28, 0.84); }
+.sa .vy-sub-bar button.on { box-shadow: 0 10px 18px -10px rgba(40, 48, 66, 0.9); }
+[data-theme='dark'] .sa .vy-sub-bar button.on { background: var(--accent-hot); color: #0d1424; }
+.sa .mq-red { background: var(--crimson); border-color: var(--crimson); }
+[data-theme='dark'] .sa .mq-red, [data-theme='dark'] .sa .mq-item .pillword { color: #0d1424; }
+.sa .mq-cream { color: var(--accent); }
+
+/* judul & judul section memakai warna slate (bukan aksen) seperti di desain */
+.sa .fm-head h2, .sa .fm-card h2, .sa .fm-outro-in h2 { color: var(--head); }
+[data-theme='dark'] .sa .fm-head h2, [data-theme='dark'] .sa .fm-card h2, [data-theme='dark'] .sa .fm-outro-in h2 { color: var(--head); }
+.sa .fm-product b, .sa .fm-video-cap h3 { color: var(--head); }
+.sa .fm-card-glow { background: radial-gradient(closest-side, rgba(57, 112, 235, 0.16), transparent); }
+.sa .fm-bullets li::before { background: var(--accent-hot); box-shadow: 0 0 0 4px rgba(57, 112, 235, 0.14); }
+.sa .fm-product, .sa .fm-gal-i { box-shadow: 0 24px 40px -32px rgba(60, 70, 95, 0.55); }
+.sa .fm-product:hover { box-shadow: 0 34px 50px -30px rgba(60, 70, 95, 0.7); }
+.sa .fm-product-tile { background: #E3E5EA; }
+.sa .fm-product-tile em, .sa .fm-gal-no { color: #3F4756; }
+.sa .fm-gal-i { background: #2B303B; }
+.sa .fm-lb { background: rgba(14, 18, 27, 0.9); }
+.sa .fm-lb figcaption { color: #F6F7FA; }
+.sa .fm-lb figcaption span { color: #C9D4EC; }
+.sa .fm-lb-x:hover, .sa .fm-lb-n:hover { color: #1B2029; }
+
+/* ---------- kelopak jatuh ---------- */
+.sa-petal path { fill: #B9BFD8; }
+.sa-petal.t1 path { fill: #D5D9EA; }
+.sa-petal.t2 path { fill: #9FB5EC; }
+[data-theme='dark'] .sa-petal { filter: brightness(0.8); }
+
+/* ---------- HERO ---------- */
+.sa-hero .fm-blob.b1 { background: radial-gradient(closest-side, rgba(57, 112, 235, 0.16), transparent); }
+.sa-hero .fm-blob.b2 { background: radial-gradient(closest-side, rgba(169, 171, 200, 0.4), transparent); }
+.sa-hero .fm-ring { border-color: rgba(75, 85, 99, 0.2); }
+.sa-hero .fm-stars { color: var(--accent-hot); }
+
+/* judul bergradasi slate; tiap huruf mengambil potongan gradasi yang sama sehingga tampak menyatu */
+.sa-title { filter: drop-shadow(0 18px 30px rgba(60, 70, 95, 0.16)); }
+.sa-title b {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(100deg, #4C5664 8%, #8A91A0 100%);
+  background-size: calc(var(--n) * 100%) 100%;
+  background-position: calc(var(--i) / (var(--n) - 1) * 100%) 0;
+  -webkit-background-clip: text; background-clip: text;
+}
+[data-theme='dark'] .sa-title b { background-image: linear-gradient(100deg, #E3E9F7 8%, #8EA0C6 100%); }
+
+/* lingkaran napas di belakang judul: mengembang saat tarik napas, menyusut saat hembus */
+.sa-orb { position: absolute; z-index: 0; left: 50%; top: 46%; width: min(86vw, 760px); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.sa-orb i { position: absolute; inset: 0; border-radius: 50%; animation: saBreath 8s cubic-bezier(0.45, 0, 0.35, 1) infinite; }
+.sa-orb i:nth-child(1) { background: radial-gradient(closest-side, rgba(57, 112, 235, 0.1), rgba(57, 112, 235, 0.03) 70%, transparent); }
+.sa-orb i:nth-child(2) { inset: 12%; border: 1px solid rgba(57, 112, 235, 0.2); animation-delay: 0.35s; }
+.sa-orb i:nth-child(3) { inset: 24%; border: 1px dashed rgba(75, 85, 99, 0.22); animation-delay: 0.7s; }
+@keyframes saBreath { 0%, 100% { transform: scale(0.84); opacity: 0.65; } 50% { transform: scale(1.08); opacity: 1; } }
+
+/* garis detak jantung yang tergambar berulang */
+.sa-pulse { position: absolute; z-index: 1; left: 0; top: 52%; width: 100%; height: clamp(70px, 10vw, 130px); translate: 0 -50%; pointer-events: none; overflow: visible; }
+.sa-pulse path {
+  fill: none; stroke: var(--accent-hot); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0.16 1; stroke-dashoffset: 0.16; opacity: 0.5; animation: saBeat 5.6s linear 1.8s infinite;
+}
+@keyframes saBeat { 0% { stroke-dashoffset: 0.16; opacity: 0; } 8% { opacity: 0.55; } 92% { opacity: 0.55; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+.sa-hero .fm-hero-in { z-index: 3; }
+
+/* petunjuk napas */
+.sa-breath { position: relative; display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(18px, 2.4vw, 28px); padding: 9px 18px 9px 14px; border-radius: 999px; background: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font: 700 11px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); min-width: 188px; }
+.sa-breath .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-hot); box-shadow: 0 0 0 0 rgba(57, 112, 235, 0.45); animation: saDot 8s ease-in-out infinite; flex: none; }
+.sa-breath .lbl { position: absolute; left: 38px; opacity: 0; animation: saLbl 8s ease-in-out infinite; white-space: nowrap; }
+.sa-breath .lbl.out { animation-delay: 4s; }
+.sa-breath::after { content: 'Hembuskan…'; visibility: hidden; margin-left: -12px; }
+@keyframes saDot { 0%, 100% { transform: scale(0.7); box-shadow: 0 0 0 0 rgba(57, 112, 235, 0.4); } 50% { transform: scale(1.35); box-shadow: 0 0 0 9px rgba(57, 112, 235, 0); } }
+@keyframes saLbl { 0% { opacity: 0; transform: translateY(5px); } 10%, 40% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: translateY(-5px); } }
+
+/* ---------- MAKNA: empat kata ---------- */
+.sa-meaning { background: var(--bg-2); }
+.sa-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); max-width: 980px; margin-inline: auto; }
+.sa-words > li { display: grid; }
+.sa-word {
+  --mx: 50%; --my: 0%; position: relative; overflow: hidden; display: grid; align-content: start; gap: 0; height: 100%;
+  padding: clamp(26px, 3.4vw, 40px); border-radius: 26px; background: var(--card); border: 1px solid var(--line);
+  box-shadow: 0 26px 44px -36px rgba(60, 70, 95, 0.5);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s;
+}
+.sa-word::before { content: ''; position: absolute; inset: 0; background: radial-gradient(260px circle at var(--mx) var(--my), rgba(57, 112, 235, 0.12), transparent 70%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.sa-word:hover { transform: translateY(-6px); border-color: rgba(57, 112, 235, 0.32); box-shadow: 0 38px 54px -34px rgba(60, 70, 95, 0.62); }
+.sa-word:hover::before { opacity: 1; }
+.sa-no { position: absolute; right: 22px; top: 16px; font: 800 12px var(--body); letter-spacing: 0.2em; color: var(--mute); transition: color 0.4s, transform 0.5s var(--ease); }
+.sa-word:hover .sa-no { color: var(--accent-hot); transform: translateY(-2px); }
+.sa-word h3 { position: relative; font: 700 clamp(28px, 3.2vw, 40px)/1.15 var(--serif); color: var(--head); }
+.sa-bar { position: relative; display: block; width: 46px; height: 3px; margin: 8px 0 clamp(14px, 1.8vw, 20px); border-radius: 3px; background: var(--head); transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease) 0.25s, width 0.5s var(--ease); }
+li.in .sa-bar { transform: scaleX(1); }
+.sa-word:hover .sa-bar { width: 84px; background: var(--accent-hot); }
+.sa-word p { position: relative; font: 500 clamp(14.5px, 1.2vw, 16px)/1.85 var(--body); color: var(--text); }
+
+/* kartu inti "Stay Alive." lebih gelap & bernapas, seperti di desain */
+.sa-word.core { background: linear-gradient(155deg, #EDEBE6 0%, #E4E2DC 100%); border-color: rgba(75, 85, 99, 0.22); }
+[data-theme='dark'] .sa-word.core { background: linear-gradient(155deg, #232B3A 0%, #1B222E 100%); }
+.sa-word.core h3 { background: linear-gradient(100deg, #4C5664, #8A91A0); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; }
+[data-theme='dark'] .sa-word.core h3 { background-image: linear-gradient(100deg, #E3E9F7, #8EA0C6); }
+.sa-word.core::after { content: ''; position: absolute; right: -70px; bottom: -70px; width: 240px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(57, 112, 235, 0.2), transparent); animation: fmBreath 7s ease-in-out infinite; pointer-events: none; }
+
+.sa-closing { max-width: 720px; margin: clamp(26px, 4vw, 44px) auto 0; padding: 18px 28px; border-radius: 20px; text-align: center; background: var(--card); border: 1px solid var(--line); box-shadow: 0 22px 38px -32px rgba(60, 70, 95, 0.5); }
+.sa-closing p { font: 600 clamp(14px, 1.25vw, 16px)/1.8 var(--body); color: var(--text); text-wrap: balance; }
+
+/* ---------- KOLEKSI: 3 produk ---------- */
+.sa-products { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1000px; margin-inline: auto; }
+.sa-products .fm-product-tile { aspect-ratio: 16 / 11; }
+.sa-products .fm-product-tile img { object-position: 50% 50%; }
+/* strip lavender di bawah tile (dari desain) yang memanjang saat hover */
+.sa-products .fm-product-tile::after { content: ''; position: absolute; left: 0; bottom: 0; z-index: 2; width: 34%; height: 6px; background: var(--lav); transition: width 0.7s var(--ease); }
+.sa-products .fm-product:hover .fm-product-tile::after { width: 100%; background: var(--accent-hot); }
+
+/* ---------- GALERI: 4 + 3 + kartu kutipan ---------- */
+.sa-gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); max-width: 1080px; margin-inline: auto; }
+.sa-gal-cell { display: grid; }
+.sa-gal-i { aspect-ratio: 4 / 5; }
+.sa-quote-cell { position: relative; }
+.sa-quote {
+  position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: 8px; width: 100%; aspect-ratio: 4 / 5; padding: 16px; border-radius: 22px; text-align: center;
+  background: linear-gradient(155deg, #EDEBE6, #DFDDD8); border: 1px solid var(--line); color: var(--head);
+}
+[data-theme='dark'] .sa-quote { background: linear-gradient(155deg, #232B3A, #1B222E); }
+.sa-quote svg { color: var(--accent-hot); fill: currentColor; stroke: none; animation: fmTwinkle 3.6s ease-in-out infinite; }
+.sa-quote b { font: 700 clamp(24px, 3vw, 38px)/1.1 var(--serif); background: linear-gradient(100deg, #4C5664, #8A91A0); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+[data-theme='dark'] .sa-quote b { background-image: linear-gradient(100deg, #E3E9F7, #8EA0C6); }
+.sa-quote small { font: 800 9px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-2); }
+.sa-quote::before { content: ''; position: absolute; inset: 14px; border-radius: 14px; border: 1px dashed var(--line); }
+.sa-quote::after { content: ''; position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(57, 112, 235, 0.14), transparent); animation: saBreath 8s ease-in-out infinite; pointer-events: none; }
+
+/* ---------- responsif ---------- */
+@media (max-width: 900px) {
+  .sa-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sa-quote-cell { grid-column: span 2; }
+  .sa-quote { aspect-ratio: auto; height: 100%; min-height: 160px; }
+}
+@media (max-width: 760px) {
+  .sa-words { grid-template-columns: 1fr; }
+  .sa-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sa-products > li:last-child { grid-column: 1 / -1; max-width: 360px; width: 100%; justify-self: center; }
+}
+@media (max-width: 600px) {
+  .sa-gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sa-quote-cell { grid-column: auto; }
+  .sa-quote { aspect-ratio: 4 / 5; }
+  .sa-pulse { top: 44%; }
+}
+@media (max-width: 420px) {
+  .sa-products { grid-template-columns: 1fr; }
+  .sa-products > li:last-child { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-orb i, .sa-breath .dot, .sa-word.core::after, .sa-quote::after, .sa-quote svg { animation: none; }
+  .sa-pulse path { animation: none; stroke-dasharray: none; opacity: 0.35; }
+  .sa-breath .lbl.in { animation: none; opacity: 1; }
+  .sa-breath .lbl.out { display: none; }
+  .sa-bar { transform: scaleX(1); transition: none; }
+}
