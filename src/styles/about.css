@@ -462,7 +462,11 @@ html.lb-open .ab-jiko-btn button::after { animation-play-state: paused !importan
   .ab-fact:nth-child(even) { padding-left: 0; border-left: 0; }
   .ab-socs { grid-template-columns: minmax(0, 440px); }
   .ab-info > div { grid-template-columns: 112px 1fr; }
-  .ab-pins { grid-template-columns: 1fr 1fr; }
+  /* HP: 2 kolom SAMA LEBAR (minmax(0,1fr) mencegah kolom melebar karena judul panjang) → foto jadi seragam.
+     Ukuran kartu desktop tidak berubah; hanya HP yang dikecilkan. */
+  .ab-pins { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; }
+  .ab-pin { padding: 14px 8px 10px; }
+  .ab-pin h4 { font-size: 18px; overflow-wrap: anywhere; }
   .ms-card { flex-direction: column-reverse !important; align-items: flex-start; }
   /* HP: polaroid di tengah kartu (simetris), sedikit lebih besar */
   .ms-card { align-items: stretch; }
