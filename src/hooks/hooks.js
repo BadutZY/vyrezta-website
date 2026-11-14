@@ -127,6 +127,55 @@ export function lockScroll() {
   };
 }
 
+/**
+ * Kunci scroll "ringan" untuk modal yang menutupi seluruh layar.
+ * Tidak mengubah overflow/padding <html> dan tidak membaca ukuran layout, jadi TIDAK memicu reflow halaman besar
+ * saat modal dibuka/ditutup. Scroll di belakang modal diblok lewat wheel / sentuh / tombol keyboard.
+ */
+let softCount = 0;
+const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
+function softWheel(e) {
+  if (e.ctrlKey) return; // pinch / zoom
+  if (canScrollInside(e.target)) return;
+  if (e.cancelable) e.preventDefault();
+}
+function softKey(e) {
+  if (!SCROLL_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  const tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  if (e.key === ' ' && tag === 'BUTTON') return; // spasi pada tombol = klik
+  if (canScrollInside(t)) return;
+  e.preventDefault();
+}
+export function lockScrollSoft() {
+  if (typeof document === 'undefined') return () => {};
+  if (softCount++ === 0) {
+    document.addEventListener('wheel', softWheel, { passive: false });
+    document.addEventListener('touchmove', blockTouchMove, { passive: false });
+    document.addEventListener('keydown', softKey);
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (--softCount <= 0) {
+      softCount = 0;
+      document.removeEventListener('wheel', softWheel);
+      document.removeEventListener('touchmove', blockTouchMove);
+      document.removeEventListener('keydown', softKey);
+    }
+  };
+}
+
+/** Hook: versi ringan dari useScrollLock (lihat lockScrollSoft). */
+export function useScrollLockSoft(active) {
+  useEffect(() => {
+    if (!active) return undefined;
+    return lockScrollSoft();
+  }, [active]);
+}
+
 /** Hook: kunci scroll selama `active` bernilai true. */
 export function useScrollLock(active) {
   useEffect(() => {

@@ -3,7 +3,7 @@ import Icon, { socialIcon } from './Icons';
 import { VMark } from './Logo';
 import { CrossMarquee, Reveal, SectionHead } from './Common';
 import { kimmy as K } from '../data/kimmy';
-import { navigate, prefersReducedMotion, useCountUp, useDragScroll, useInView, usePresence, useScrollLock } from '../hooks/hooks';
+import { navigate, prefersReducedMotion, useCountUp, useDragScroll, useInView, usePresence, useScrollLockSoft } from '../hooks/hooks';
 import { getYouTubeId, useYouTubeMeta } from '../hooks/youtube';
 import { debutVideo, featuredVideos } from '../data/kimmyVideos';
 import { socialPosts } from '../data/kimmySocial';
@@ -414,20 +414,48 @@ function useTweetHeight(frameRef, enabled) {
   return h;
 }
 
+/** True hanya selama elemen berada di (dekat) layar. Dipakai agar iframe embed berat tidak terus hidup saat sudah di-scroll jauh. */
+function useNearViewport(ref, margin = '300px 0px') {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margin]);
+  return near;
+}
+
 function SocialEmbed({ post, theme }) {
   const src = embedSrc(post.platform, post.url, theme);
   const hasHtml = !!(post.html && post.html.trim());
   const frame = useRef(null);
-  const autoH = useTweetHeight(frame, post.platform === 'x' && !!src);
+  const body = useRef(null);
+  // Iframe X/TikTok (video, WebGPU, banyak script) hanya dipasang saat dekat layar dan DILEPAS saat jauh,
+  // supaya tidak membebani browser ketika pengguna berada di bagian lain halaman (mis. modal Milestone).
+  const live = useNearViewport(body);
+  const autoH = useTweetHeight(frame, post.platform === 'x' && !!src && live);
   // X: tinggi mengikuti isi embed (pakai 9:16 sampai ukuran asli diterima). TikTok: selalu 9:16.
   const fit = post.platform === 'x' && src && autoH;
+  const placeholder = (
+    <div className="ab-soc-empty">
+      <Icon name={SOC_ICON[post.platform] || 'x'} size={26} />
+      <b>{post.label}</b>
+    </div>
+  );
   return (
-    <div className={`ab-soc-body ${post.platform} ${fit ? 'fit' : ''}`} style={fit ? { '--h': `${autoH}px` } : undefined}>
+    <div ref={body} className={`ab-soc-body ${post.platform} ${fit ? 'fit' : ''}`} style={fit ? { '--h': `${autoH}px` } : undefined}>
       {src ? (
-        <iframe ref={frame} key={src} src={src} title={`${post.label} Kimmy`} loading="lazy" allow="encrypted-media; fullscreen; autoplay" allowFullScreen />
+        live ? (
+          <iframe ref={frame} key={src} src={src} title={`${post.label} Kimmy`} allow="encrypted-media; fullscreen; autoplay" allowFullScreen />
+        ) : placeholder
       ) : hasHtml ? (
-        <iframe key={post.html} title={`${post.label} Kimmy`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-          srcDoc={`<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">${post.html}</body></html>`} />
+        live ? (
+          <iframe key={post.html} title={`${post.label} Kimmy`} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            srcDoc={`<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">${post.html}</body></html>`} />
+        ) : placeholder
       ) : (
         <div className="ab-soc-empty">
           <Icon name={SOC_ICON[post.platform] || 'x'} size={26} />
@@ -534,13 +562,24 @@ const TILT = [-3, 2.5, -1.5, 3.2, -2.4, 1.6];
 /** Foto di modal: tampil utuh sesuai rasio aslinya (tidak dipotong); bingkai polaroid mengikuti ukuran foto. */
 function LightboxPhoto({ src, alt, tone }) {
   const [broken, setBroken] = useState(false);
-  if (src && !broken) return <img className="lb-photo" src={src} alt={alt} draggable="false" onError={() => setBroken(true)} />;
+  if (src && !broken) return <img className="lb-photo" src={src} alt={alt} decoding="async" fetchpriority="high" draggable="false" onError={() => setBroken(true)} />;
   return <div className="lb-img"><Photo tone={tone} alt={alt} /></div>;
+}
+
+/** Siapkan (unduh + decode) foto modal sebelum dibuka, supaya saat modal muncul tidak ada kerja berat di main thread. */
+const warmed = new Set();
+function warmPhoto(src) {
+  if (!src || warmed.has(src) || typeof Image === 'undefined') return;
+  warmed.add(src);
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+  if (img.decode) img.decode().catch(() => {});
 }
 
 function Polaroid({ m, i, onOpen }) {
   return (
-    <button className="pol" style={{ '--t': `${TILT[i % TILT.length]}deg` }} onClick={() => onOpen(m)} aria-label={`Lihat foto polaroid: ${m.title}`}>
+    <button className="pol" style={{ '--t': `${TILT[i % TILT.length]}deg` }} onClick={() => onOpen(m)} onPointerEnter={() => warmPhoto(m.photo)} onFocus={() => warmPhoto(m.photo)} aria-label={`Lihat foto polaroid: ${m.title}`}>
       <span className="pol-img"><Photo src={m.photo} alt="" tone={i} pos={m.pos} /></span>
       <span className="pol-cap">{m.polaroid}</span>
     </button>
@@ -658,7 +697,9 @@ function Milestone() {
   const dots = useRef([]);
   const yearEls = useRef([]);
   const ghostRef = useRef(null);
-  const drawnRef = useRef(null); // pembungkus garis merah: dibuka dengan mengubah tingginya (tanpa menggambar ulang SVG)
+  const drawnRef = useRef(null); // jendela garis merah: digeser lewat transform (compositor), tanpa layout/paint per frame
+  const drawnInRef = useRef(null); // isi garis merah: digeser berlawanan arah agar tetap sejajar dengan jalur
+  const heightRef = useRef(0); // tinggi total jalur (px)
   const sigRef = useRef('');
   const travRef = useRef(null);
   const table = useRef(null); // { ls, xs, ys, total, n, dotLen[], yearLen[] }
@@ -673,7 +714,16 @@ function Milestone() {
   const lastBox = useRef(box);
   if (box) lastBox.current = box;
   const bx = box || lastBox.current;
-  useScrollLock(boxShown);
+  useScrollLockSoft(boxShown);
+
+  // Selama modal terbuka, semua animasi latar (marquee, api, ping, dll.) dijeda lewat CSS (html.lb-open).
+  // Ini mencegah browser menghitung ulang puluhan animasi di belakang modal setiap frame.
+  useEffect(() => {
+    if (!boxShown) return undefined;
+    const root = document.documentElement;
+    root.classList.add('lb-open');
+    return () => root.classList.remove('lb-open');
+  }, [boxShown]);
 
   const years = useMemo(() => {
     const g = [];
@@ -732,6 +782,7 @@ function Milestone() {
     T.dotLen = (geo.dotYs || []).map((y) => lenAtY(T, y));
     T.yearLen = (geo.yearYs || []).map((y) => lenAtY(T, y - 26));
     table.current = T;
+    heightRef.current = geo.h || 0;
     kickRef.current();
   }, [geo]);
 
@@ -742,7 +793,7 @@ function Milestone() {
     let raf = 0;
     let last = 0;
 
-    let lastH = -1;
+    let lastH = '';
     let reachedN = 0;
     let yearsN = 0;
     const paint = () => {
@@ -752,9 +803,17 @@ function Milestone() {
       const [x, y] = pointAtLen(T, l);
       // Garis merah sudah tergambar utuh (sekali), lalu "dibuka" sampai posisi penjelajah.
       // Jalur selalu menurun, jadi membuka sampai y sama persis dengan menggambar sampai panjang l.
-      // Hanya mengubah tinggi 1 elemen: tidak ada repaint SVG raksasa + blur di setiap frame.
-      const h = Math.round(y * 2) / 2;
-      if (h !== lastH && drawnRef.current) { lastH = h; drawnRef.current.style.height = h + 'px'; }
+      // Pembukaan memakai transform (jendela naik, isi turun dengan jarak sama): hanya komposit GPU,
+      // tanpa layout / repaint per frame, sehingga tetap mulus saat scroll ditarik (sentuh / drag scrollbar).
+      const H = heightRef.current;
+      const h = clamp(Math.round(y * 2) / 2, 0, H);
+      const key = h + '|' + H;
+      if (key !== lastH && drawnRef.current && drawnInRef.current) {
+        lastH = key;
+        const off = H - h;
+        drawnRef.current.style.transform = `translate3d(0, ${-off}px, 0)`;
+        drawnInRef.current.style.transform = `translate3d(0, ${off}px, 0)`;
+      }
       if (travRef.current) travRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       let u = 0;
       while (u < T.dotLen.length && T.dotLen[u] <= l + 1) u++;
@@ -771,8 +830,8 @@ function Milestone() {
       const diff = S.target - S.cur;
       if (reduce) S.cur = S.target;
       else {
-        const maxStep = 3200 * dt;
-        S.cur += clamp(diff * (1 - Math.exp(-dt * 10)), -maxStep, maxStep);
+        const maxStep = 40000 * dt; // fling cepat (sentuh / drag scrollbar) tidak lagi tertahan batas kecepatan
+        S.cur += clamp(diff * (1 - Math.exp(-dt * 16)), -maxStep, maxStep);
         if (Math.abs(S.target - S.cur) < 0.3) S.cur = S.target;
       }
       paint();
@@ -803,7 +862,39 @@ function Milestone() {
     return () => removeEventListener('keydown', esc);
   }, [box]);
 
-  let di = 0;
+  // Daftar kartu hanya dirender ulang saat titik/tahun baru terbuka. Membuka/menutup modal tidak menyentuhnya lagi.
+  const rows = useMemo(() => {
+    let di = 0;
+    return years.map((y, yi) => (
+      <div key={y.year} className="ms-year">
+        <div className={`ms-yh ${yearsOn > yi ? 'on' : ''}`} ref={(el) => (yearEls.current[yi] = el)}>
+          <small>Tahun</small><b>{y.year}</b><i />
+        </div>
+        {y.items.map((m) => {
+          const side = m.n % 2 ? 'l' : 'r';
+          const myDot = di++;
+          const open = reached > myDot;
+          const last = m.n === total;
+          return (
+            <div key={m.n} className={`ms-row ${side} ${open ? 'on' : ''}`}>
+              <span className={`ms-dot ${open ? 'lit' : ''}`} ref={(el) => (dots.current[myDot] = el)} aria-hidden="true" />
+              <article className={`ms-card ${m.highlight ? 'hl' : ''}`}>
+                <div className="ms-tx">
+                  <p className="ms-meta"><b>{String(m.n).padStart(2, '0')}.</b><time>{m.date}</time>{m.tag && <span className="ms-tag">{m.tag}</span>}</p>
+                  <h4>{m.title}</h4>
+                  {m.desc && <p className="ms-desc">{m.desc}</p>}
+                  <button className="ms-link" onClick={() => setBox(m)} onPointerEnter={() => warmPhoto(m.photo)} onFocus={() => warmPhoto(m.photo)}><Icon name="image" size={12} />Lihat foto polaroid</button>
+                  {last && <span className="ms-cont"><VMark mono />To be continued</span>}
+                </div>
+                <Polaroid m={m} i={m.n} onOpen={setBox} />
+              </article>
+            </div>
+          );
+        })}
+      </div>
+    ));
+  }, [years, reached, yearsOn, total]);
+
   return (
     <section className="ab-sec" id="milestone">
       <div className="ab-wrap">
@@ -814,42 +905,17 @@ function Milestone() {
           <svg className="ms-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
             <path ref={ghostRef} d={geo.d} className="route" />
           </svg>
-          <div className="ms-drawn" ref={drawnRef} aria-hidden="true">
-            <svg className="ms-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`}>
-              <path d={geo.d} className="glow" />
-              <path d={geo.d} className="line" />
-            </svg>
+          <div className="ms-drawn" ref={drawnRef} style={{ height: geo.h }} aria-hidden="true">
+            <div className="ms-drawn-in" ref={drawnInRef}>
+              <svg className="ms-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`}>
+                <path d={geo.d} className="glow" />
+                <path d={geo.d} className="line" />
+              </svg>
+            </div>
           </div>
           <span ref={travRef} className={`ms-trav ${geo.d ? 'ready' : ''}`} aria-hidden="true"><i /></span>
 
-          {years.map((y, yi) => (
-            <div key={y.year} className="ms-year">
-              <div className={`ms-yh ${yearsOn > yi ? 'on' : ''}`} ref={(el) => (yearEls.current[yi] = el)}>
-                <small>Tahun</small><b>{y.year}</b><i />
-              </div>
-              {y.items.map((m) => {
-                const side = m.n % 2 ? 'l' : 'r';
-                const myDot = di++;
-                const open = reached > myDot;
-                const last = m.n === total;
-                return (
-                  <div key={m.n} className={`ms-row ${side} ${open ? 'on' : ''}`}>
-                    <span className={`ms-dot ${open ? 'lit' : ''}`} ref={(el) => (dots.current[myDot] = el)} aria-hidden="true" />
-                    <article className={`ms-card ${m.highlight ? 'hl' : ''}`}>
-                      <div className="ms-tx">
-                        <p className="ms-meta"><b>{String(m.n).padStart(2, '0')}.</b><time>{m.date}</time>{m.tag && <span className="ms-tag">{m.tag}</span>}</p>
-                        <h4>{m.title}</h4>
-                        {m.desc && <p className="ms-desc">{m.desc}</p>}
-                        <button className="ms-link" onClick={() => setBox(m)}><Icon name="image" size={12} />Lihat foto polaroid</button>
-                        {last && <span className="ms-cont"><VMark mono />To be continued</span>}
-                      </div>
-                      <Polaroid m={m} i={m.n} onOpen={setBox} />
-                    </article>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
+          {rows}
 
           <div className="ms-end">
             <span className={`ms-dot end ${reached > total ? 'lit' : ''}`} ref={(el) => (dots.current[total] = el)}><VMark mono /></span>
