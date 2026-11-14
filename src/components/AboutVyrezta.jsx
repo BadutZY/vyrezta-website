@@ -94,7 +94,7 @@ function Hero() {
             <span className="vy-orb o3"><Icon name="users" size={16} /></span>
             <span className="vy-orb o4"><Icon name="smile" size={16} /></span>
           </div>
-          <p className="vy-est"><i />Official Fanbase · {site.established}</p>
+          <p className="vy-est"><i />Fanbase · {site.established}</p>
         </div>
       </div>
       <a className="vy-scroll" href="#/about/vyrezta" onClick={(e) => { e.preventDefault(); goTo(navItems[1]?.id); }} aria-label="Gulir ke bawah">

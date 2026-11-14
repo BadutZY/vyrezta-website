@@ -17,9 +17,9 @@ export const features = {
 };
 
 export const about = {
-  eyebrow: 'Tentang · Fanbase resmi',
+  eyebrow: 'Tentang · Fanbase',
   title: 'VYRÉZTA',
-  sub: 'Official Fanbase Victoria Kimberly',
+  sub: 'Fanbase Victoria Kimberly',
   intro:
     'VYRÉZTA adalah fanbase yang berdiri untuk mendukung perjalanan Victoria Kimberly. Kami hadir sebagai ruang bagi para pendukung yang ingin berbagi semangat, saling menguatkan, dan menyaksikan perkembangan Kimmy dari waktu ke waktu.',
   quote:

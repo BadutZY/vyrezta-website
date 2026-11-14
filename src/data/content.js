@@ -7,7 +7,7 @@
 export const site = {
   name: 'VYRÉZTA',
   tagline: 'Official Fanbase',
-  established: 'Est. 2026',
+  established: 'Est. 2023',
   heroImages: [
     'home/fotos/kimmy-home1.jfif',
     'home/fotos/kimmy-home2.jfif',
