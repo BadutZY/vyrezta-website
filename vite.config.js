@@ -134,7 +134,32 @@ function hlsApi() {
   };
 }
 
+/** GET /api/youtube (metadata video Featured Videos) memakai server/youtube.js. */
+function youtubeApi(mode) {
+  return {
+    name: 'vyrezta-youtube-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/youtube', async (req, res) => {
+        try {
+          const { handleYouTube } = await server.ssrLoadModule('/server/youtube.js');
+          const query = Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams);
+          const out = await handleYouTube(env, query);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, items: {}, message: 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), hlsApi()],
+  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), hlsApi()],
   base: './',
 }));

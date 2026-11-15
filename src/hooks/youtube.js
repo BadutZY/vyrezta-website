@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-/* Opsional: isi VITE_YOUTUBE_API_KEY di file .env agar TANGGAL & DURASI ikut terisi otomatis.
-   Tanpa key, judul tetap terisi otomatis (lewat YouTube oEmbed). */
-const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY || '';
+/* TANGGAL & DURASI diambil lewat proxy server /api/youtube (key YOUTUBE_API_KEY ada di server,
+   tidak pernah sampai ke browser). Bila proxy gagal / key belum diisi, judul tetap terisi
+   otomatis lewat YouTube oEmbed. */
 
 /* Ambil ID video dari berbagai bentuk link YouTube. */
 export function getYouTubeId(input = '') {
@@ -53,18 +53,17 @@ const write = (id, v) => {
 
 async function fromApi(ids) {
   const out = {};
-  if (!API_KEY) return out;
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
     try {
-      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${chunk.join(',')}&key=${API_KEY}`);
+      const r = await fetch(`/api/youtube?ids=${encodeURIComponent(chunk.join(','))}`);
       if (!r.ok) continue;
       const j = await r.json();
-      for (const it of j.items || []) {
-        out[it.id] = {
-          title: it.snippet?.title || '',
-          date: fmtDate(it.snippet?.publishedAt),
-          len: fmtDuration(it.contentDetails?.duration),
+      for (const [id, it] of Object.entries(j.items || {})) {
+        out[id] = {
+          title: it.title || '',
+          date: fmtDate(it.publishedAt),
+          len: fmtDuration(it.duration),
         };
       }
     } catch { /* lanjut ke oEmbed */ }

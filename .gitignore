@@ -10,6 +10,7 @@ build/
 .vite/
 *.tsbuildinfo
 
+.env
 .env.*
 !.env.example
 
@@ -30,7 +31,6 @@ coverage/
 .eslintcache
 .stylelintcache
 
-# ---------- Editor & IDE ----------
 .vscode/*
 !.vscode/extensions.json
 .idea/

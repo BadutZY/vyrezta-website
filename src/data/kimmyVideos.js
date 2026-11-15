@@ -2,7 +2,7 @@
 //  Video halaman About Kimmy (TERPISAH dari src/data/videos.js milik Home).
 //  Cukup tempel link YouTube-nya. Judul, thumbnail, tanggal & durasi
 //  diambil otomatis dari YouTube (sama seperti Featured Videos di Home).
-//  Tanggal & durasi butuh VITE_YOUTUBE_API_KEY di file .env (opsional).
+//  Tanggal & durasi butuh YOUTUBE_API_KEY di ENV server (opsional).
 // ============================================================
 
 // Video untuk bagian "Kimmy's Video Debut" (satu video saja).
