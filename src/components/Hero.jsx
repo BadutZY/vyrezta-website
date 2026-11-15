@@ -154,7 +154,7 @@ export default function Hero({ ready }) {
         </div>
 
         <aside className="hero-side">
-          <p className="eyebrow"><VMark className="eyebrow-mark" /><i />Official fanbase {site.name}</p>
+          <p className="eyebrow"><VMark className="eyebrow-mark" /><i />Fanbase {site.name}</p>
           <p className="hero-hello">Home of {site.name}’s <span className="caret" /></p>
           <p className="hero-lead">
             From first support to endless memories. {site.name} menyambut setiap pendukung dengan kehangatan yang sama, menciptakan kenangan indah di setiap babak berikutnya.

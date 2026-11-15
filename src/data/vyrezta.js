@@ -82,7 +82,7 @@ export const whatIs = {
   eyebrow: 'Apa itu VYRÉZTA?',
   title: 'Apa Itu',
   accent: 'VYRÉZTA?',
-  desc: 'VYRÉZTA adalah fanbase resmi Victoria Kimberly, sebuah komunitas yang dibangun atas dasar saling menghormati, dukungan penuh, dan positifitas yang tulus.',
+  desc: 'VYRÉZTA adalah fanbase dari Kimmy (Victoria Kimberly), sebuah komunitas yang dibangun atas dasar saling menghormati, dukungan penuh, dan positifitas yang tulus.',
   values: [
     { icon: 'heart', title: 'Respect', text: 'Kami menghormati Kimmy dan setiap anggota komunitas dengan kebaikan dan pertimbangan.' },
     { icon: 'star', title: 'Support', text: 'Kami mendukung Kimmy di setiap pencapaian, tantangan, dan kesuksesan.' },

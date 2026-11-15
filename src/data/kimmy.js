@@ -62,7 +62,7 @@ export const kimmy = {
   },
   // Social media kini diatur di src/data/kimmySocial.js
   marqueeA: ['Team VYRÉZTA', 'Kimmy', 'Satu sayap', 'Hadir dengan semangat', 'VYRÉZTA'],
-  marqueeB: ['Perjalanan Kimmy', 'Terbang tinggi', 'Seribu suara', 'Official Fanbase', 'VYRÉZTA'],
+  marqueeB: ['Perjalanan Kimmy', 'Terbang tinggi', 'Seribu suara', 'Fanbase', 'VYRÉZTA'],
   // Milestone: urut dari lama ke baru. highlight: true = kartu berwarna khusus.
   // photo: foto ada di public/about-kimmy/milestone/ . pos: bagian foto yang jadi fokus saat dipotong persegi
   // (contoh 'center 25%' = sedikit ke atas, cocok untuk foto portrait).

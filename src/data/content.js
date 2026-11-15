@@ -6,7 +6,7 @@
 
 export const site = {
   name: 'VYRÉZTA',
-  tagline: 'Official Fanbase',
+  tagline: 'Fanbase',
   established: 'Est. 2023',
   heroImages: [
     'home/fotos/kimmy-home1.jfif',
@@ -70,7 +70,7 @@ export const navItems = [
 ];
 
 export const heroSlides = [
-  { tag: 'Fanbase resmi', title: 'Satu sayap' },
+  { tag: 'Fanbase', title: 'Satu sayap' },
   { tag: 'Komunitas', title: 'Seribu suara' },
   { tag: 'Perjalanan', title: 'Tanpa batas' },
 ];

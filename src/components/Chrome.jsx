@@ -116,7 +116,7 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
       <header className={`nav ${scrolled ? 'scrolled' : ''}`} ref={navRef}>
         <a className="nav-brand" href="#/" onClick={go('home')} aria-label="VYRÉZTA – ke beranda">
           <VMark className="nav-mark" />
-          <span className="nav-brand-text"><b>VYRÉZTA</b><small>Official Fanbase</small></span>
+          <span className="nav-brand-text"><b>VYRÉZTA</b><small>Fanbase</small></span>
         </a>
 
         <nav className="nav-links" aria-label="Navigasi utama">
@@ -178,7 +178,7 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
         <div className="drawer-top">
           <div className="drawer-brand" aria-hidden="true">
             <VMark className="nav-mark" />
-            <span><b>VYRÉZTA</b><small>Official Fanbase</small></span>
+            <span><b>VYRÉZTA</b><small>Fanbase</small></span>
           </div>
           <button ref={closeRef} className="drawer-close" onClick={() => setOpen(false)} aria-label="Tutup menu" tabIndex={open ? 0 : -1}>
             <u className="drawer-close-ring" aria-hidden="true" />
