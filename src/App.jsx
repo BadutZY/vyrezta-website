@@ -15,14 +15,16 @@ import ProjectVishalarasa from './components/ProjectVishalarasa';
 import ProjectAurora from './components/ProjectAurora';
 import ProjectNalura from './components/ProjectNalura';
 import Gallery from './components/Gallery';
+import Jadwal from './components/Schedule';
+import Streaming from './components/Streaming';
 import Join from './components/Join';
 import MerchFeedMe from './components/MerchFeedMe';
 import StayAlive from './components/StayAlive';
 import MerchBirthday from './components/MerchBirthday';
 import Icon from './components/Icons';
 
-const ROUTE_LABEL = { home: 'Beranda', 'about-kimmy': 'About Kimmy', 'about-vyrezta': 'About VYRÉZTA', 'project-pinnacle': '#P1nn4clePursuit', 'project-saisho': '#SaishoNoRamune', 'project-vishalarasa': '#Vishalarasa', 'project-aurora': '#Aurora100kmAway', 'project-nalura': '#NaluraXVI', gallery: 'Gallery', gabung: 'Gabung', 'merch-feedme': 'Feed Me', 'merch-stayalive': 'Stay Alive', 'merch-birthday': 'Birthday T-Shirt' };
-const ROUTE_TITLE = { home: 'VYRÉZTA - Fanbase Website', 'about-kimmy': 'VYRÉZTA - About Kimmy ', 'about-vyrezta': 'VYRÉZTA - About Us', 'project-pinnacle': 'VYRÉZTA - Pinnacle Pursuit', 'project-saisho': 'VYRÉZTA - Saisho No Ramune', 'project-vishalarasa': 'VYRÉZTA - Vishalarasa', 'project-aurora': 'VYRÉZTA - Aurora a Hundred Kilometer Away', 'project-nalura': 'VYRÉZTA - Nalura XVI', gallery: 'VYRÉZTA - Gallery', gabung: 'VYRÉZTA - Gabung ', 'merch-feedme': 'VYRÉZTA - Feed Me', 'merch-stayalive': 'VYRÉZTA - Stay Alive', 'merch-birthday': 'VYRÉZTA - Kimmy Birthday T-Shirt' };
+const ROUTE_LABEL = { home: 'Beranda', 'about-kimmy': 'About Kimmy', 'about-vyrezta': 'About VYRÉZTA', 'project-pinnacle': '#P1nn4clePursuit', 'project-saisho': '#SaishoNoRamune', 'project-vishalarasa': '#Vishalarasa', 'project-aurora': '#Aurora100kmAway', 'project-nalura': '#NaluraXVI', gallery: 'Gallery', jadwal: 'Jadwal Kimmy', streaming: 'Streaming', gabung: 'Gabung', 'merch-feedme': 'Feed Me', 'merch-stayalive': 'Stay Alive', 'merch-birthday': 'Birthday T-Shirt' };
+const ROUTE_TITLE = { home: 'VYRÉZTA - Fanbase Website', 'about-kimmy': 'VYRÉZTA - About Kimmy ', 'about-vyrezta': 'VYRÉZTA - About Us', 'project-pinnacle': 'VYRÉZTA - Pinnacle Pursuit', 'project-saisho': 'VYRÉZTA - Saisho No Ramune', 'project-vishalarasa': 'VYRÉZTA - Vishalarasa', 'project-aurora': 'VYRÉZTA - Aurora a Hundred Kilometer Away', 'project-nalura': 'VYRÉZTA - Nalura XVI', gallery: 'VYRÉZTA - Gallery', jadwal: 'VYRÉZTA - Jadwal Kimmy', streaming: 'VYRÉZTA - Live Streaming', gabung: 'VYRÉZTA - Gabung ', 'merch-feedme': 'VYRÉZTA - Feed Me', 'merch-stayalive': 'VYRÉZTA - Stay Alive', 'merch-birthday': 'VYRÉZTA - Kimmy Birthday T-Shirt' };
 const SLATS = [0, 1, 2, 3, 4];
 const T_SWAP = 760; // halaman diganti saat layar tertutup penuh
 const T_OPEN = 900; // lama animasi membuka sebelum overlay disembunyikan
@@ -126,6 +128,10 @@ export default function App() {
         <ProjectNalura />
       ) : shown === 'gallery' ? (
         <Gallery />
+      ) : shown === 'jadwal' ? (
+        <Jadwal />
+      ) : shown === 'streaming' ? (
+        <Streaming />
       ) : shown === 'gabung' ? (
         <Join />
       ) : shown === 'merch-feedme' ? (

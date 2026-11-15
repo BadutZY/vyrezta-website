@@ -35,6 +35,65 @@ Website memakai router hash sederhana (tanpa library tambahan), jadi aman dibuka
 | Merchandise · Feed Me | `#/merchandise/feed-me` | Hero “Feed Me”, makna, preview 4 merchandise (lightbox), informasi penting, galeri 8 foto (lightbox), video behind the scenes, penutup + daftar merchandise lainnya |
 | Gallery | `#/gallery` | Hero kolase foto, filter album (Semua, Project, Panggung, Komunitas, Kegiatan), galeri mozaik, modal foto dengan tombol kiri/kanan, ajakan kirim foto |
 
+## Halaman Jadwal (Kimmy) + Kalender otomatis dari JKT48 Connect
+
+Menu **Jadwal** di header membuka `#/jadwal`. Kalender di Home dan halaman Jadwal memakai data yang sama.
+Detail show: `#/jadwal/<id>` (bisa dibagikan; tombol Back menutup detail).
+
+**Alur data:** browser -> `GET /api/jadwal` (server kita) -> JKT48 Connect (API key hanya di server) -> disimpan.
+- Kode server: `server/jkt48.js`. Vercel Function: `api/jadwal.js`. Saat `npm run dev`, `vite.config.js` menyajikan route yang sama.
+- Hanya show/event yang **lineup-nya memuat Kimmy** (id 244 / `victoria-kimberly`, lihat `shared/kimmy.js`) yang disimpan & ditampilkan.
+  Show tanpa Kimmy hanya dicatat "sudah dicek" agar tidak diminta ulang (hemat kuota).
+- **Penyimpanan permanen:** Supabase (jalankan `supabase/schema.sql`, isi `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`).
+  Tanpa Supabase, server memakai memori (hilang saat restart); browser tetap menyimpan salinan di localStorage.
+- Show yang sudah lewat dibekukan (tidak diubah lagi). Lineup kosong sementara tidak menghapus jadwal yang sudah tersimpan.
+- Pengaturan frekuensi & kuota: `CFG` di `server/jkt48.js` atau ENV `SYNC_INTERVAL_MIN` (default 60 menit).
+- Semua waktu dihitung dalam WIB (`shared/time.js`).
+- Tampilan: `src/components/Schedule.jsx`, `src/styles/schedule.css`, store `src/hooks/schedule.js`.
+- Kegiatan komunitas manual tetap di `src/data/calendar.js` dan ikut tampil di kalender yang sama.
+
+### Live Streaming Kimmy otomatis masuk kalender
+
+Begitu Kimmy live di **IDN Live** atau **Showroom**, sesi live itu dicatat sebagai item jadwal (`kind: 'live'`) dan muncul di kalender **Home** dan halaman **Jadwal** pada hari tersebut. Isinya: judul (`Live Streaming IDN` / `Live Streaming Showroom`), keterangan singkat, platform, tautan tonton, dan jumlah penonton tertinggi. **Jam mulai, jam selesai, dan durasi sengaja tidak ditampilkan** (hanya hari dan platform), karena waktunya perkiraan.
+- **Alur:** `server/live.js` (`recordLive`, `syncLiveToCalendar`) mengecek `now_live` dari JKT48 Connect, lalu menyimpan sesi live Kimmy ke tabel `kimmy_schedule` yang sama dengan jadwal theater/event (**tidak perlu mengubah skema Supabase**). Otomatis ikut `GET /api/jadwal`.
+- **Dua pemicu:** (1) pemuatan kalender (Home/Jadwal) lewat `/api/jadwal`, dicek paling sering tiap `LIVE_CALENDAR_CHECK_SEC` detik (default 120, dibagi ke semua pengunjung); (2) halaman Streaming (`/api/live`). Jadi live tercatat walau tidak ada yang membuka halaman Streaming.
+- **Satu catatan per sesi** (`lv-<platform>-<tanggal WIB>-<id live>`); tidak dobel walau dicek berulang. Jam mulai memakai data API bila ada, bila tidak memakai saat live pertama terlihat.
+- **Status:** selama masih terlihat live = "Sedang LIVE". Tidak terlihat lagi selama 8 menit (`LIVE_GRACE_MS`) = otomatis "Sudah selesai" dan tetap tersimpan sebagai riwayat.
+- **Yang dicatat hanya Kimmy**, terpisah dari `LIVE_MEMBERS` (halaman Streaming). Untuk uji dengan member lain: `LIVE_CALENDAR_MEMBERS=jkt48_daisy`, lalu hapus lagi setelah selesai.
+- Tampilan: `src/components/Schedule.jsx` (kartu, detail, legenda warna ungu "Live Streaming"), `src/styles/schedule.css` (bagian paling bawah).
+- Tanpa Supabase, catatan live hanya di memori server (hilang saat restart); pakai Supabase agar riwayat live permanen.
+
+ENV: salin `.env.example` -> `.env.local`; di produksi isi di Vercel -> Settings -> Environment Variables.
+
+## Social Media Kimmy otomatis (X, TikTok) dari JKT48 Connect
+
+Section **Social Media** di About Kimmy menampilkan **postingan paling baru** Kimmy di X dan TikTok, tanpa input manual. Instagram tidak dipakai karena akunnya tidak bisa di-embed.
+
+**Alur data:** browser -> `GET /api/sosmed` (server kita) -> JKT48 Connect (API key hanya di server) -> link postingan -> embed resmi.
+- Kode server: `server/social.js`. Vercel Function: `api/sosmed.js`. Saat `npm run dev`, `vite.config.js` menyajikan route yang sama.
+- Route JKT48 Connect yang dipakai (membaca arsip collector, tidak memicu scraping baru):
+  `GET /api/x/tweets` (`include_replies=false`) dan `GET /api/tiktok/posts`, keduanya dengan `member=victoria-kimberly`
+  (slug dari `shared/kimmy.js`; bila kosong dicoba `Kimmy_JKT48` untuk X dan `jkt48.kimmy` untuk TikTok).
+- Dari tiap platform diambil 25 postingan terbaru, lalu dipilih yang paling baru. Di X, balasan dan repost dibuang.
+- **Hemat kuota:** satu putaran = 2 request. Hasil di-cache di server dan CDN selama `SOSMED_CACHE_MIN` menit (default 30); pengunjung di antaranya tidak memakai kuota.
+  Bila kuota habis (429) atau key salah (401), data terakhir tetap ditampilkan dan server berhenti memanggil sementara.
+- Browser menyimpan salinan terakhir di localStorage (tampil seketika) dan mengecek ulang tiap 10 menit selagi tab terbuka (`src/hooks/social.js`).
+- Tampilan: `Social()` di `src/components/AboutKimmy.jsx`, gaya `.ab-soc*` di `src/styles/about.css`.
+  Tinggi kartu mengikuti embed: X mengirim tinggi aslinya lewat `postMessage`, TikTok memakai pemutar 9:16.
+- **Cadangan manual:** `src/data/kimmySocial.js` hanya dipakai bila data otomatis belum ada (API key belum diatur, kuota habis, atau akun belum punya postingan terarsip).
+- ENV (opsional): `SOSMED_CACHE_MIN`, `SOSMED_X_MEMBER`, `SOSMED_TIKTOK_MEMBER` (lihat `.env.example`). Memakai `JKT48CONNECT_API_KEY` yang sama dengan Jadwal.
+- Batasan dari JKT48 Connect: collector memeriksa tiap akun sekitar tiap 5 sampai 20 menit (tergantung platform) dan tidak menjamin cakupan 100%, jadi postingan baru bisa muncul di web dengan jeda.
+
+## Statistik profil Streaming (followers, following, room level)
+
+Kartu profil di `#/streaming` mengisi angka otomatis, tanpa input manual. Angka yang tidak tersedia **tidak ditampilkan** (tidak ada lagi tanda "-").
+
+- JKT48 Connect tidak punya route khusus untuk angka ini. Server (`server/live.js`, `loadConnectProfile`) membaca `GET /api/member/:slug`, `GET /api/watch/:room_url_key`, `GET /api/watch/:username/idn`, dan `GET /api/idn_user` (bila user id ditemukan), lalu mencari followers / following / room level di dalam blok `idn` atau `showroom`.
+- Urutan sumber: data live saat ini, JKT48 Connect, API publik Showroom, lalu angka terakhir yang pernah terlihat.
+- Hemat kuota: 3 request per putaran, dicache `PROFILE_CACHE_MIN` menit (default 30) dan dibagi ke semua pengunjung.
+- Pengecekan: respons `/api/live` memuat `profile.sources` (asal tiap angka) dan `profile.errors`.
+- ENV baru: `LIVE_MEMBER_SLUG` (slug member, default `desy-natalia`), `PROFILE_CACHE_MIN`.
+
 ## Header
 Menu header: **Home**, **About** (dropdown), **Project** (dropdown 5 halaman: #P1nn4clePursuit, #SaishoNoRamune, #Vishalarasa, #Aurora100kmAway, #NaluraXVI), **Gallery**, dan **Merchandise** (dropdown 3 halaman: Feed Me, Stay Alive, Birthday T-Shirt; semuanya aktif).
 Daftar menu ada di `navItems` pada `src/data/content.js`. Menu baru: tambahkan route di `ROUTE_PATH` dan `getRoute()` (`src/hooks/hooks.js`), pasang komponennya di `src/App.jsx`, lalu isi `to` pada item menu. Item dengan `soon: true` tampil sebagai "Segera".
@@ -113,3 +172,38 @@ Menu **Merchandise** punya 3 item dropdown. Saat ini **Feed Me**, **Stay Alive**
 - Menambah/menghapus foto galeri: edit daftar `gallery.photos`; tata letak 3 kolom menyesuaikan otomatis. Klik foto/produk membuka lightbox (panah kiri/kanan, `Esc`, geser jari di ponsel).
 - Teks pada paragraf Informasi mendukung penanda `**tebal**` dan `__warna aksen__`.
 - Menambah halaman merchandise berikutnya: ikuti pola Feed Me / Stay Alive / Birthday T-Shirt, daftarkan route di `ROUTE_PATH`/`getRoute()` (`hooks.js`) dan `App.jsx`, lalu ganti `soon: true` pada item menu menjadi `to: 'nama-route'`.
+
+
+## Halaman Streaming (IDN Live & Showroom)
+
+Menu **Schedule -> Streaming** (`#/streaming`). Susunan halaman: judul, **kartu profil member**, lalu dua kartu platform
+(kiri IDN Live, kanan Showroom). Saat live, tombol **Tonton Live** langsung memutar siaran di dalam website.
+
+- **Kartu profil (atas):** foto potret, nama, status siaran, dua panel platform (IDN Live: Followers dan Following; Showroom:
+  Followers dan Room Level, keduanya bisa diklik ke profil asli), serta jam WIB dengan detik dan tanggal. Kartu menyala merah
+  dan foto berdenyut saat ada siaran. Data profil dikirim `GET /api/live` di field `profile` dan disimpan di localStorage
+  browser supaya langsung terisi saat halaman dibuka lagi.
+- **Kartu platform offline:** ikon resmi IDN Live dan Showroom (`public/images/icons/idn-live.png`, `showroom.png`), equalizer
+  beranimasi, hitung mundur pemeriksaan ulang otomatis, dan tombol **Kunjungi Profil**.
+- **Kartu platform online:** thumbnail siaran (dari `image` API, avatar sebagai cadangan, ditampilkan dengan latar blur),
+  badge LIVE, jumlah penonton, durasi siaran berjalan, tombol **Tonton Live**, **Buka di platform**, dan **Salin tautan**.
+  Bila URL stream belum tersedia, tombol berubah menjadi **Tonton di (platform)** yang membuka halaman aslinya.
+- **Data profil:** foto, followers, dan room level Showroom diambil dari API publik Showroom lewat `server/live.js`
+  (di-cache 10 menit, tanpa API key). Statistik IDN dibaca dari data `now_live` bila tersedia dan diingat untuk saat offline.
+  Bila ada data yang belum bisa diambil, kolomnya menampilkan "-" dan halaman tetap berjalan normal.
+- **Mengatur profil:** ubah `DEFAULT_PROFILE` di `shared/live.js` (name, fullName, idnUsername, showroomKey, photo) atau isi ENV
+  `LIVE_NAME`, `LIVE_PHOTO`, `LIVE_IDN_USERNAME`, `LIVE_SHOWROOM_KEY`. Foto lokal bisa ditaruh di `public/live/` lalu diisi
+  `/live/nama-file.jpg`. Bila `photo` kosong, foto diambil otomatis dari Showroom atau dari avatar terakhir saat live.
+  Saat mengganti akun lewat `LIVE_MEMBERS`, ganti juga profilnya agar sesuai.
+- **Kenapa cepat:** semua request video lewat proxy HLS milik sendiri (`/api/hls`, `server/hls.js`; Vercel Edge Function
+  di `api/hls.js`, middleware di `vite.config.js` saat dev). CDN IDN/Showroom menolak hls.js yang menembak langsung dari
+  browser. hls.js disetel mulai-cepat (`liveSyncDurationCount: 2`, `testBandwidth: false`, `startFragPrefetch: true`),
+  dimuat saat halaman dibuka, dan URL stream + manifest dihangatkan begitu siaran terdeteksi.
+- **Data live:** `server/live.js` -> `GET /api/now_live?group=jkt48`; bila URL stream belum ada (umum untuk IDN) diambil dari
+  `/api/watch/:url_key/idn` atau `/api/watch/:room_url_key`. API key tetap di server.
+- **Akun yang ditampilkan:** sementara **Daisy** (`DEFAULT_TARGETS` di `shared/live.js`). Ganti lewat `LIVE_MEMBERS`
+  (mis. `victoria-kimberly`, `fiony,gracie`, atau `*` = semua) di `.env.local` / Vercel.
+- **Hemat kuota:** hasil `now_live` di-cache `LIVE_CACHE_SEC` (default 20 dtk) untuk semua pengunjung; browser memeriksa tiap 30 dtk
+  hanya saat halaman terbuka.
+- **File terkait:** `src/components/Streaming.jsx`, `src/styles/streaming.css` (kelas `stm-` kartu profil, `stc-` kartu platform,
+  `stp-` pemutar), `src/hooks/live.js`, `server/live.js`, `shared/live.js`.

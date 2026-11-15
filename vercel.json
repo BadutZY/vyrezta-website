@@ -8,8 +8,25 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/jadwal.js": {
+      "maxDuration": 30
+    },
+    "api/sosmed.js": {
+      "maxDuration": 30
+    },
+    "api/live.js": {
+      "maxDuration": 20
+    },
+    "api/replay.js": {
+      "maxDuration": 20
+    }
+  }
 }

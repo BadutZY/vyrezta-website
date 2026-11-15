@@ -12,6 +12,8 @@ import './styles/merch.css';
 import './styles/stayalive.css';
 import './styles/birthday.css';
 import './styles/join.css';
+import './styles/schedule.css';
+import './styles/streaming.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

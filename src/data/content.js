@@ -59,6 +59,14 @@ export const navItems = [
       { label: 'Birthday T-Shirt', desc: 'Kimmy Birthday Edition 2026', to: 'merch-birthday' },
     ],
   },
+  {
+    id: 'jadwal',
+    label: 'Schedule',
+    children: [
+      { label: 'Schedule', desc: 'Jadwal theater show & event Kimmy', to: 'jadwal' },
+      { label: 'Streaming', desc: 'Tonton live IDN & Showroom di sini', to: 'streaming' },
+    ],
+  },
 ];
 
 export const heroSlides = [
@@ -109,7 +117,7 @@ export const quickLinks = [
 
    Nama route yang tersedia (dari src/hooks/hooks.js → ROUTE_PATH):
    home, about-kimmy, about-vyrezta, project-pinnacle, project-saisho,
-   project-vishalarasa, project-aurora, project-nalura, gallery, gabung,
+   project-vishalarasa, project-aurora, project-nalura, gallery, jadwal, streaming, gabung,
    merch-feedme, merch-stayalive, merch-birthday
 
    Opsional: linkLabel: 'Tonton sekarang' untuk mengganti teks tombol.
@@ -164,7 +172,7 @@ export const timeline = [
 // Target link: 'nama-route' (halaman, ada di ROUTE_PATH) atau id section di Home.
 export const footerCols = [
   { title: 'About', links: [['About Kimmy', 'about-kimmy'], ['Tentang VYRÉZTA', 'info'], ['Komunitas', 'jelajah']] },
-  { title: 'Info', links: [['Jadwal', 'kalender'], ['Pengumuman', 'info'], ['Gallery', 'gallery'], ['Merchandise', 'merch-feedme']] },
+  { title: 'Info', links: [['Jadwal', 'jadwal'], ['Streaming', 'streaming'], ['Pengumuman', 'info'], ['Gallery', 'gallery'], ['Merchandise', 'merch-feedme']] },
   { title: 'Project', links: [['Game', 'jelajah'], ['Fanart', 'jelajah'], ['Dengar-VYR', 'jelajah']] },
   { title: 'Bantuan', links: [['Gabung VYRÉZTA Family', 'gabung'], ['Video', 'video'], ['Kas & member', 'jelajah']] },
 ];

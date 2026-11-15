@@ -5,102 +5,11 @@ import { Button, Reveal, SectionHead } from './Common';
 import { footerCols, site } from '../data/content';
 import { videos } from '../data/videos';
 import { getYouTubeId, useYouTubeMeta } from '../hooks/youtube';
-import { events } from '../data/calendar';
 import { ROUTE_PATH, goTo, navigate, useDragScroll } from '../hooks/hooks';
 
 /* ================= KALENDER ================= */
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const DOW = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-export function Calendar() {
-  const now = new Date();
-  const [y, setY] = useState(now.getFullYear());
-  const [m, setM] = useState(now.getMonth());
-  const [sel, setSel] = useState(null);
-  const [dir, setDir] = useState(0);
-
-  const first = new Date(y, m, 1).getDay();
-  const days = new Date(y, m + 1, 0).getDate();
-  const isToday = (d) => now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
-
-  const monthEvents = useMemo(
-    () => Object.entries(events).filter(([k]) => k.startsWith(`${y}-${String(m + 1).padStart(2, '0')}`)).sort(),
-    [y, m]
-  );
-
-  const move = (n) => {
-    setDir(n);
-    setSel(null);
-    let nm = m + n, ny = y;
-    if (nm < 0) { nm = 11; ny--; }
-    if (nm > 11) { nm = 0; ny++; }
-    setM(nm); setY(ny);
-  };
-
-  const selEvent = sel ? events[sel] : null;
-
-  return (
-    <section id="kalender" className="sec">
-      <SectionHead eyebrow="Event calendar" title="Kalender" accent="Kegiatan" ghost="KEGIATAN" row
-        desc="Pantau jadwal live streaming, nonton bareng, kopdar, dan kegiatan komunitas VYRÉZTA." />
-      <Reveal className="cal">
-        <div className="cal-top">
-          <h3 key={`${y}${m}`} className={dir > 0 ? 'from-r' : 'from-l'}>{MONTHS[m]} {y}</h3>
-          <div className="cal-nav">
-            <button className="btn btn-outline btn-sm" onClick={() => move(-1)}><Icon name="left" size={14} />Prev</button>
-            <button className="btn btn-dark btn-sm" onClick={() => move(1)}>Next<Icon name="right" size={14} /></button>
-          </div>
-        </div>
-        <div className="cal-body">
-          <div>
-            <div className="cal-grid">
-              {DOW.map((d) => <div className="dow" key={d}>{d}</div>)}
-              {Array.from({ length: first }, (_, i) => <div className="day blank" key={`b${i}`} />)}
-              {Array.from({ length: days }, (_, i) => {
-                const d = i + 1, k = key(y, m, d), e = events[k];
-                const cls = `day ${e ? 'has' : ''} ${isToday(d) ? 'today' : ''} ${sel === k ? 'sel' : ''}`;
-                return e ? (
-                  <button key={k} className={cls} onClick={() => setSel(sel === k ? null : k)} style={{ '--i': i }}>
-                    <b>{d}</b><span className="ev"><i />{e.title}</span>
-                  </button>
-                ) : (
-                  <div key={k} className={cls} style={{ '--i': i }}><b>{d}</b></div>
-                );
-              })}
-            </div>
-          </div>
-
-          <aside className="cal-detail">
-            {selEvent ? (
-              <div className="cd-card" key={sel}>
-                <span className="cd-tag">Detail acara</span>
-                <h4>{selEvent.title}</h4>
-                <p><Icon name="calendar" size={15} />{Number(sel.slice(8))} {MONTHS[m]} {y}</p>
-                <p><Icon name="clock" size={15} />{selEvent.time}</p>
-                <p><Icon name="pin" size={15} />{selEvent.place}</p>
-              </div>
-            ) : (
-              <div className="cd-card empty">
-                <VMark className="cd-mark" mono />
-                <p>Klik tanggal bertanda untuk melihat detail acara.</p>
-              </div>
-            )}
-            <div className="cd-list">
-              <h5>Bulan ini · {monthEvents.length} acara</h5>
-              {monthEvents.length === 0 && <small>Belum ada acara terjadwal.</small>}
-              {monthEvents.map(([k, e]) => (
-                <button key={k} onClick={() => setSel(k)} className={sel === k ? 'on' : ''}>
-                  <b>{k.slice(8)}</b><span>{e.title}<small>{e.time}</small></span>
-                </button>
-              ))}
-            </div>
-          </aside>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
+/* Kalender Home memakai komponen yang sama dengan halaman Jadwal (lihat Schedule.jsx). */
+export { CalendarSection as Calendar } from './Schedule';
 
 /* ================= VIDEO ================= */
 /* Data video ada di src/data/videos.js. Judul, tanggal & durasi diambil otomatis dari YouTube. */
@@ -193,7 +102,7 @@ export function Footer() {
           <VMark className="foot-mark" />
           <b>VYRÉZTA</b>
         </div>
-        <p className="foot-desc">Fanbase resmi {site.name}. Hadir untuk mendukung, merayakan, dan berbagi setiap langkah perjalanan bersama.</p>
+        <p className="foot-desc">{site.name}. Hadir untuk mendukung, merayakan, dan berbagi setiap langkah perjalanan bersama.</p>
 
         <h2 className="foot-title">Terbang bersama,<br /><em>VYRÉZTA!</em></h2>
 

@@ -6,7 +6,8 @@ import { kimmy as K } from '../data/kimmy';
 import { navigate, prefersReducedMotion, useCountUp, useDragScroll, useInView, usePresence, useScrollLockSoft } from '../hooks/hooks';
 import { getYouTubeId, useYouTubeMeta } from '../hooks/youtube';
 import { debutVideo, featuredVideos } from '../data/kimmyVideos';
-import { socialPosts } from '../data/kimmySocial';
+import { socialPlatforms, socialPosts } from '../data/kimmySocial';
+import { useKimmySocial } from '../hooks/social';
 
 /* ---------- util kecil ---------- */
 
@@ -364,7 +365,8 @@ function Stage() {
 }
 
 /* ================= SOCIAL MEDIA ================= */
-/* Data: src/data/kimmySocial.js. Tempel link postingan, embed dibuat otomatis. */
+/* OTOMATIS: postingan terbaru Kimmy di X & TikTok dari JKT48 Connect (src/hooks/social.js -> /api/sosmed).
+   Cadangan manual bila data otomatis belum ada: src/data/kimmySocial.js. */
 function useThemeAttr() {
   const [t, setT] = useState(() => document.documentElement.getAttribute('data-theme') || 'light');
   useEffect(() => {
@@ -375,7 +377,7 @@ function useThemeAttr() {
   return t;
 }
 
-/** Ubah link postingan menjadi alamat iframe embed resmi (hanya X & TikTok). */
+/** Ubah link postingan menjadi alamat iframe embed resmi (X, TikTok). */
 function embedSrc(platform, url, theme) {
   const u = String(url || '').trim();
   if (!u) return '';
@@ -393,9 +395,11 @@ function embedSrc(platform, url, theme) {
 
 const SOC_ICON = { x: 'x', tiktok: 'tiktok' };
 
-/** Embed X mengirim tinggi aslinya lewat postMessage, jadi kartu bisa menyesuaikan diri. */
-function useTweetHeight(frameRef, enabled) {
+/** Tinggi kartu mengikuti isi embed. X mengirim tinggi aslinya lewat postMessage. */
+function useEmbedHeight(frameRef, platform, src, enabled) {
   const [h, setH] = useState(0);
+  // Postingan berganti -> lupakan tinggi lama (selama iframe dilepas/dipasang ulang saat scroll, tinggi dipertahankan agar tidak melompat).
+  useEffect(() => { setH(0); }, [src]);
   useEffect(() => {
     if (!enabled) return undefined;
     const on = (e) => {
@@ -403,14 +407,15 @@ function useTweetHeight(frameRef, enabled) {
       if (!f || e.source !== f.contentWindow) return;
       let d = e.data;
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
-      const m = d && d['twttr.embed'];
-      if (m && m.method === 'twttr.private.resize' && m.params && m.params[0] && m.params[0].height) {
-        setH(Math.ceil(m.params[0].height));
+      if (!d || typeof d !== 'object') return;
+      if (platform === 'x') {
+        const m = d['twttr.embed'];
+        if (m && m.method === 'twttr.private.resize' && m.params && m.params[0] && m.params[0].height) setH(Math.ceil(m.params[0].height));
       }
     };
     addEventListener('message', on);
     return () => removeEventListener('message', on);
-  }, [enabled, frameRef]);
+  }, [enabled, frameRef, platform]);
   return h;
 }
 
@@ -428,17 +433,29 @@ function useNearViewport(ref, margin = '300px 0px') {
   return near;
 }
 
+/** "5 mnt lalu", "3 jam lalu", "2 hari lalu", atau tanggal bila sudah lebih dari sebulan. */
+function agoLabel(iso) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))} mnt lalu`;
+  if (s < 86400) return `${Math.round(s / 3600)} jam lalu`;
+  if (s < 86400 * 30) return `${Math.round(s / 86400)} hari lalu`;
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(t));
+}
+
 function SocialEmbed({ post, theme }) {
   const src = embedSrc(post.platform, post.url, theme);
   const hasHtml = !!(post.html && post.html.trim());
   const frame = useRef(null);
   const body = useRef(null);
-  // Iframe X/TikTok (video, WebGPU, banyak script) hanya dipasang saat dekat layar dan DILEPAS saat jauh,
+  // Iframe X/TikTok (video, banyak script) hanya dipasang saat dekat layar dan DILEPAS saat jauh,
   // supaya tidak membebani browser ketika pengguna berada di bagian lain halaman (mis. modal Milestone).
   const live = useNearViewport(body);
-  const autoH = useTweetHeight(frame, post.platform === 'x' && !!src && live);
+  const resizable = post.platform === 'x';
+  const autoH = useEmbedHeight(frame, post.platform, src, resizable && !!src && live);
   // X: tinggi mengikuti isi embed (pakai 9:16 sampai ukuran asli diterima). TikTok: selalu 9:16.
-  const fit = post.platform === 'x' && src && autoH;
+  const fit = resizable && src && autoH;
   const placeholder = (
     <div className="ab-soc-empty">
       <Icon name={SOC_ICON[post.platform] || 'x'} size={26} />
@@ -449,18 +466,25 @@ function SocialEmbed({ post, theme }) {
     <div ref={body} className={`ab-soc-body ${post.platform} ${fit ? 'fit' : ''}`} style={fit ? { '--h': `${autoH}px` } : undefined}>
       {src ? (
         live ? (
-          <iframe ref={frame} key={src} src={src} title={`${post.label} Kimmy`} allow="encrypted-media; fullscreen; autoplay" allowFullScreen />
+          <iframe ref={frame} key={src} src={src} title={`${post.label} Kimmy`} scrolling="no" allow="encrypted-media; fullscreen; autoplay" allowFullScreen />
         ) : placeholder
       ) : hasHtml ? (
         live ? (
           <iframe key={post.html} title={`${post.label} Kimmy`} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             srcDoc={`<!doctype html><html><body style="margin:0;display:flex;justify-content:center;background:transparent">${post.html}</body></html>`} />
         ) : placeholder
+      ) : post.url ? (
+        /* Link postingan ada tetapi bentuknya tidak bisa di-embed: kartu ringkas dari data API. */
+        <a className="ab-soc-link" href={post.url} target="_blank" rel="noopener noreferrer">
+          {post.thumb && <img src={post.thumb} alt="" loading="lazy" draggable="false" />}
+          {post.text && <p>{post.text}</p>}
+          <span>Buka postingan<Icon name="arrow" size={12} /></span>
+        </a>
       ) : (
         <div className="ab-soc-empty">
           <Icon name={SOC_ICON[post.platform] || 'x'} size={26} />
           <b>{post.label}</b>
-          <small>Embed akan tampil di sini</small>
+          <small>Belum ada postingan</small>
         </div>
       )}
     </div>
@@ -469,15 +493,30 @@ function SocialEmbed({ post, theme }) {
 
 function Social() {
   const theme = useThemeAttr();
+  const { posts } = useKimmySocial();
+  // Satu kartu per platform: postingan terbaru dari API; bila belum ada, cadangan manual (kimmySocial.js).
+  const cards = useMemo(() => socialPlatforms.map(({ platform, label }) => {
+    const manual = socialPosts.find((p) => p.platform === platform) || {};
+    const auto = posts[platform];
+    return auto
+      ? { platform, label, auto: true, url: auto.url, text: auto.text, thumb: auto.thumb, createdAt: auto.createdAt, html: '' }
+      : { platform, label, url: manual.url || '', html: manual.html || '' };
+  }), [posts]);
   return (
     <section className="ab-sec" id="updates">
       <div className="ab-wrap">
         <SectionHead eyebrow="Kimmy's" title="Social" accent="Media" ghost="SOCIAL" />
         <div className="ab-socs">
-          {socialPosts.map((p, i) => (
+          {cards.map((p, i) => (
             <Reveal key={p.platform} delay={i * 90} className={`ab-soc-card ${p.platform}`}>
               <div className="ab-soc-h">
-                <Icon name={SOC_ICON[p.platform] || 'x'} size={15} /><b>{p.label}</b>
+                <span className="ab-soc-badge"><Icon name={SOC_ICON[p.platform] || 'x'} size={16} /></span>
+                <span className="ab-soc-ttl">
+                  <b>{p.label}</b>
+                  {p.createdAt && agoLabel(p.createdAt)
+                    ? <time className="ab-soc-t" dateTime={p.createdAt}>{agoLabel(p.createdAt)}</time>
+                    : <span className="ab-soc-t">{p.auto ? 'Postingan terbaru' : 'Postingan'}</span>}
+                </span>
                 {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Buka<Icon name="arrow" size={12} /></a>}
               </div>
               <SocialEmbed post={p} theme={theme} />

@@ -1,7 +1,140 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
+/**
+ * Saat `npm run dev`, Vite tidak menjalankan folder /api milik Vercel.
+ * Plugin ini menyajikan GET /api/jadwal memakai kode server yang SAMA (server/jkt48.js),
+ * dengan membaca .env / .env.local. Variabel tanpa awalan VITE_ tidak pernah masuk ke bundle browser.
+ * (GET /api/sosmed ada di plugin `sosmedApi` di bawah, dengan cara yang sama.)
+ */
+function jadwalApi(mode) {
+  return {
+    name: 'vyrezta-jadwal-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/jadwal', async (req, res) => {
+        try {
+          const { handleJadwal } = await server.ssrLoadModule('/server/jkt48.js');
+          const out = await handleJadwal(env);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, items: [], message: e && e.message ? e.message : 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
+/** GET /api/sosmed (postingan terbaru Kimmy di X, TikTok) memakai server/social.js. */
+function sosmedApi(mode) {
+  return {
+    name: 'vyrezta-sosmed-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/sosmed', async (req, res) => {
+        try {
+          const { handleSosmed } = await server.ssrLoadModule('/server/social.js');
+          const out = await handleSosmed(env);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, posts: {}, message: e && e.message ? e.message : 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
+/** GET /api/live (status live IDN & Showroom) memakai server/live.js. */
+function liveApi(mode) {
+  return {
+    name: 'vyrezta-live-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/live', async (req, res) => {
+        try {
+          const { handleLive } = await server.ssrLoadModule('/server/live.js');
+          const query = Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams);
+          const out = await handleLive(env, query);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, items: [], meta: { error: e && e.message ? e.message : 'Server error' } }));
+        }
+      });
+    },
+  };
+}
+
+/** GET /api/replay (replay live dari playlist YouTube JKT48 Live) memakai server/replay.js. */
+function replayApi(mode) {
+  return {
+    name: 'vyrezta-replay-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/replay', async (req, res) => {
+        try {
+          const { handleReplay } = await server.ssrLoadModule('/server/replay.js');
+          const out = await handleReplay(env);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, items: { idn: null, showroom: null }, errors: {}, meta: { error: e && e.message ? e.message : 'Server error' } }));
+        }
+      });
+    },
+  };
+}
+
+/** GET /api/hls (proxy HLS untuk pemutar Streaming) memakai server/hls.js. */
+function hlsApi() {
+  return {
+    name: 'vyrezta-hls-proxy',
+    configureServer(server) {
+      server.middlewares.use('/api/hls', async (req, res) => {
+        try {
+          const { handleHls } = await server.ssrLoadModule('/server/hls.js');
+          const request = new Request(`http://${req.headers.host || 'localhost'}/api/hls${(req.url || '').replace(/^\/?/, '')}`, {
+            method: req.method,
+            headers: req.headers.range ? { range: req.headers.range } : {},
+          });
+          const out = await handleHls(request);
+          res.statusCode = out.status;
+          out.headers.forEach((v, k) => res.setHeader(k, v));
+          if (!out.body) return res.end();
+          const { Readable } = await import('node:stream');
+          const stream = Readable.fromWeb(out.body);
+          res.on('close', () => stream.destroy());
+          stream.on('error', () => res.end());
+          stream.pipe(res);
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, message: e && e.message ? e.message : 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), hlsApi()],
   base: './',
-});
+}));
