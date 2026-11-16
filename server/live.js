@@ -178,7 +178,7 @@ async function fetchNowLive(env, ttlMs) {
         try {
           list = toList(await api.get('/api/now_live', { group: 'jkt48' }));
         } catch (e) {
-          error = e.message || 'Gagal menghubungi JKT48 Connect.';
+          error = e.message || 'Gagal menghubungi Data.';
           if (e.status !== 401 && e.status !== 429) {
             // Cadangan: daftar live IDN saja.
             try { list = toList(await api.get('/api/idn_lives')); error = null; } catch (e2) { /* tetap pakai error utama */ }
