@@ -189,11 +189,11 @@ export default function ProjectVishalarasa() {
       <Hero />
       <SubNav nav={D.nav} />
       <Meaning />
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Philosophy />
       <Moments />
       <VideoSection />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro data={D.outro} current="project-vishalarasa" />
     </main>
   );

@@ -101,8 +101,6 @@ export const photos = [
     src: '/images/gallery/kimmy15.jfif', ratio: 0.75 },
 ];
 
-export const marquee = ['Momen berharga', 'Kenangan bersama', 'Satu sayap', 'Seribu cerita', 'VYRÉZTA'];
-export const marqueeB = ['Terus bertambah', 'Dari kita untuk kita', 'Abadikan', 'VYRÉZTA'];
 
 export const cta = {
   eyebrow: 'Ceritamu',
@@ -112,4 +110,20 @@ export const cta = {
     'Galeri ini tumbuh dari kontribusi komunitas. Jika kamu punya dokumentasi kegiatan yang ingin ditampilkan, sampaikan lewat tiket aspirasi atau hubungi pengurus VYRÉZTA.',
   ],
   welcome: 'Setiap momen layak dikenang.',
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Gallery VYRÉZTA', `${photos.length} foto Kimmy`, `${albums.length - 1} album`, 'Kostum & backstage', 'VYRÉZTA'],
+    b: ['Filter per album', 'Klik untuk memperbesar', 'Geser antar foto', 'VYRÉZTA'],
+  },
 };

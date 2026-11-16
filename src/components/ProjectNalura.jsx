@@ -168,12 +168,12 @@ export default function ProjectNalura() {
       <Hero />
       <SubNav nav={D.nav} />
       <About />
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Gallery id="dokumentasi" data={D.docs} layout="four" />
       <Gallery id="moment" data={D.moment} layout="moment" />
       <Gallery id="family" data={D.family} layout="duo" />
       <VideoSection />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro data={D.outro} current="project-nalura" className="nx-outro" />
     </main>
   );

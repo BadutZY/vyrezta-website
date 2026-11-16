@@ -989,9 +989,9 @@ export default function AboutKimmy() {
       <Journey />
       <Stage />
       <Social />
-      <CrossMarquee a={K.marqueeA} b={K.marqueeB} />
+      <CrossMarquee {...K.marquees.first} />
       <Featured />
-      <CrossMarquee a={K.marqueeB} b={K.marqueeA} />
+      <CrossMarquee {...K.marquees.second} />
       <Milestone />
     </main>
   );

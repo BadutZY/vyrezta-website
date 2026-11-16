@@ -97,6 +97,24 @@ export const outro = {
   line: 'Setiap kilometer adalah',
   accent: 'langkah menuju cahaya yang ditunggu.',
   tag: '#Aurora100kmAway',
-  marquee: ['Aurora', '100 show', '100 kilometer', 'Menuju cahaya', 'VYRÉZTA'],
-  marqueeB: ['Satu kilometer lagi', 'Tour guide', 'Terus melangkah', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Aurora', '100 show', '100 kilometer', 'Kimmy menuju cahaya', 'VYRÉZTA'],
+    b: ['Peta perjalanan', 'Bersama tour guide', 'Dari KM 1 ke KM 100', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Dokumentasi perjalanan', 'Foto & video', 'Menuju Aurora', 'VYRÉZTA'],
+    b: ['Kilometer 100', 'Show ke-100', 'Aurora tercapai', 'VYRÉZTA'],
+  },
 };

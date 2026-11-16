@@ -393,12 +393,14 @@ export function takePendingSection() {
    '#/gallery'          -> Gallery
    '#/jadwal'           -> Jadwal Kimmy (detail show: '#/jadwal/<id>')
    '#/streaming'        -> Streaming (IDN Live & Showroom)
+   '#/news'             -> News JKT48 (daftar berita)
+   '#/news/<id>'        -> Detail berita
    '#/gabung'           -> Gabung (VYRÉZTA News)
    '#/merchandise/feed-me' -> Merchandise · Feed Me
    '#/merchandise/stay-alive' -> Merchandise · Stay Alive
    '#/merchandise/birthday-t-shirt' -> Merchandise · Kimmy Birthday T-Shirt
    ============================================================ */
-export const ROUTE_PATH = { home: '/', 'about-kimmy': '/about/kimmy', 'about-vyrezta': '/about/vyrezta', 'project-pinnacle': '/project/pinnacle', 'project-saisho': '/project/saisho', 'project-vishalarasa': '/project/vishalarasa', 'project-aurora': '/project/aurora', 'project-nalura': '/project/nalura', gallery: '/gallery', jadwal: '/jadwal', streaming: '/streaming', gabung: '/gabung', 'merch-feedme': '/merchandise/feed-me', 'merch-stayalive': '/merchandise/stay-alive', 'merch-birthday': '/merchandise/birthday-t-shirt' };
+export const ROUTE_PATH = { home: '/', 'about-kimmy': '/about/kimmy', 'about-vyrezta': '/about/vyrezta', 'project-pinnacle': '/project/pinnacle', 'project-saisho': '/project/saisho', 'project-vishalarasa': '/project/vishalarasa', 'project-aurora': '/project/aurora', 'project-nalura': '/project/nalura', gallery: '/gallery', jadwal: '/jadwal', streaming: '/streaming', news: '/news', 'news-detail': '/news', gabung: '/gabung', 'merch-feedme': '/merchandise/feed-me', 'merch-stayalive': '/merchandise/stay-alive', 'merch-birthday': '/merchandise/birthday-t-shirt' };
 
 export function getRoute() {
   const h = typeof location === 'undefined' ? '' : location.hash;
@@ -412,6 +414,8 @@ export function getRoute() {
   if (h.startsWith('#/gallery')) return 'gallery';
   if (h.startsWith('#/jadwal')) return 'jadwal';
   if (h.startsWith('#/streaming')) return 'streaming';
+  if (/^#\/news\/[^/?#]+/.test(h)) return 'news-detail';
+  if (h.startsWith('#/news')) return 'news';
   if (h.startsWith('#/gabung')) return 'gabung';
   if (h.startsWith('#/merchandise/feed-me')) return 'merch-feedme';
   if (h.startsWith('#/merchandise/stay-alive')) return 'merch-stayalive';

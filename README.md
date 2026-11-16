@@ -207,3 +207,39 @@ Menu **Schedule -> Streaming** (`#/streaming`). Susunan halaman: judul, **kartu 
   hanya saat halaman terbuka.
 - **File terkait:** `src/components/Streaming.jsx`, `src/styles/streaming.css` (kelas `stm-` kartu profil, `stc-` kartu platform,
   `stp-` pemutar), `src/hooks/live.js`, `server/live.js`, `shared/live.js`.
+
+
+---
+
+## News (Schedule → News)
+
+Menu **Schedule** sekarang punya tiga halaman: Schedule, Streaming, **News**.
+
+| Route | Isi |
+| --- | --- |
+| `#/news` | Daftar berita: berita utama, filter kategori, pencarian, "Muat berita lainnya" |
+| `#/news/<id>` | Detail berita: sampul (bisa diperbesar), isi lengkap, bagikan, berita lain, sebelumnya/berikutnya |
+
+**Alur data** (API key JKT48 Connect tetap hanya di server, memakai `JKT48CONNECT_API_KEY` yang sama dengan Jadwal):
+
+```
+browser -> GET /api/news?page=1&perpage=12   -> server/news.js -> api.jkt48connect.app/api/news
+browser -> GET /api/news?id=<id>             -> server/news.js -> api.jkt48connect.app/api/news/<id>
+browser -> GET /api/media?url=<gambar>       -> server/media.js -> jkt48.com (gambar berita)
+```
+
+- `server/news.js` menormalisasi respons (nama field dibaca toleran: `label/category`, `thumbnail/image`, `date/published_at`, dst.)
+  dan meng-cache di memori (daftar 5 menit, detail 1 jam). Bila API gagal / kuota habis, cache lama tetap dipakai.
+- `server/media.js` meneruskan gambar jkt48.com (yang menolak hotlink). Hanya https + host `jkt48.com` / `jkt48connect.app`,
+  redirect diperiksa ulang, SVG ditolak, maks 8 MB.
+- `src/hooks/sanitize.js` membersihkan HTML isi berita (allowlist; script, style inline, event handler dibuang).
+- Jika tampilan kosong / field tidak terbaca, cek bentuk respons asli `GET /api/news` lalu sesuaikan daftar nama field di
+  `normalize()` pada `server/news.js`.
+- Berkas baru: `api/news.js`, `api/media.js`, `server/news.js`, `server/media.js`, `shared/news.js`, `src/hooks/news.js`,
+  `src/hooks/sanitize.js`, `src/components/News.jsx`, `src/components/NewsDetail.jsx`, `src/styles/news.css`.
+
+## Pita teks berjalan (marquee)
+
+Teks pita ada di data tiap halaman, di export `marquees` (Home: `src/data/content.js`, About Kimmy: `marquees` di dalam objek `kimmy`).
+Setiap slot (`first`, `second`, dst.) dipasang di posisi tertentu dan isinya harus sesuai dengan section di sekitarnya, jangan menyalin teks dari halaman lain.
+Setelah mengubah teks, jalankan `npm run check:marquee` untuk memastikan format valid dan tidak ada teks ganda dalam satu halaman.

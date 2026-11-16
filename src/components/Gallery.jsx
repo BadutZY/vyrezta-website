@@ -527,7 +527,7 @@ export default function Gallery() {
   return (
     <main className="ab vy glr">
       <Hero total={D.photos.length} albums={D.albums.length - 1} onOpen={openFromHero} />
-      <CrossMarquee a={D.marquee} b={D.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
 
       <Filter active={filter} counts={counts} onChange={change} />
 

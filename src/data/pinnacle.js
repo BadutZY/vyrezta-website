@@ -92,6 +92,24 @@ export const traces = {
 export const outro = {
   line: 'Menuju puncak,',
   accent: 'bersama.',
-  marquee: ['Pinnacle Pursuit', 'Satu langkah lagi', 'Menuju puncak', 'Bersama', 'VYRÉZTA'],
-  marqueeB: ['Proses adalah nilai utama', 'Terus melangkah', 'Tumbuh bersama', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Pinnacle Pursuit', 'Proses', 'Tekad', 'Pertumbuhan', 'VYRÉZTA'],
+    b: ['Filosofi perjalanan', 'Persimpangan', 'Keberanian', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Berjalan bersama', 'Mendukung', 'Menyaksikan', 'Berproses', 'VYRÉZTA'],
+    b: ['Jejak dalam perjalanan', 'Dokumentasi project', 'Menuju puncak', 'VYRÉZTA'],
+  },
 };

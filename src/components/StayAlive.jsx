@@ -238,11 +238,11 @@ export default function StayAlive() {
       <Hero />
       <SubNav nav={D.nav} />
       <Meaning />
-      <CrossMarquee a={D.marquee} b={D.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Collection onOpen={(i) => setLb({ list: 'product', index: i })} />
       <Info />
       <Gallery onOpen={(i) => setLb({ list: 'gallery', index: i })} />
-      <CrossMarquee a={D.marqueeB} b={D.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro />
       <Lightbox items={items} index={lb.index} onClose={close} onIndex={setIndex} />
     </main>

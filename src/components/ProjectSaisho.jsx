@@ -191,10 +191,10 @@ export default function ProjectSaisho() {
       <Hero />
       <SubNav nav={D.nav} />
       <Meaning />
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Philosophy />
       <Moments />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro data={D.outro} current="project-saisho" />
     </main>
   );

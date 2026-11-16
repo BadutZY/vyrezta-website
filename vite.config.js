@@ -159,7 +159,55 @@ function youtubeApi(mode) {
   };
 }
 
+/** GET /api/news (daftar & detail berita JKT48 Connect) memakai server/news.js. */
+function newsApi(mode) {
+  return {
+    name: 'vyrezta-news-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/news', async (req, res) => {
+        try {
+          const { handleNews } = await server.ssrLoadModule('/server/news.js');
+          const query = Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams);
+          const out = await handleNews(env, query);
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(out.body));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ ok: false, items: [], message: 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
+/** GET /api/media (proxy gambar berita jkt48.com) memakai server/media.js. */
+function mediaApi() {
+  return {
+    name: 'vyrezta-media-proxy',
+    configureServer(server) {
+      server.middlewares.use('/api/media', async (req, res) => {
+        try {
+          const { handleMedia } = await server.ssrLoadModule('/server/media.js');
+          const request = new Request(`http://${req.headers.host || 'localhost'}/api/media${req.url || ''}`, { method: req.method });
+          const out = await handleMedia(request);
+          res.statusCode = out.status;
+          out.headers.forEach((v, k) => res.setHeader(k, v));
+          res.end(req.method === 'HEAD' ? undefined : Buffer.from(await out.arrayBuffer()));
+        } catch (e) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, message: 'Server error' }));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), hlsApi()],
+  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi()],
   base: './',
 }));

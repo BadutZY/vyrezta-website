@@ -27,6 +27,9 @@
     },
     "api/replay.js": {
       "maxDuration": 20
+    },
+    "api/news.js": {
+      "maxDuration": 20
     }
   }
 }

@@ -21,8 +21,6 @@ export const nav = [
   ['galeri', 'Galeri'],
 ];
 
-export const marquee = ['Stay Alive', 'Still.', 'Breathing.', 'Strong.', 'VYRÉZTA'];
-export const marqueeB = ['Boxy T-Shirt', 'Keychain', 'Lanyard', 'Together', 'VYRÉZTA'];
 
 export const meaning = {
   title: 'Makna di Balik Stay Alive',
@@ -92,4 +90,24 @@ export const outro = {
   body:
     'Stay Alive adalah koleksi merchandise Grovy yang penuh makna. Kenangan di balik koleksi ini akan selalu hidup bersama kita dalam setiap tawa, setiap dukungan, dan setiap momen kebersamaan.',
   closing: 'Terima kasih telah menjadi bagian dari perjalanan ini. Mari terus tumbuh bersama!',
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Stay Alive', 'Still.', 'Breathing.', 'Strong.', 'VYRÉZTA'],
+    b: ['Merchandise kedua', 'Boxy T-Shirt', 'Keychain', 'Lanyard', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Stay Alive Gallery', 'Konsep visual', 'Ekspresi model', 'Mood final', 'VYRÉZTA'],
+    b: ['Janji untuk tetap ada', 'Terus berjalan', 'Tidak menyerah', 'VYRÉZTA'],
+  },
 };

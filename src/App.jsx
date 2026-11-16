@@ -4,7 +4,7 @@ import { CrossMarquee, Marquee } from './components/Common';
 import Hero from './components/Hero';
 import { Explore, Info, Journey, Moments } from './components/Sections';
 import { Calendar, Footer, Videos } from './components/Sections2';
-import { marqueeA, marqueeB, marqueeC } from './data/content';
+import { marquees } from './data/content';
 import { goTo, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './hooks/hooks';
 import { VMark } from './components/Logo';
 import AboutKimmy from './components/AboutKimmy';
@@ -17,14 +17,16 @@ import ProjectNalura from './components/ProjectNalura';
 import Gallery from './components/Gallery';
 import Jadwal from './components/Schedule';
 import Streaming from './components/Streaming';
+import News from './components/News';
+import NewsDetail from './components/NewsDetail';
 import Join from './components/Join';
 import MerchFeedMe from './components/MerchFeedMe';
 import StayAlive from './components/StayAlive';
 import MerchBirthday from './components/MerchBirthday';
 import Icon from './components/Icons';
 
-const ROUTE_LABEL = { home: 'Beranda', 'about-kimmy': 'About Kimmy', 'about-vyrezta': 'About VYRÉZTA', 'project-pinnacle': '#P1nn4clePursuit', 'project-saisho': '#SaishoNoRamune', 'project-vishalarasa': '#Vishalarasa', 'project-aurora': '#Aurora100kmAway', 'project-nalura': '#NaluraXVI', gallery: 'Gallery', jadwal: 'Jadwal Kimmy', streaming: 'Streaming', gabung: 'Gabung', 'merch-feedme': 'Feed Me', 'merch-stayalive': 'Stay Alive', 'merch-birthday': 'Birthday T-Shirt' };
-const ROUTE_TITLE = { home: 'VYRÉZTA - Fanbase Website', 'about-kimmy': 'VYRÉZTA - About Kimmy ', 'about-vyrezta': 'VYRÉZTA - About Us', 'project-pinnacle': 'VYRÉZTA - Pinnacle Pursuit', 'project-saisho': 'VYRÉZTA - Saisho No Ramune', 'project-vishalarasa': 'VYRÉZTA - Vishalarasa', 'project-aurora': 'VYRÉZTA - Aurora a Hundred Kilometer Away', 'project-nalura': 'VYRÉZTA - Nalura XVI', gallery: 'VYRÉZTA - Gallery', jadwal: 'VYRÉZTA - Jadwal Kimmy', streaming: 'VYRÉZTA - Live Streaming', gabung: 'VYRÉZTA - Gabung ', 'merch-feedme': 'VYRÉZTA - Feed Me', 'merch-stayalive': 'VYRÉZTA - Stay Alive', 'merch-birthday': 'VYRÉZTA - Kimmy Birthday T-Shirt' };
+const ROUTE_LABEL = { home: 'Beranda', 'about-kimmy': 'About Kimmy', 'about-vyrezta': 'About VYRÉZTA', 'project-pinnacle': '#P1nn4clePursuit', 'project-saisho': '#SaishoNoRamune', 'project-vishalarasa': '#Vishalarasa', 'project-aurora': '#Aurora100kmAway', 'project-nalura': '#NaluraXVI', gallery: 'Gallery', jadwal: 'Jadwal Kimmy', streaming: 'Streaming', news: 'News', 'news-detail': 'Detail Berita', gabung: 'Gabung', 'merch-feedme': 'Feed Me', 'merch-stayalive': 'Stay Alive', 'merch-birthday': 'Birthday T-Shirt' };
+const ROUTE_TITLE = { home: 'VYRÉZTA - Fanbase Website', 'about-kimmy': 'VYRÉZTA - About Kimmy ', 'about-vyrezta': 'VYRÉZTA - About Us', 'project-pinnacle': 'VYRÉZTA - Pinnacle Pursuit', 'project-saisho': 'VYRÉZTA - Saisho No Ramune', 'project-vishalarasa': 'VYRÉZTA - Vishalarasa', 'project-aurora': 'VYRÉZTA - Aurora a Hundred Kilometer Away', 'project-nalura': 'VYRÉZTA - Nalura XVI', gallery: 'VYRÉZTA - Gallery', jadwal: 'VYRÉZTA - Jadwal Kimmy', streaming: 'VYRÉZTA - Live Streaming', news: 'VYRÉZTA - News JKT48', 'news-detail': 'VYRÉZTA - Detail Berita', gabung: 'VYRÉZTA - Gabung ', 'merch-feedme': 'VYRÉZTA - Feed Me', 'merch-stayalive': 'VYRÉZTA - Stay Alive', 'merch-birthday': 'VYRÉZTA - Kimmy Birthday T-Shirt' };
 const SLATS = [0, 1, 2, 3, 4];
 const T_SWAP = 760; // halaman diganti saat layar tertutup penuh
 const T_OPEN = 900; // lama animasi membuka sebelum overlay disembunyikan
@@ -132,6 +134,10 @@ export default function App() {
         <Jadwal />
       ) : shown === 'streaming' ? (
         <Streaming />
+      ) : shown === 'news' ? (
+        <News />
+      ) : shown === 'news-detail' ? (
+        <NewsDetail />
       ) : shown === 'gabung' ? (
         <Join />
       ) : shown === 'merch-feedme' ? (
@@ -143,14 +149,14 @@ export default function App() {
       ) : (
         <main>
           <Hero ready={ready} />
-          <Marquee items={marqueeA} variant="red" tilt={-1.2} />
+          <Marquee items={marquees.hero} variant="red" tilt={-1.2} />
           <Info />
-          <CrossMarquee a={marqueeB} b={marqueeA} />
+          <CrossMarquee {...marquees.explore} />
           <Explore />
           <Moments />
           <Journey />
           <Calendar />
-          <CrossMarquee a={marqueeC} b={marqueeB} />
+          <CrossMarquee {...marquees.video} />
           <Videos />
         </main>
       )}

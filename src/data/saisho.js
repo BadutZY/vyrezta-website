@@ -83,6 +83,24 @@ export const moments = {
 export const outro = {
   line: 'Setiap awal dimulai dengan',
   accent: 'keberanian untuk mencoba.',
-  marquee: ['Saisho No Ramune', 'Pertama kali', 'Berani mencoba', 'Bersama', 'VYRÉZTA'],
-  marqueeB: ['Tidak harus sempurna', 'Dimulai dari sini', 'Tumbuh bersama', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Saisho No Ramune', 'Canggung', 'Sulit', 'Berkesan', 'VYRÉZTA'],
+    b: ['Filosofi Ramune', 'Kelereng pertama', 'Pengalaman pertama', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Momen pertama', 'Dokumentasi project', 'Langkah awal', 'VYRÉZTA'],
+    b: ['Dukungan di setiap event', 'Perjalanan dimulai', 'Berani mencoba', 'VYRÉZTA'],
+  },
 };

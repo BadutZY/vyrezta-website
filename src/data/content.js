@@ -65,6 +65,7 @@ export const navItems = [
     children: [
       { label: 'Schedule', desc: 'Jadwal theater show & event Kimmy', to: 'jadwal' },
       { label: 'Streaming', desc: 'Tonton live IDN & Showroom di sini', to: 'streaming' },
+      { label: 'News', desc: 'Berita & pengumuman resmi JKT48', to: 'news', also: ['news-detail'] },
     ],
   },
 ];
@@ -75,9 +76,6 @@ export const heroSlides = [
   { tag: 'Perjalanan', title: 'Tanpa batas' },
 ];
 
-export const marqueeA = ['Dukung bersama', 'Satu suara', 'Tumbuh bersama', 'Terbang tinggi', 'VYRÉZTA'];
-export const marqueeB = ['Kabar terbaru', 'Jadwal kegiatan', 'Karya komunitas', 'Gabung keluarga', 'VYRÉZTA'];
-export const marqueeC = ['Suaramu didengar', 'Kritik & saran', 'Terbuka untuk semua', 'VYRÉZTA'];
 
 export const stats = [
   { value: 100, suffix: '+', label: 'Anggota komunitas' },
@@ -176,3 +174,27 @@ export const footerCols = [
   { title: 'Project', links: [['Game', 'jelajah'], ['Fanart', 'jelajah'], ['Dengar-VYR', 'jelajah']] },
   { title: 'Bantuan', links: [['Gabung VYRÉZTA Family', 'gabung'], ['Video', 'video'], ['Kas & member', 'jelajah']] },
 ];
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  // di antara Hero dan section "Informasi Terkini" (pita tunggal)
+  hero: ['Fanbase Victoria Kimberly', 'Est. 2023', 'Pengumuman resmi', 'Info open member', 'VYRÉZTA'],
+  // di antara "Informasi Terkini" dan "Eksplorasi seluruh sudut"
+  explore: {
+    a: ['Jelajahi VYRÉZTA', 'Milestone Kimmy', 'Galeri foto', 'Merchandise resmi', 'VYRÉZTA'],
+    b: ['Project untuk Kimmy', 'Daftar member', 'Gabung VYRÉZTA', 'VYRÉZTA'],
+  },
+  // di antara "Kalender Kegiatan" dan "Featured Videos"
+  video: {
+    a: ['Kalender kegiatan', 'Jadwal theater Kimmy', 'Featured videos', 'Vlog & show practice', 'VYRÉZTA'],
+    b: ['Tonton di YouTube', 'Vlog Kimmy', 'Momen terbaik', 'VYRÉZTA'],
+  },
+};

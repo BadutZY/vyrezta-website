@@ -96,6 +96,24 @@ export const outro = {
   line: 'Di sanalah waktu terasa melambat,',
   accent: 'dan kebahagiaan hadir dalam kesederhanaan.',
   tag: '#NaluraXVIDeAnimaLenta',
-  marquee: ['Nalura XVI', 'De Anima Lenta', 'Seitansai', 'Langit senja', 'VYRÉZTA'],
-  marqueeB: ['Berhenti sejenak', 'Hadir sepenuhnya', 'Kamera analog', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Nalura XVI', 'De Anima Lenta', 'Seitansai Kimmy', 'Langit senja', 'VYRÉZTA'],
+    b: ['Berhenti sejenak', 'Hadir sepenuhnya', 'Melepaskan beban', 'Kamera analog', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Dokumentasi project', 'Kimmy\'s Moment', 'VYRÉZTA Family', 'Video', 'VYRÉZTA'],
+    b: ['Berkumpul bersama', 'Duduk bersama', 'Merayakan senja', 'VYRÉZTA'],
+  },
 };

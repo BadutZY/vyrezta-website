@@ -32,8 +32,6 @@ export const nav = [
   ['galeri', 'Galeri'],
 ];
 
-export const marquee = ['Kimmy Birthday T-Shirt', 'Birthday Edition 2026', 'Limited Edition', 'Bonus Birthday Card', 'VYRÉZTA'];
-export const marqueeB = ['Premium Quality', 'Exclusive Design', 'Pre-Order', 'Happy Birthday Kimmy', 'VYRÉZTA'];
 
 export const details = {
   title: 'Product Details',
@@ -87,4 +85,24 @@ export const outro = {
     'Birthday T-Shirt Kimmy 2026 adalah merchandise spesial untuk merayakan hari istimewa Kimmy. Jadilah bagian dari perayaan ini dan dapatkan merchandise eksklusif yang penuh makna.',
   closing: 'Terima kasih telah mendukung Kimmy!',
   cta: 'Pre-Order Sekarang',
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Kimmy Birthday T-Shirt', 'Birthday Edition 2026', 'Bonus Birthday Card', 'Pre-order s.d. 24 Feb 2026', 'VYRÉZTA'],
+    b: [`Mulai Rp${details.prices[0].value.toLocaleString('id-ID')}`, `Ukuran ${details.sizes[0]} – ${details.sizes[details.sizes.length - 1]}`, 'Cek size chart', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Product Gallery', 'Berbagai sudut & pose', 'Foto produk', 'VYRÉZTA'],
+    b: ['Happy Birthday Kimmy', 'Ulang tahun ke-16', 'Rayakan bersama', 'VYRÉZTA'],
+  },
 };

@@ -311,10 +311,10 @@ export default function ProjectPinnacle() {
       <Hero />
       <SubNav />
       <Meaning />
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Philosophy />
       <Together />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Traces />
       <Outro />
     </main>

@@ -307,6 +307,24 @@ export const outro = {
     'Tetap terhubung dengan channel resmi kami, terapkan nilai-nilai respect dan positivity, dan ingatlah bahwa menjadi bagian dari VYRÉZTA adalah tentang merayakan perjalanan Kimmy dengan hati dan keaslian.',
   ],
   welcome: 'Selamat datang di keluarga VYRÉZTA.',
-  marquee: ['Respect', 'Support', 'Positivity', 'Unity', 'VYRÉZTA'],
-  marqueeB: ['Tumbuh bersama', 'Bersinar bersama', 'Satu keluarga', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Respect', 'Support', 'Positivity', 'Unity', 'VYRÉZTA'],
+    b: ['Fanbase Victoria Kimberly', 'Tanpa batas usia', 'Tanpa batas lokasi', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Open Member', 'Komunitas internal', 'Proyek & acara', 'Jadi staff VYRÉZTA', 'VYRÉZTA'],
+    b: ['Tim di balik layar', 'Project untuk Kimmy', 'Galeri kegiatan', 'Community guidelines', 'VYRÉZTA'],
+  },
 };

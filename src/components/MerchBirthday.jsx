@@ -258,10 +258,10 @@ export default function MerchBirthday() {
       <Hero onOpen={(i) => setLb({ list: 'hero', index: i })} />
       <SubNav nav={D.nav} />
       <Details />
-      <CrossMarquee a={D.marquee} b={D.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <SizeChart onOpen={() => setLb({ list: 'chart', index: 0 })} />
       <Gallery onOpen={(i) => setLb({ list: 'gallery', index: i })} />
-      <CrossMarquee a={D.marqueeB} b={D.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro />
       <Lightbox items={items} index={lb.index} onClose={close} onIndex={setIndex} />
     </main>

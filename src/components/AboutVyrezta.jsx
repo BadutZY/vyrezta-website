@@ -623,13 +623,13 @@ export default function AboutVyrezta() {
       <SubNav />
       {D.features.nameStory && <NameStory />}
       {D.features.logoMeaning && <LogoMeaning />}
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <WhatIs />
       <WhoCan />
       <Membership />
       <Steps />
       <AfterJoin />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Org />
       <Projects />
       <Gallery />

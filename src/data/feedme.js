@@ -21,8 +21,6 @@ export const nav = [
   ['video', 'Video'],
 ];
 
-export const marquee = ['Feed Me', '1st Grovy Merchandise', 'Kebersamaan', 'Penuh cinta', 'VYRÉZTA'];
-export const marqueeB = ['Tote Bag', 'T-Shirt', 'Lanyard', 'Keychain', 'VYRÉZTA'];
 
 export const meaning = {
   title: 'Makna di Balik Feed Me',
@@ -31,6 +29,10 @@ export const meaning = {
     'Merchandise ini mengingatkan kita bahwa hubungan yang indah adalah tentang saling memberi energi. Kimmy memberi kami lagu, tawa, dan inspirasi. dan kami, sebagai Grovy, memberi dukungan, cinta, dan kehadiran yang nyata.',
   ],
   closing: 'Feed Me adalah simbol kebersamaan yang menggemaskan, penuh kehangatan, dan selalu membuat kita tersenyum.',
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };
 
 // Gambar produk diambil dari desain Figma. File ada di public/images/feedme/
@@ -43,6 +45,10 @@ export const collection = {
     { name: 'Lanyard Feed Me', category: 'Accessories', src: '/images/feedme/lanyard.jpg' },
     { name: 'Keychain Feed Me', category: 'Accessories', src: '/images/feedme/keychain.jpg' },
   ],
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };
 
 export const info = {
@@ -53,6 +59,10 @@ export const info = {
     'Untuk informasi merchandise terbaru dan periode pre-order selanjutnya, selalu ikuti __media sosial resmi Grovy__.',
   ],
   highlight: 'Feed Me Edition adalah awal dari perjalanan merchandise Grovy yang akan terus berlanjut!',
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };
 
 // Foto galeri dari desain Figma. Ganti / tambah / hapus item sesuka Anda.
@@ -70,6 +80,10 @@ export const gallery = {
     g(7, 'Dokumentasi Feed Me: foto bersama Grovy, pose berbeda'),
     g(8, 'Dokumentasi Feed Me: foto bersama Grovy, pose ketiga'),
   ],
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };
 
 export const video = {
@@ -80,6 +94,10 @@ export const video = {
   // Isi salah satu agar video bisa diputar:
   youtubeId: '', // bagian setelah "v=" pada link YouTube
   src: 'images/feedme/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/feedme/video.mp4'
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };
 
 export const outro = {
@@ -87,4 +105,28 @@ export const outro = {
   body:
     'Feed Me Edition adalah awal dari perjalanan merchandise Grovy. Meski periode pre-order telah berlalu, kenangan dan makna di balik koleksi pertama ini akan selalu hidup bersama kita dalam setiap tawa, setiap dukungan, dan setiap momen kebersamaan.',
   closing: 'Terima kasih telah menjadi bagian dari awal perjalanan ini. Mari terus tumbuh bersama!',
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Feed Me Edition', 'Merchandise pertama', 'Kebersamaan', 'Penuh kelucuan', 'VYRÉZTA'],
+    b: [`Koleksi ${collection.items.length} item`, 'Tote Bag & T-Shirt', 'Lanyard & Keychain', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
+    b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
+  },
 };

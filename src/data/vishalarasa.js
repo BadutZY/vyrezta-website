@@ -94,6 +94,24 @@ export const video = {
 export const outro = {
   line: 'Setiap rasa memiliki',
   accent: 'keluasan yang tak terbatas.',
-  marquee: ['Vishalarasa', 'Rasa yang luas', 'Melampaui kata', 'Bersama', 'VYRÉZTA'],
-  marqueeB: ['Momen kecil, makna besar', 'Tumbuh bersama', 'Jejak yang terasa', 'VYRÉZTA'],
+};
+
+/* ---------------------------------------------------------------
+   PITA TEKS BERJALAN (marquee)
+   Setiap pita punya slot sendiri dan teksnya HARUS sesuai isi section
+   di sekitarnya. `a` = pita merah, `b` = pita krem.
+   Aturan: maksimal 5 item, item ke-3 tampil sebagai pil (jadikan
+   kata kunci), item terakhir selalu 'VYRÉZTA', dan jangan memakai
+   teks yang sama di dua slot dalam satu halaman.
+   Jalankan  npm run check:marquee  setelah mengubah teks di sini.
+---------------------------------------------------------------- */
+export const marquees = {
+  first: {
+    a: ['Vishalarasa', 'Vishala: luas', 'Rasa: perasaan', 'Melampaui kata', 'VYRÉZTA'],
+    b: ['Filosofi Vishalarasa', 'Jejak yang terasa', 'Rasa tanpa batas', 'Kedalaman emosi', 'VYRÉZTA'],
+  },
+  second: {
+    a: ['Momen pertama', 'Dokumentasi foto', 'Video dokumentasi', 'VYRÉZTA'],
+    b: ['Merayakan milestone', 'Perjalanan bersama', 'Keluasan tanpa batas', 'VYRÉZTA'],
+  },
 };

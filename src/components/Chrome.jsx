@@ -60,7 +60,8 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
   const closeRef = useRef(null);
   const wasOpen = useRef(false);
 
-  const isActive = (n) => (n.children ? n.children.some((c) => c.to === route) : n.to === route);
+  const on = (c) => c.to === route || (c.also && c.also.includes(route)); // `also` = halaman turunan (mis. detail berita)
+  const isActive = (n) => (n.children ? n.children.some(on) : n.to === route);
 
   useScrollLock(open);
 
@@ -145,7 +146,7 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
                         <b>{c.label}</b><small>{c.desc}</small><em>Segera</em>
                       </span>
                     ) : (
-                      <a key={c.label} href={`#${ROUTE_PATH[c.to]}`} role="menuitem" onClick={go(c.to)} className={`dd-item ${route === c.to ? 'on' : ''}`}>
+                      <a key={c.label} href={`#${ROUTE_PATH[c.to]}`} role="menuitem" onClick={go(c.to)} className={`dd-item ${on(c) ? 'on' : ''}`}>
                         <b>{c.label}</b><small>{c.desc}</small>
                         <Icon name="arrow" size={15} className="dd-arrow" />
                       </a>
@@ -166,7 +167,7 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
           <button className="icon-btn" onClick={onTheme} aria-label={theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'}>
             <Icon key={theme} name={theme === 'light' ? 'moon' : 'sun'} size={18} className="theme-ic" />
           </button>
-          <a className={`nav-cta ${route === 'gabung' ? 'active' : ''}`} href={`#${ROUTE_PATH.gabung}`} onClick={go('gabung')} aria-current={route === 'gabung' ? 'page' : undefined}>Gabung</a>
+          <a className={`nav-cta ${route === 'gabung' ? 'active' : ''}`} href={`#${ROUTE_PATH.gabung}`} onClick={go('gabung')} aria-current={route === 'gabung' ? 'page' : undefined}>Join</a>
           <button ref={burgerRef} className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label="Buka menu">
             <u className="burger-ring" aria-hidden="true" />
             <i /><i /><i />
@@ -199,7 +200,7 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
                       c.soon ? (
                         <span key={c.label} className="soon">{c.label}<em>Segera</em></span>
                       ) : (
-                        <a key={c.label} href={`#${ROUTE_PATH[c.to]}`} onClick={go(c.to)} className={route === c.to ? 'on' : ''} tabIndex={open && sub === n.id ? 0 : -1}>{c.label}</a>
+                        <a key={c.label} href={`#${ROUTE_PATH[c.to]}`} onClick={go(c.to)} className={on(c) ? 'on' : ''} tabIndex={open && sub === n.id ? 0 : -1}>{c.label}</a>
                       )
                     )}
                   </div>

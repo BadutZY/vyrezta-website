@@ -246,11 +246,11 @@ export default function ProjectAurora() {
       <Hero />
       <SubNav nav={D.nav} />
       <Story />
-      <CrossMarquee a={D.outro.marquee} b={D.outro.marqueeB} />
+      <CrossMarquee {...D.marquees.first} />
       <Journey />
       <Gallery />
       <Videos />
-      <CrossMarquee a={D.outro.marqueeB} b={D.outro.marquee} />
+      <CrossMarquee {...D.marquees.second} />
       <Outro data={D.outro} current="project-aurora" className="au-outro" />
     </main>
   );
