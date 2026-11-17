@@ -206,7 +206,7 @@ function Launcher({ open, ready, badge, note, noteText, onClick, onNoteOpen, onN
           <button type="button" className="cw-note-body" onClick={onNoteOpen}>
             <span className="cw-note-av"><VMark mono className="cw-note-mark" /></span>
             <span className="cw-note-main">
-              <span className="cw-note-name">Asisten VYRÉZTA<small>Online</small></span>
+              <span className="cw-note-name">Asisten VYRÉZTA</span>
               <span className="cw-note-text">{noteText}</span>
               <span className="cw-note-cta">Mulai bertanya<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg></span>
             </span>
