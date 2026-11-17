@@ -19,24 +19,6 @@ const rememberRatio = (p, img) => {
   if (img && img.naturalWidth && img.naturalHeight) RATIO.set(p.id, img.naturalWidth / img.naturalHeight);
 };
 
-/**
- * Pola ukuran mozaik (4 kolom). Dipakai berurutan pada daftar yang sedang tampil,
- * sehingga setiap 14 foto membentuk blok persegi panjang yang rapat, apa pun filternya.
- */
-const PATTERN = ['big', 'sq', 'tall', 'sq', 'wide', 'sq', 'sq', 'sq', 'sq', 'wide', 'tall', 'sq', 'big', 'sq'];
-
-/**
- * Susunan khusus untuk jumlah foto yang sudah diketahui (semua foto & tiap album),
- * dicek agar mozaik terisi penuh tanpa lubang di tampilan 4 kolom (desktop) maupun 2 kolom (HP).
- * Jumlah foto lain memakai PATTERN di atas. Ubah di sini bila jumlah foto per album berubah.
- */
-const LAYOUTS = {
-  15: ['big', 'sq', 'sq', 'sq', 'sq', 'sq', 'wide', 'sq', 'sq', 'big', 'sq', 'wide', 'tall', 'sq', 'sq'],
-  8: ['big', 'sq', 'sq', 'sq', 'tall', 'sq', 'sq', 'sq'],
-  4: ['big', 'wide', 'sq', 'sq'],
-  3: ['wide', 'big', 'wide'],
-};
-
 const byId = Object.fromEntries(D.photos.map((p, i) => [p.id, { p, n: i }]));
 
 /** Foto asli bila `src` terisi, jika tidak: ilustrasi bawaan (nomor + lambang). */
@@ -201,14 +183,56 @@ function Filter({ active, counts, onChange }) {
 }
 
 /* ============================================================
-   GRID MOZAIK
+   GRID RATA-KANAN-KIRI (justified rows)
+   Tiap baris selalu penuh 100% lebar. Lebar tiap foto mengikuti rasio aslinya,
+   jadi tinggi semua foto dalam satu baris sama dan tidak ada yang terpotong.
+   Jumlah foto per baris dihitung otomatis dari lebar layar.
    ============================================================ */
-function Tile({ p, n, size, idx, onOpen }) {
+const gapFor = (w) => (w <= 720 ? 10 : 14);
+const targetFor = (w) => (w < 520 ? 230 : w < 860 ? 260 : 330); // tinggi baris yang diinginkan (px)
+
+/** Kelompokkan foto ke baris-baris sehingga tinggi tiap baris mendekati `target`. */
+function buildRows(list, W, gap, target) {
+  const hOf = (k, sum) => (W - gap * (k - 1)) / sum;
+  const rows = [];
+  let cur = [];
+  let sum = 0;
+  list.forEach((p) => {
+    const r = ratioOf(p);
+    if (cur.length) {
+      const hPrev = hOf(cur.length, sum);
+      const hNext = hOf(cur.length + 1, sum + r);
+      if (hNext < target) {
+        if (Math.abs(hPrev - target) < Math.abs(hNext - target)) {
+          rows.push({ items: cur, h: hPrev, sum });
+          cur = [p]; sum = r;
+        } else {
+          cur.push(p); sum += r;
+          rows.push({ items: cur, h: hNext, sum });
+          cur = []; sum = 0;
+          return;
+        }
+        if (hOf(1, sum) < target) { rows.push({ items: cur, h: hOf(1, sum), sum }); cur = []; sum = 0; }
+        return;
+      }
+    }
+    cur.push(p); sum += r;
+    if (hOf(cur.length, sum) < target) { rows.push({ items: cur, h: hOf(cur.length, sum), sum }); cur = []; sum = 0; }
+  });
+  if (cur.length) {
+    const h = hOf(cur.length, sum);
+    // baris terakhir: ikut melebar 100% bila tidak terlalu jarang, kalau tidak pakai tinggi normal
+    rows.push(h <= target * 1.3 ? { items: cur, h, sum } : { items: cur, h: target, sum, loose: true });
+  }
+  return rows;
+}
+
+function Tile({ p, n, idx, onOpen, onRatio, style }) {
   const [ref, inView] = useInView({ threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
   return (
-    <figure ref={ref} className={`glr-i s-${size} ${inView ? 'in' : ''}`} style={{ '--dl': `${(idx % 4) * 70}ms` }}>
+    <figure ref={ref} className={`glr-i ${inView ? 'in' : ''}`} style={{ '--dl': `${(idx % 4) * 70}ms`, ...style }}>
       <button className="glr-i-btn" data-gid={p.id} onClick={(e) => onOpen(p.id, e.currentTarget)} aria-label={`Perbesar foto: ${p.title}`}>
-        <Pic p={p} n={n} />
+        <Pic p={p} n={n} onLoad={() => onRatio(p)} />
         <span className="glr-i-shade" aria-hidden="true" />
         <span className="glr-i-zoom" aria-hidden="true"><Icon name="expand" size={16} /></span>
         <span className="glr-i-cap">
@@ -221,11 +245,50 @@ function Tile({ p, n, size, idx, onOpen }) {
 }
 
 function GalleryGrid({ list, swap, onOpen }) {
-  const layout = LAYOUTS[list.length] || PATTERN;
+  const boxRef = useRef(null);
+  const [W, setW] = useState(0);
+  const [ver, setVer] = useState(0);
+  const used = useRef(new Map()); // rasio yang dipakai saat menghitung baris
+
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setW(Math.floor(el.clientWidth));
+    measure();
+    if (typeof ResizeObserver === 'undefined') { addEventListener('resize', measure); return () => removeEventListener('resize', measure); }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // hitung ulang bila rasio asli yang terbaca dari gambar berbeda dari data
+  const onRatio = useCallback((p) => {
+    const before = used.current.get(p.id);
+    if (before === undefined || Math.abs(ratioOf(p) - before) > 0.003) setVer((v) => v + 1);
+  }, []);
+
+  const gap = gapFor(W);
+  const rows = useMemo(() => {
+    if (!W) return [];
+    const r = buildRows(list, W, gap, targetFor(W));
+    r.forEach((row) => row.items.forEach((p) => used.current.set(p.id, ratioOf(p))));
+    return r;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list, W, gap, ver]);
+
+  let idx = 0;
   return (
-    <div className={`glr-grid ${swap ? 'swap' : ''}`}>
-      {list.map((p, idx) => (
-        <Tile key={p.id} p={p} n={byId[p.id].n} size={layout[idx % layout.length]} idx={idx} onOpen={onOpen} />
+    <div ref={boxRef} className={`glr-grid ${swap ? 'swap' : ''}`} style={{ '--gap': `${gap}px` }}>
+      {rows.map((row, ri) => (
+        <div className="glr-row" key={ri}>
+          {row.items.map((p) => {
+            const r = ratioOf(p);
+            const style = row.loose
+              ? { flex: '0 0 auto', width: row.h * r, aspectRatio: r }
+              : { flex: `${r} 1 0px`, aspectRatio: r };
+            return <Tile key={p.id} p={p} n={byId[p.id].n} idx={idx++} onOpen={onOpen} onRatio={onRatio} style={style} />;
+          })}
+        </div>
       ))}
     </div>
   );

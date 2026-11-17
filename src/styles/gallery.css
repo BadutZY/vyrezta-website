@@ -96,13 +96,12 @@
 .glr-hint { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: 800 9px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
 
 .glr-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 17vw, 236px); grid-auto-flow: dense; gap: 14px;
+  display: flex; flex-direction: column; gap: var(--gap, 14px); width: 100%;
   transition: opacity 0.26s ease, transform 0.26s var(--ease);
 }
 .glr-grid.swap { opacity: 0; transform: translateY(12px) scale(0.985); }
-.glr-i.s-big { grid-column: span 2; grid-row: span 2; }
-.glr-i.s-tall { grid-row: span 2; }
-.glr-i.s-wide { grid-column: span 2; }
+.glr-row { display: flex; align-items: flex-start; gap: var(--gap, 14px); width: 100%; }
+.glr-row > .glr-i { min-width: 0; }
 
 .glr-i {
   position: relative; margin: 0; min-height: 0; border-radius: 22px; overflow: hidden; background: var(--ink); border: 1px solid var(--line);
@@ -114,7 +113,6 @@
 .glr-i-btn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; cursor: zoom-in; text-align: left; }
 .glr-i-btn:focus-visible { outline: 3px solid var(--red); outline-offset: -4px; }
 .glr-i-btn .glr-img, .glr-i-btn .glr-art { transition: transform 1.1s var(--ease); }
-.glr-i-btn:hover .glr-img, .glr-i-btn:hover .glr-art, .glr-i-btn:focus-visible .glr-img, .glr-i-btn:focus-visible .glr-art { transform: scale(1.07); }
 .glr-i-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28, 8, 7, 0) 42%, rgba(28, 8, 7, 0.86)); opacity: 0; transition: opacity 0.5s; }
 .glr-i-zoom {
   position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
@@ -219,10 +217,7 @@
   .glr-filter .ab-wrap { justify-content: flex-start; padding-inline: 12px; }
 }
 @media (max-width: 720px) {
-  .glr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(128px, 36vw, 210px); gap: 10px; }
   .glr-i { border-radius: 18px; }
-  .glr-i.s-big { grid-column: span 2; grid-row: span 2; }
-  .glr-i.s-wide { grid-column: span 2; }
   .glr-i-cap { left: 12px; right: 12px; bottom: 11px; }
   .glr-i-zoom { display: none; }
   .glr-meta { flex-direction: column; align-items: flex-start; gap: 10px; }
