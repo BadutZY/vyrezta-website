@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check:marquee": "node scripts/check-marquee.mjs"
+    "check:marquee": "node scripts/check-marquee.mjs",
+    "test:chat": "node scripts/test-chat.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

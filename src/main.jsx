@@ -15,6 +15,7 @@ import './styles/join.css';
 import './styles/schedule.css';
 import './styles/streaming.css';
 import './styles/news.css';
+import './styles/chat.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -207,7 +207,41 @@ function mediaApi() {
   };
 }
 
+/** POST /api/chat (chatbot Gemini) memakai server/chat.js. GEMINI_API_KEY dibaca dari .env (tanpa awalan VITE_). */
+function chatApi(mode) {
+  return {
+    name: 'vyrezta-chat-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
+      server.middlewares.use('/api/chat', async (req, res) => {
+        const send = (status, body) => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return send(405, { ok: false, code: 'METHOD', message: 'Method not allowed' });
+        try {
+          let raw = '';
+          for await (const chunk of req) {
+            raw += chunk;
+            if (raw.length > 64_000) return send(413, { ok: false, code: 'BAD_REQUEST', message: 'Pesan terlalu besar.' });
+          }
+          let body = null;
+          try { body = JSON.parse(raw || 'null'); } catch (e) { body = null; }
+          const { handleChat } = await server.ssrLoadModule('/server/chat.js');
+          const out = await handleChat(env, body, { ip: req.socket && req.socket.remoteAddress });
+          send(out.status, out.body);
+        } catch (e) {
+          console.error('[chat] error', e && e.message ? e.message : e);
+          send(500, { ok: false, code: 'SERVER', message: 'Asisten sedang bermasalah. Coba lagi nanti.' });
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi()],
+  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi(), chatApi(mode)],
   base: './',
 }));

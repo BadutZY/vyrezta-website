@@ -8,6 +8,8 @@ kartu terang/gelap, kalender, "score sheet" tiket, footer api) dengan palet warn
 - **Modal foto Project:** semua foto di lima halaman Project (termasuk cover hero) bisa diklik dan dibuka dengan modal `src/components/PhotoModal.jsx` (gaya berawalan `pm-` di `project.css`). Foto tampil 100% (`object-fit: contain`), tidak terpotong, ada tombol kiri/kanan, keyboard (`Esc`, panah), geser jari, dan penghitung. Foto yang `src`-nya kosong tidak bisa dibuka.
 - **Video tanpa cover:** komponen `Video` (di `ProjectPinnacle.jsx`, dipakai semua halaman Project dan Feed Me) langsung menampilkan pemutar video. Field `poster` sudah dihapus dari data.
 - **Tanpa emoji:** seluruh emoji sudah dibersihkan dari teks website. Gunakan ikon SVG dari `Icons.jsx` bila butuh simbol.
+- **Chatbot tanpa emoji:** dikunci di tiga lapis. (1) prompt AI melarang emoji dan emotikon, (2) `shared/emoji.js` membuang emoji dari riwayat yang masuk dan dari jawaban sebelum dikirim ke browser (`server/chat.js`), (3) browser membuang emoji dari kolom tulis, riwayat tersimpan, dan jawaban (`ChatWidget.jsx`). Diuji di `npm run test:chat`.
+- **Chatbot, animasi dan notifikasi:** gaya ada di `src/styles/chat.css`. Hover logo memakai `transform` sedangkan animasi idle memakai `translate`/`scale` agar tidak saling memutus. Notifikasi berupa balon chat dengan ekor yang menunjuk ke logo dan lencana "1"; muncul di setiap halaman dibuka/di-refresh, tepat setelah loader selesai (prop `ready` dari `App.jsx`). Tombol X menutupnya sampai refresh berikutnya. Pengguna dengan `prefers-reduced-motion` mendapat versi tanpa animasi.
 
 ## Menjalankan
 ```bash
@@ -243,3 +245,28 @@ browser -> GET /api/media?url=<gambar>       -> server/media.js -> jkt48.com (ga
 Teks pita ada di data tiap halaman, di export `marquees` (Home: `src/data/content.js`, About Kimmy: `marquees` di dalam objek `kimmy`).
 Setiap slot (`first`, `second`, dst.) dipasang di posisi tertentu dan isinya harus sesuai dengan section di sekitarnya, jangan menyalin teks dari halaman lain.
 Setelah mengubah teks, jalankan `npm run check:marquee` untuk memastikan format valid dan tidak ada teks ganda dalam satu halaman.
+
+---
+
+## Chatbot AI (Gemini)
+
+Widget di pojok kanan bawah (logo VYRÉZTA). Hanya menjawab seputar **Kimmy, VYRÉZTA, dan isi website**; pertanyaan teknis (API, framework, bahasa pemrograman, model AI, dsb.) dan di luar topik ditolak dengan jawaban baku.
+
+| File | Fungsi |
+| --- | --- |
+| `src/components/ChatWidget.jsx`, `src/styles/chat.css` | UI widget (launcher logo, panel, animasi) |
+| `api/chat.js` | Vercel Function `POST /api/chat` |
+| `server/chat.js` | Filter, rate limit, panggilan Gemini, aturan anti-halusinasi |
+| `server/knowledge.js` | Knowledge dibangun otomatis dari `src/data/*.js` |
+| `scripts/test-chat.mjs` | Pengujian (`npm run test:chat`) |
+
+**Setup**
+1. Lokal: isi `GEMINI_API_KEY` di `.env` (tanpa awalan `VITE_`), lalu `npm run dev`.
+2. Vercel: Project → Settings → Environment Variables → tambah `GEMINI_API_KEY` → Redeploy.
+3. Opsional: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODELS`, `GEMINI_THINKING_LEVEL`, `CHAT_RATE_PER_MIN`, `CHAT_RATE_PER_HOUR`.
+
+**Mengubah isi pengetahuan**: edit file di `src/data/` (teks, harga, tanggal); chatbot ikut berubah otomatis. Halaman baru: tambahkan ke `PAGES` di `server/knowledge.js`.
+
+**Pengujian**: `npm run test:chat` (offline) dan `npm run test:chat -- --live` (Gemini sungguhan, menampilkan jawaban 20 pertanyaan uji).
+
+**Keamanan**: key hanya ada di server (tidak dikirim ke browser). Jika key pernah dibagikan di chat/tempat publik, buat key baru di Google AI Studio dan hapus yang lama.

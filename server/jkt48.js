@@ -80,23 +80,23 @@ export function makeClient(env) {
         });
       } catch (e) {
         if (attempt < 1) { await sleep(400); continue; }
-        throw new ApiError(0, 'Tidak bisa menghubungi Data.');
+        throw new ApiError(0, 'Tidak bisa menghubungi JKT48 Connect.');
       }
       const rem = res.headers.get('X-RateLimit-Remaining');
       if (rem != null && rem !== '') state.remaining = Number(rem);
 
-      if (res.status === 401) throw new ApiError(401, 'API key ditolak (tidak valid / dicabut).');
+      if (res.status === 401) throw new ApiError(401, 'API key JKT48 Connect ditolak (tidak valid / dicabut).');
       if (res.status === 429) {
         const body = await res.json().catch(() => null);
-        throw new ApiError(429, 'Kuota bulanan API key habis.', { resetsAt: body && body.resets_at });
+        throw new ApiError(429, 'Kuota bulanan API key JKT48 Connect habis.', { resetsAt: body && body.resets_at });
       }
       if (res.status >= 500 && attempt < 1) { await sleep(500); continue; }
       if (res.status === 404) throw new ApiError(404, 'Tidak ditemukan');
-      if (!res.ok) throw new ApiError(res.status, `Data HTTP ${res.status}`);
+      if (!res.ok) throw new ApiError(res.status, `JKT48 Connect HTTP ${res.status}`);
       try {
         return await res.json();
       } catch (e) {
-        throw new ApiError(502, 'Respons bukan JSON.');
+        throw new ApiError(502, 'Respons JKT48 Connect bukan JSON.');
       }
     }
   }

@@ -4,6 +4,7 @@ import { CrossMarquee, Marquee } from './components/Common';
 import Hero from './components/Hero';
 import { Explore, Info, Journey, Moments } from './components/Sections';
 import { Calendar, Footer, Videos } from './components/Sections2';
+import ChatWidget from './components/ChatWidget';
 import { marquees } from './data/content';
 import { goTo, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './hooks/hooks';
 import { VMark } from './components/Logo';
@@ -162,6 +163,7 @@ export default function App() {
       )}
 
       <Footer />
+      <ChatWidget ready={ready} />
 
       <div className={`pt ${phase}`} aria-hidden="true">
         <div className="pt-layer a">{SLATS.map((i) => <i key={i} style={{ '--i': i }} />)}</div>

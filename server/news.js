@@ -206,9 +206,9 @@ async function loadItem(env, id) {
 function publicMessage(e) {
   if (!e) return 'Terjadi kesalahan.';
   if (e.status === 404) return 'Berita tidak ditemukan.';
-  if (e.status === 401) return 'Layanan berita belum dikonfigurasi.';
-  if (e.status === 429) return 'Kuota sedang habis. Coba lagi nanti.';
-  return 'Tidak bisa menghubungi Data.';
+  if (e.status === 401) return 'Layanan berita belum dikonfigurasi (API key JKT48 Connect).';
+  if (e.status === 429) return 'Kuota JKT48 Connect sedang habis. Coba lagi nanti.';
+  return 'Tidak bisa menghubungi JKT48 Connect.';
 }
 
 const statusFor = (e) => (e && e.status === 404 ? 404 : e && e.status === 401 ? 503 : e && e.status === 429 ? 503 : 502);
