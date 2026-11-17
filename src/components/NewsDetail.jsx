@@ -4,14 +4,14 @@ import Icon from './Icons';
 import { VMark } from './Logo';
 import { NewsCard, Thumb, newsHref } from './News';
 import { useNewsDetail, useRelated } from '../hooks/news';
-import { prefersReducedMotion, usePresence, useScrollLockSoft } from '../hooks/hooks';
+import { onUrlChange, prefersReducedMotion, usePresence, useScrollLockSoft } from '../hooks/hooks';
 import { clip, relativeDay, shortDate } from '../../shared/news.js';
 import { longDate } from '../../shared/time.js';
 
-const DETAIL_RE = /^#\/news\/([^/?#]+)/;
+const DETAIL_RE = /^\/news\/([^/?#]+)/;
 const readId = () => {
   if (typeof location === 'undefined') return null;
-  const m = location.hash.match(DETAIL_RE);
+  const m = location.pathname.match(DETAIL_RE);
   try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
 };
 
@@ -83,7 +83,7 @@ function BodySkeleton() {
 /* ============================================================
    Bagikan
    ============================================================ */
-const shareUrl = (id) => (typeof location === 'undefined' ? '' : `${location.origin}${location.pathname}${location.search}#/news/${encodeURIComponent(id)}`);
+const shareUrl = (id) => (typeof location === 'undefined' ? '' : `${location.origin}/news/${encodeURIComponent(id)}`);
 
 function ShareCard({ id, title }) {
   const [copied, setCopied] = useState(false);
@@ -176,7 +176,7 @@ function Article({ id }) {
             <VMark className="nw-empty-mark" mono />
             <h3>Berita tidak ditemukan</h3>
             <p>Berita ini mungkin sudah dihapus atau tautannya keliru.</p>
-            <a className="btn btn-red btn-sm" href="#/news"><span>Kembali ke daftar berita</span><Icon name="arrow" size={15} className="btn-ic" /></a>
+            <a className="btn btn-red btn-sm" href="/news"><span>Kembali ke daftar berita</span><Icon name="arrow" size={15} className="btn-ic" /></a>
           </div>
         </div>
       </main>
@@ -192,7 +192,7 @@ function Article({ id }) {
     <main className="nd">
       <div className="nd-in">
         <nav className="nd-crumb" aria-label="Navigasi berita">
-          <a className="nd-back" href="#/news"><Icon name="left" size={16} stroke={2.6} /><span>Semua berita</span></a>
+          <a className="nd-back" href="/news"><Icon name="left" size={16} stroke={2.6} /><span>Semua berita</span></a>
           {item && item.category && <span className="nd-crumb-cat">{item.category}</span>}
         </nav>
 
@@ -290,7 +290,7 @@ function Article({ id }) {
           <section className="nd-more" aria-label="Berita lainnya">
             <div className="nd-more-head">
               <h2>Berita <em>lainnya</em></h2>
-              <a className="nd-all" href="#/news"><span>Lihat semua</span><Icon name="arrow" size={16} /></a>
+              <a className="nd-all" href="/news"><span>Lihat semua</span><Icon name="arrow" size={16} /></a>
             </div>
             <div className="nc-grid nd-rel">
               {related.map((r, i) => <NewsCard key={r.id} it={r} i={i} now={now} />)}
@@ -304,22 +304,21 @@ function Article({ id }) {
 }
 
 /* ============================================================
-   Halaman Detail Berita — id dibaca dari hash: #/news/<id>
+   Halaman Detail Berita - id dibaca dari path: /news/<id>
    ============================================================ */
 export default function NewsDetail() {
   const [id, setId] = useState(readId);
   const first = useRef(true);
-  // Saat pengunjung pindah ke halaman lain, hash berubah SEBELUM animasi transisi menutup layar
+  // Saat pengunjung pindah ke halaman lain, URL berubah SEBELUM animasi transisi menutup layar
   // (halaman ini baru dilepas ketika tirai menutup penuh). Bila id ikut dikosongkan, isi berita
   // tiba-tiba berganti menjadi "Berita tidak ditemukan". Jadi id terakhir yang valid dipertahankan:
-  // hash yang bukan detail berita diabaikan, dan komponen ini akan dilepas oleh App pada waktunya.
+  // URL yang bukan detail berita diabaikan, dan komponen ini akan dilepas oleh App pada waktunya.
   useEffect(() => {
     const on = () => {
       const next = readId();
       if (next) setId(next);
     };
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
+    return onUrlChange(on);
   }, []);
   // pindah antar-berita (mis. dari "Berita lainnya") tanpa transisi halaman: kembali ke atas
   useEffect(() => {
@@ -331,7 +330,7 @@ export default function NewsDetail() {
     return (
       <main className="nd"><div className="nd-in"><div className="nw-empty nd-miss">
         <VMark className="nw-empty-mark" mono /><h3>Berita tidak ditemukan</h3>
-        <a className="btn btn-red btn-sm" href="#/news"><span>Kembali ke daftar berita</span></a>
+        <a className="btn btn-red btn-sm" href="/news"><span>Kembali ke daftar berita</span></a>
       </div></div></main>
     );
   }

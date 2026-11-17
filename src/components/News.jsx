@@ -6,7 +6,7 @@ import { useNewsList } from '../hooks/news';
 import { relativeDay, shortDate } from '../../shared/news.js';
 import { timeLabel } from '../../shared/time.js';
 
-export const newsHref = (it) => `#/news/${encodeURIComponent(it.id)}`;
+export const newsHref = (it) => `/news/${encodeURIComponent(it.id)}`;
 const isFresh = (iso, now) => {
   const t = Date.parse(iso);
   return Number.isFinite(t) && now - t < 3 * 86400e3 && now - t > -86400e3;

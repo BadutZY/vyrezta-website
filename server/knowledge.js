@@ -50,7 +50,7 @@ export const PAGES = [
 
 const link = (route) => {
   const p = PAGES.find((x) => x.route === route);
-  return p ? `[${p.label}](#${p.path})` : '';
+  return p ? `[${p.label}](${p.path})` : '';
 };
 
 /* ---------- Utilitas pemformat ---------- */

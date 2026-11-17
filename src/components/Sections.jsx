@@ -105,7 +105,7 @@ function CornerLink({ corner, onFallback }) {
   }
   if (l.type === 'page') {
     return (
-      <a className="link-btn" href={`#${ROUTE_PATH[l.route]}`} onClick={(e) => { e.preventDefault(); navigate(l.route, l.section); }}>{inner}</a>
+      <a className="link-btn" href={ROUTE_PATH[l.route]} onClick={(e) => { e.preventDefault(); navigate(l.route, l.section); }}>{inner}</a>
     );
   }
   if (l.type === 'section') {

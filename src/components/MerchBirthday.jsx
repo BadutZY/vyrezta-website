@@ -71,7 +71,7 @@ function Hero({ onOpen }) {
         </ul>
       </div>
 
-      <a className="vy-scroll" href="#/merchandise/birthday-t-shirt" onClick={(e) => { e.preventDefault(); goTo('detail'); }} aria-label="Gulir ke bawah">
+      <a className="vy-scroll" href="/merchandise/birthday-t-shirt" onClick={(e) => { e.preventDefault(); goTo('detail'); }} aria-label="Gulir ke bawah">
         <span /><small>Gulir</small>
       </a>
     </section>
@@ -226,7 +226,7 @@ function Outro() {
               m.soon ? (
                 <span key={m.label} className="fm-more-i soon"><b>{m.label}</b><em>Segera</em></span>
               ) : (
-                <a key={m.label} className={`fm-more-i ${m.to === 'merch-birthday' ? 'on' : ''}`} href={`#${ROUTE_PATH[m.to]}`} onClick={(e) => { e.preventDefault(); navigate(m.to); }} style={{ '--i': i }}>
+                <a key={m.label} className={`fm-more-i ${m.to === 'merch-birthday' ? 'on' : ''}`} href={ROUTE_PATH[m.to]} onClick={(e) => { e.preventDefault(); navigate(m.to); }} style={{ '--i': i }}>
                   <b>{m.label}</b><em>{m.to === 'merch-birthday' ? 'Kamu di sini' : 'Buka'}</em>
                 </a>
               )

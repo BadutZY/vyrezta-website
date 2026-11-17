@@ -136,7 +136,7 @@ const mock = http.createServer((req, res) => {
     const model = decodeURIComponent(req.url.split('/models/')[1].split(':')[0]);
     if (model === 'model-mati') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: { message: 'model not found' } })); }
     if (model === 'model-kuota') { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: { message: 'quota' } })); }
-    let text = 'Kimmy lahir pada **8 Maret 2010**. Lihat [About Kimmy](#/about/kimmy).';
+    let text = 'Kimmy lahir pada **8 Maret 2010**. Lihat [About Kimmy](/about/kimmy).';
     if (/presiden/i.test(last)) text = '[[OUT_OF_SCOPE]]';
     if (/emojitest/i.test(last)) text = 'Halo \u{1F60A} Kimmy lahir **8 Maret 2010** \u{1F389}\n- poin \u2728\nSampai jumpa :)';
     if (/mockblock/i.test(last)) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' }, candidates: [] })); }

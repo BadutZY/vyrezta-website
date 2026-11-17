@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import Icon from './Icons';
 import { VMark } from './Logo';
 import { Button, Reveal, SectionHead } from './Common';
-import { navigate, usePresence, useScrollLockSoft } from '../hooks/hooks';
+import { navigate, onUrlChange, pushUrl, replaceUrl, usePresence, useScrollLockSoft } from '../hooks/hooks';
 import {
   downloadICS, endOf, kindLabel, relativeDays, statusOf, teamLabel,
   useCalendarItems, useNow, whenLabel,
@@ -14,13 +14,13 @@ import { KIMMY, isKimmy } from '../../shared/kimmy.js';
 const p2 = (n) => String(n).padStart(2, '0');
 const STATUS_TEXT = { live: 'Sedang berlangsung', today: 'Hari ini', upcoming: 'Akan datang', done: 'Selesai' };
 const LIVE_STATUS_TEXT = { live: 'Sedang LIVE', today: 'Hari ini', upcoming: 'Akan datang', done: 'Sudah selesai' };
-const DETAIL_RE = /^#\/jadwal\/([^/?#]+)/;
+const DETAIL_RE = /^\/jadwal\/([^/?#]+)/;
 const readOpenId = () => {
   if (typeof location === 'undefined') return null;
-  const m = location.hash.match(DETAIL_RE);
+  const m = location.pathname.match(DETAIL_RE);
   try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
 };
-export const detailHash = (it) => `#/jadwal/${encodeURIComponent(it.id)}`;
+export const detailPath = (it) => `/jadwal/${encodeURIComponent(it.id)}`;
 
 /* ============================================================
    Potongan kecil
@@ -335,14 +335,14 @@ export function CalendarPanel({ items, onOpen, ym, onYm, openLabel = 'Lihat line
 /** Section "Kalender Kegiatan" di Home: memakai data yang sama dengan halaman Jadwal. */
 export function CalendarSection() {
   const { items } = useCalendarItems();
-  const open = useCallback((it) => { location.hash = detailHash(it); }, []);
+  const open = useCallback((it) => { pushUrl(detailPath(it)); }, []);
   return (
     <section id="kalender" className="sec">
       <SectionHead
         eyebrow="Event calendar" title="Kalender" accent="Kegiatan" ghost="KEGIATAN" row
         desc="Pantau jadwal theater Kimmy."
       >
-        <Button variant="dark" icon="arrow" href="#/jadwal" onClick={(e) => { e.preventDefault(); navigate('jadwal'); }}>Lihat semua jadwal</Button>
+        <Button variant="dark" icon="arrow" href="/jadwal" onClick={(e) => { e.preventDefault(); navigate('jadwal'); }}>Lihat semua jadwal</Button>
       </SectionHead>
       <Reveal className="cal">
         <CalendarPanel items={items} onOpen={open} />
@@ -393,7 +393,7 @@ function ShowDetail({ item, onClose }) {
   const isLive = it.kind === 'live';
 
   const copy = async () => {
-    const url = `${location.origin}${location.pathname}${detailHash(it)}`;
+    const url = `${location.origin}${detailPath(it)}`;
     try { await navigator.clipboard.writeText(url); } catch (e) {
       const t = document.createElement('textarea');
       t.value = url; document.body.appendChild(t); t.select();
@@ -572,18 +572,17 @@ export default function Jadwal() {
   const [ym, setYm] = useState(nowYm);
   const [filter, setFilter] = useState('month'); // month | upcoming | past
 
-  /* ----- detail via hash: #/jadwal/<id> (bisa dibagikan, tombol Back menutup) ----- */
+  /* ----- detail via path: /jadwal/<id> (bisa dibagikan, tombol Back menutup) ----- */
   const [openId, setOpenId] = useState(readOpenId);
   const pushed = useRef(false);
   useEffect(() => {
     const on = () => setOpenId(readOpenId());
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
+    return onUrlChange(on);
   }, []);
-  const open = useCallback((it) => { pushed.current = true; location.hash = detailHash(it); }, []);
+  const open = useCallback((it) => { pushed.current = true; pushUrl(detailPath(it)); }, []);
   const close = useCallback(() => {
     if (pushed.current) { pushed.current = false; history.back(); return; }
-    history.replaceState(null, '', '#/jadwal');
+    replaceUrl('/jadwal');
     setOpenId(null);
   }, []);
   const openItem = useMemo(() => (openId ? kimmy.find((i) => i.id === openId) || null : null), [openId, kimmy]);

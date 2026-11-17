@@ -6,7 +6,7 @@ import { stripEmoji } from '../../shared/emoji.js';
 /* ============================================================
    Chatbot VYRÉZTA (pojok kanan bawah)
    - Memanggil POST /api/chat (server/chat.js). API key TIDAK ada di sini.
-   - Jawaban ditulis sebagai teks biasa + markdown sangat sederhana (**tebal**, - daftar, [tautan](#/halaman)).
+   - Jawaban ditulis sebagai teks biasa + markdown sangat sederhana (**tebal**, - daftar, [tautan](/halaman)).
      Dirender tanpa dangerouslySetInnerHTML, dan tautan divalidasi (hanya halaman situs ini + media sosial resmi).
    - TANPA EMOJI sama sekali: dibuang dari ketikan pengguna, riwayat tersimpan, dan jawaban bot (shared/emoji.js).
    - Notifikasi (balon chat yang menunjuk ke logo) muncul di SETIAP kali halaman dibuka/di-refresh,
@@ -45,9 +45,10 @@ const EXTERNAL = {
 
 function resolveHref(raw) {
   const href = String(raw || '').trim();
-  if (href.startsWith('#/')) {
-    const path = href.slice(1).replace(/\/+$/, '') || '/';
-    return ROUTE_SET.has(path) ? { href: `#${path}`, internal: true } : null;
+  // tautan internal: "/about/kimmy" (format baru) atau "#/about/kimmy" (format lama, tetap diterima)
+  if (href.startsWith('/') || href.startsWith('#/')) {
+    const path = (href.startsWith('#') ? href.slice(1) : href).replace(/\/+$/, '') || '/';
+    return ROUTE_SET.has(path) ? { href: path, internal: true } : null;
   }
   try {
     const u = new URL(href);

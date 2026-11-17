@@ -108,7 +108,7 @@ function Hero() {
           </div>
         </div>
       </div>
-      <a className="vy-scroll" href="#/project/pinnacle" onClick={(e) => { e.preventDefault(); goTo('arti'); }} aria-label="Gulir ke bawah">
+      <a className="vy-scroll" href="/project/pinnacle" onClick={(e) => { e.preventDefault(); goTo('arti'); }} aria-label="Gulir ke bawah">
         <span /><small>Gulir</small>
       </a>
       {coverModal}
@@ -293,7 +293,7 @@ export function Outro({ data = D.outro, current = 'project-pinnacle', className 
               p.soon ? (
                 <span key={p.label} className="pp-more-i soon"><b>{p.label}</b><em>Segera</em></span>
               ) : (
-                <a key={p.label} className={`pp-more-i ${p.to === current ? 'on' : ''}`} href={`#${ROUTE_PATH[p.to]}`} onClick={(e) => { e.preventDefault(); navigate(p.to); }} style={{ '--i': i }}>
+                <a key={p.label} className={`pp-more-i ${p.to === current ? 'on' : ''}`} href={ROUTE_PATH[p.to]} onClick={(e) => { e.preventDefault(); navigate(p.to); }} style={{ '--i': i }}>
                   <b>{p.label}</b><em>{p.to === current ? 'Kamu di sini' : 'Buka'}</em>
                 </a>
               )

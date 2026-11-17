@@ -44,7 +44,7 @@
 
 VYRÉZTA adalah fanbase resmi untuk Victoria Kimberly (Kimmy) dari JKT48. Website ini menjadi pusat informasi komunitas: profil Kimmy, perjalanan project fanbase, merchandise, galeri, jadwal show, siaran langsung, dan berita resmi JKT48.
 
-Tampilan terinspirasi gaya Cavallery (tipografi Anton raksasa, teks outline, pita marquee silang, kartu terang dan gelap) dengan palet warna VYRÉZTA. Website berjalan sebagai aplikasi satu halaman dengan router hash, sehingga aman dibuka dari hosting statis mana pun. Data dinamis (jadwal, media sosial, live, berita, replay, chatbot) dilayani oleh fungsi server yang menyimpan semua API key, sehingga tidak ada kunci rahasia yang sampai ke browser.
+Tampilan terinspirasi gaya Cavallery (tipografi Anton raksasa, teks outline, pita marquee silang, kartu terang dan gelap) dengan palet warna VYRÉZTA. Website berjalan sebagai aplikasi satu halaman dengan router History API (URL bersih tanpa tanda #), sehingga hosting perlu mengembalikan index.html untuk semua alamat halaman (sudah diatur lewat rewrites di vercel.json). Data dinamis (jadwal, media sosial, live, berita, replay, chatbot) dilayani oleh fungsi server yang menyimpan semua API key, sehingga tidak ada kunci rahasia yang sampai ke browser.
 
 ---
 
@@ -162,7 +162,7 @@ vyrezta-website/
 │   ├── main.jsx  App.jsx         # Entry point, router, transisi halaman
 │   ├── components/               # Satu file per halaman atau section besar
 │   ├── data/                     # Semua teks dan konten (sumber kebenaran)
-│   ├── hooks/                    # Hook, router hash, store data API
+│   ├── hooks/                    # Hook, router (History API), store data API
 │   └── styles/                   # CSS per halaman + tokens.css (tema)
 │
 ├── public/
@@ -184,20 +184,20 @@ vyrezta-website/
 
 ## Halaman Situs
 
-Website memakai router hash sederhana tanpa library tambahan.
+Website memakai router History API sederhana tanpa library tambahan. Alamat bersih, contoh `/about/kimmy`, tanpa tanda #. Tautan lama berformat `#/about/kimmy` otomatis dialihkan ke alamat baru.
 
 | Halaman | Alamat | Isi |
 |---|---|---|
-| Home | `#/` | Hero, informasi terkini, jelajahi, perjalanan, kalender, video |
-| About Kimmy | `#/about/kimmy` | Profil, perkenalan, journey, jejak panggung, social media, milestone |
-| About VYRÉZTA | `#/about/vyrezta` | Cerita nama, arti logo, nilai, keanggotaan, struktur organisasi, guidelines |
-| Project | `#/project/<nama>` | Lima halaman: Pinnacle, Saisho, Vishalarasa, Aurora, Nalura |
-| Gallery | `#/gallery` | Kolase hero, filter album, galeri mozaik, modal foto |
-| Merchandise | `#/merchandise/<nama>` | Tiga halaman: Feed Me, Stay Alive, Birthday T-Shirt |
-| Schedule | `#/jadwal` dan `#/jadwal/<id>` | Kalender show, event, dan live Kimmy, plus detail |
-| Streaming | `#/streaming` | Kartu profil, pemutar live IDN dan Showroom, replay |
-| News | `#/news` dan `#/news/<id>` | Berita resmi JKT48 dengan filter, pencarian, dan detail |
-| Gabung | `#/gabung` | Update VYRÉZTA Family dan tombol bergabung |
+| Home | `/` | Hero, informasi terkini, jelajahi, perjalanan, kalender, video |
+| About Kimmy | `/about/kimmy` | Profil, perkenalan, journey, jejak panggung, social media, milestone |
+| About VYRÉZTA | `/about/vyrezta` | Cerita nama, arti logo, nilai, keanggotaan, struktur organisasi, guidelines |
+| Project | `/project/<nama>` | Lima halaman: Pinnacle, Saisho, Vishalarasa, Aurora, Nalura |
+| Gallery | `/gallery` | Kolase hero, filter album, galeri mozaik, modal foto |
+| Merchandise | `/merchandise/<nama>` | Tiga halaman: Feed Me, Stay Alive, Birthday T-Shirt |
+| Schedule | `/jadwal` dan `/jadwal/<id>` | Kalender show, event, dan live Kimmy, plus detail |
+| Streaming | `/streaming` | Kartu profil, pemutar live IDN dan Showroom, replay |
+| News | `/news` dan `/news/<id>` | Berita resmi JKT48 dengan filter, pencarian, dan detail |
+| Gabung | `/gabung` | Update VYRÉZTA Family dan tombol bergabung |
 
 ---
 
@@ -205,7 +205,7 @@ Website memakai router hash sederhana tanpa library tambahan.
 
 | Fitur | Deskripsi |
 |---|---|
-| Aplikasi Satu Halaman | Router hash dengan transisi antar halaman dan scroll ke section |
+| Aplikasi Satu Halaman | Router History API dengan transisi antar halaman dan scroll ke section |
 | Mode Terang dan Gelap | Tema tersimpan di browser, semua halaman mengikuti token warna |
 | Jadwal Otomatis | Show dan event yang memuat Kimmy diambil dari JKT48 Connect dan disimpan permanen di Supabase |
 | Live Streaming | Siaran IDN Live dan Showroom diputar langsung di website lewat proxy HLS sendiri |
@@ -297,7 +297,7 @@ Foto ditaruh di `public/images/...` lalu dirujuk dengan awalan garis miring, con
 
 ## Deployment
 
-Proyek sudah dikonfigurasi untuk Vercel lewat `vercel.json` (framework Vite, `pnpm install --frozen-lockfile`, keluaran `dist`, cache panjang untuk `/assets`, dan batas durasi tiap fungsi). Karena memakai router hash, tidak perlu aturan rewrite.
+Proyek sudah dikonfigurasi untuk Vercel lewat `vercel.json` (framework Vite, `pnpm install --frozen-lockfile`, keluaran `dist`, cache panjang untuk `/assets`, batas durasi tiap fungsi, dan `rewrites` yang mengarahkan semua alamat halaman ke `index.html`). Aturan rewrite wajib ada karena website memakai URL bersih tanpa #. Jika memakai hosting lain (Netlify, Nginx, dan sebagainya), buat aturan serupa: semua path selain `/api` dan file statis dikembalikan ke `index.html`.
 
 1. Dorong repositori ke GitHub.
 2. Impor proyek ke [Vercel](https://vercel.com).

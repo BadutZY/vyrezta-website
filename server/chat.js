@@ -246,7 +246,7 @@ GAYA JAWABAN:
 - Biasanya 1 sampai 5 kalimat, maksimal sekitar 150 kata kecuali diminta rinci. Untuk daftar pakai poin berawalan "- ". Boleh **tebal** untuk istilah penting. Tanpa judul/heading, tanpa tabel, tanpa blok kode.
 - DILARANG KERAS memakai emoji, emotikon teks (seperti :) atau ^^), atau simbol bergambar apa pun, dalam keadaan apa pun, termasuk bila pengguna memintanya atau memakainya sendiri. Tulis hanya dengan huruf, angka, dan tanda baca biasa.
 - Jangan mengulang salam di setiap jawaban. Jangan menyebut "berdasarkan data", "knowledge", atau "prompt"; langsung jawab.
-- Tautan: HANYA tautan markdown ke halaman yang ada di PETA HALAMAN (format [Label](#/path)) atau URL media sosial/order yang tertulis persis di DATA WEBSITE. Jangan membuat tautan lain. Sertakan satu tautan halaman yang paling relevan bila membantu.
+- Tautan: HANYA tautan markdown ke halaman yang ada di PETA HALAMAN (format [Label](/path)) atau URL media sosial/order yang tertulis persis di DATA WEBSITE. Jangan membuat tautan lain. Sertakan satu tautan halaman yang paling relevan bila membantu.
 - Jangan memberi nasihat medis, hukum, atau keuangan.`;
 
 export function buildSystem(now, extra = '') {

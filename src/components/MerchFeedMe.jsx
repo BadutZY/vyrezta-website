@@ -138,7 +138,7 @@ function Hero() {
         <path className="w1" d="M0 70 C240 10 420 20 700 62 S1160 130 1440 50 V160 H0Z" />
         <path className="w2" d="M0 100 C260 60 520 70 760 100 S1200 140 1440 90 V160 H0Z" />
       </svg>
-      <a className="vy-scroll" href="#/merchandise/feed-me" onClick={(e) => { e.preventDefault(); goTo('makna'); }} aria-label="Gulir ke bawah">
+      <a className="vy-scroll" href="/merchandise/feed-me" onClick={(e) => { e.preventDefault(); goTo('makna'); }} aria-label="Gulir ke bawah">
         <span /><small>Gulir</small>
       </a>
     </section>
@@ -270,7 +270,7 @@ function Outro() {
               m.soon ? (
                 <span key={m.label} className="fm-more-i soon"><b>{m.label}</b><em>Segera</em></span>
               ) : (
-                <a key={m.label} className={`fm-more-i ${m.to === 'merch-feedme' ? 'on' : ''}`} href={`#${ROUTE_PATH[m.to]}`} onClick={(e) => { e.preventDefault(); navigate(m.to); }} style={{ '--i': i }}>
+                <a key={m.label} className={`fm-more-i ${m.to === 'merch-feedme' ? 'on' : ''}`} href={ROUTE_PATH[m.to]} onClick={(e) => { e.preventDefault(); navigate(m.to); }} style={{ '--i': i }}>
                   <b>{m.label}</b><em>{m.to === 'merch-feedme' ? 'Kamu di sini' : 'Buka'}</em>
                 </a>
               )

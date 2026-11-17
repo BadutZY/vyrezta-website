@@ -143,7 +143,7 @@ function Hero({ total, albums, onOpen }) {
           <Wall onOpen={onOpen} />
         </div>
       </div>
-      <a className="vy-scroll" href="#/gallery" onClick={(e) => { e.preventDefault(); goTo('galeri'); }} aria-label="Gulir ke galeri">
+      <a className="vy-scroll" href="/gallery" onClick={(e) => { e.preventDefault(); goTo('galeri'); }} aria-label="Gulir ke galeri">
         <span /><small>Gulir</small>
       </a>
     </section>

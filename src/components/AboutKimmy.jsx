@@ -175,7 +175,7 @@ function ProfileHero() {
               <div key={i} className="ab-thumb"><Photo src={t} alt={`${K.name} ${i + 1}`} tone={i + 1} /></div>
             ))}
           </div>
-          <p className="ab-gal">See <a href="#/gallery" onClick={(e) => { e.preventDefault(); navigate('gallery'); }}>galleries</a> for more!</p>
+          <p className="ab-gal">See <a href="/gallery" onClick={(e) => { e.preventDefault(); navigate('gallery'); }}>galleries</a> for more!</p>
         </div>
       </div>
     </section>

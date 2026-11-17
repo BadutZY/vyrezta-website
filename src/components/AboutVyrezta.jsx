@@ -97,7 +97,7 @@ function Hero() {
           <p className="vy-est"><i />Fanbase · {site.established}</p>
         </div>
       </div>
-      <a className="vy-scroll" href="#/about/vyrezta" onClick={(e) => { e.preventDefault(); goTo(navItems[1]?.id); }} aria-label="Gulir ke bawah">
+      <a className="vy-scroll" href="/about/vyrezta" onClick={(e) => { e.preventDefault(); goTo(navItems[1]?.id); }} aria-label="Gulir ke bawah">
         <span /><small>Gulir</small>
       </a>
     </section>
@@ -507,7 +507,7 @@ function Projects() {
       </div>
       <div className="rail vy-rail" ref={ref} {...bind}>
         {P.list.map((p, i) => (
-          <a key={p.tag} className="vy-pj" href="#/about/vyrezta" onClick={(e) => e.preventDefault()} style={{ '--i': i }}>
+          <a key={p.tag} className="vy-pj" href="/about/vyrezta" onClick={(e) => e.preventDefault()} style={{ '--i': i }}>
             <span className="vy-pj-no">{String(i + 1).padStart(2, '0')}</span>
             <span className="vy-pj-ic"><Icon name={p.icon} size={22} /></span>
             <h4>{p.tag}</h4>

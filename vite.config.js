@@ -243,5 +243,5 @@ function chatApi(mode) {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi(), chatApi(mode)],
-  base: './',
+  base: '/',
 }));

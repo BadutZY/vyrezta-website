@@ -73,7 +73,7 @@ function Hero() {
           </div>
         </div>
       </div>
-      <a className="vy-scroll" href="#/project/vishalarasa" onClick={(e) => { e.preventDefault(); goTo('arti'); }} aria-label="Gulir ke bawah">
+      <a className="vy-scroll" href="/project/vishalarasa" onClick={(e) => { e.preventDefault(); goTo('arti'); }} aria-label="Gulir ke bawah">
         <span /><small>Gulir</small>
       </a>
       {coverModal}

@@ -381,55 +381,97 @@ export function takePendingSection() {
 }
 
 /* ============================================================
-   Router hash sederhana (tanpa dependensi, aman untuk file:// dan hosting statis)
-   '#/'              -> Home
-   '#/about/kimmy'   -> About Kimmy
-   '#/about/vyrezta' -> About VYRÉZTA
-   '#/project/pinnacle' -> #P1nn4clePursuit
-   '#/project/saisho'   -> #SaishoNoRamune
-   '#/project/vishalarasa' -> #Vishalarasa
-   '#/project/aurora'   -> #Aurora100kmAway
-   '#/project/nalura'   -> #NaluraXVI
-   '#/gallery'          -> Gallery
-   '#/jadwal'           -> Jadwal Kimmy (detail show: '#/jadwal/<id>')
-   '#/streaming'        -> Streaming (IDN Live & Showroom)
-   '#/news'             -> News JKT48 (daftar berita)
-   '#/news/<id>'        -> Detail berita
-   '#/gabung'           -> Gabung (VYRÉZTA News)
-   '#/merchandise/feed-me' -> Merchandise · Feed Me
-   '#/merchandise/stay-alive' -> Merchandise · Stay Alive
-   '#/merchandise/birthday-t-shirt' -> Merchandise · Kimmy Birthday T-Shirt
+   Router berbasis History API (URL bersih, tanpa tanda #)
+   '/'                  -> Home
+   '/about/kimmy'       -> About Kimmy
+   '/about/vyrezta'     -> About VYRÉZTA
+   '/project/pinnacle'  -> #P1nn4clePursuit
+   '/project/saisho'    -> #SaishoNoRamune
+   '/project/vishalarasa' -> #Vishalarasa
+   '/project/aurora'    -> #Aurora100kmAway
+   '/project/nalura'    -> #NaluraXVI
+   '/gallery'           -> Gallery
+   '/jadwal'            -> Jadwal Kimmy (detail show: '/jadwal/<id>')
+   '/streaming'         -> Streaming (IDN Live & Showroom)
+   '/news'              -> News JKT48 (daftar berita)
+   '/news/<id>'         -> Detail berita
+   '/gabung'            -> Gabung (VYRÉZTA News)
+   '/merchandise/feed-me' -> Merchandise · Feed Me
+   '/merchandise/stay-alive' -> Merchandise · Stay Alive
+   '/merchandise/birthday-t-shirt' -> Merchandise · Kimmy Birthday T-Shirt
+
+   Hosting harus mengembalikan index.html untuk semua path ini (lihat `rewrites` di vercel.json).
    ============================================================ */
 export const ROUTE_PATH = { home: '/', 'about-kimmy': '/about/kimmy', 'about-vyrezta': '/about/vyrezta', 'project-pinnacle': '/project/pinnacle', 'project-saisho': '/project/saisho', 'project-vishalarasa': '/project/vishalarasa', 'project-aurora': '/project/aurora', 'project-nalura': '/project/nalura', gallery: '/gallery', jadwal: '/jadwal', streaming: '/streaming', news: '/news', 'news-detail': '/news', gabung: '/gabung', 'merch-feedme': '/merchandise/feed-me', 'merch-stayalive': '/merchandise/stay-alive', 'merch-birthday': '/merchandise/birthday-t-shirt' };
 
+/* Event kustom: pushState tidak memicu event apa pun, jadi kita kirim sendiri. */
+const NAV_EVENT = 'vy:navigate';
+
+/* Tautan lama berbentuk "#/about/kimmy" (yang mungkin sudah dibagikan orang) diubah diam-diam
+   menjadi "/about/kimmy" sebelum aplikasi dirender, supaya tidak ada link lama yang rusak. */
+if (typeof location !== 'undefined' && location.hash.startsWith('#/')) {
+  history.replaceState(null, '', location.hash.slice(1));
+}
+
+/** Path saat ini tanpa garis miring penutup ("/about/kimmy/" -> "/about/kimmy"). */
+export function currentPath() {
+  if (typeof location === 'undefined') return '/';
+  return location.pathname.replace(/\/+$/, '') || '/';
+}
+
+/** Cocokkan sebuah path dengan nama route. Mengembalikan null bila path bukan halaman website. */
+export function matchRoute(path) {
+  const p = String(path || '/').replace(/\/+$/, '') || '/';
+  const is = (base) => p === base || p.startsWith(base + '/');
+  if (p === '/') return 'home';
+  if (is('/about/kimmy')) return 'about-kimmy';
+  if (is('/about/vyrezta')) return 'about-vyrezta';
+  if (is('/project/pinnacle')) return 'project-pinnacle';
+  if (is('/project/saisho')) return 'project-saisho';
+  if (is('/project/vishalarasa')) return 'project-vishalarasa';
+  if (is('/project/aurora')) return 'project-aurora';
+  if (is('/project/nalura')) return 'project-nalura';
+  if (is('/gallery')) return 'gallery';
+  if (is('/jadwal')) return 'jadwal';
+  if (is('/streaming')) return 'streaming';
+  if (/^\/news\/[^/?#]+/.test(p)) return 'news-detail';
+  if (is('/news')) return 'news';
+  if (is('/gabung')) return 'gabung';
+  if (is('/merchandise/feed-me')) return 'merch-feedme';
+  if (is('/merchandise/stay-alive')) return 'merch-stayalive';
+  if (is('/merchandise/birthday-t-shirt')) return 'merch-birthday';
+  return null;
+}
+
 export function getRoute() {
-  const h = typeof location === 'undefined' ? '' : location.hash;
-  if (h.startsWith('#/about/kimmy')) return 'about-kimmy';
-  if (h.startsWith('#/about/vyrezta')) return 'about-vyrezta';
-  if (h.startsWith('#/project/pinnacle')) return 'project-pinnacle';
-  if (h.startsWith('#/project/saisho')) return 'project-saisho';
-  if (h.startsWith('#/project/vishalarasa')) return 'project-vishalarasa';
-  if (h.startsWith('#/project/aurora')) return 'project-aurora';
-  if (h.startsWith('#/project/nalura')) return 'project-nalura';
-  if (h.startsWith('#/gallery')) return 'gallery';
-  if (h.startsWith('#/jadwal')) return 'jadwal';
-  if (h.startsWith('#/streaming')) return 'streaming';
-  if (/^#\/news\/[^/?#]+/.test(h)) return 'news-detail';
-  if (h.startsWith('#/news')) return 'news';
-  if (h.startsWith('#/gabung')) return 'gabung';
-  if (h.startsWith('#/merchandise/feed-me')) return 'merch-feedme';
-  if (h.startsWith('#/merchandise/stay-alive')) return 'merch-stayalive';
-  if (h.startsWith('#/merchandise/birthday-t-shirt')) return 'merch-birthday';
-  return 'home';
+  return matchRoute(currentPath()) || 'home';
+}
+
+/** Pindah URL tanpa memuat ulang halaman (menambah riwayat browser). */
+export function pushUrl(url) {
+  history.pushState(null, '', url);
+  dispatchEvent(new Event(NAV_EVENT));
+}
+
+/** Ganti URL saat ini tanpa menambah riwayat browser. */
+export function replaceUrl(url) {
+  history.replaceState(null, '', url);
+  dispatchEvent(new Event(NAV_EVENT));
+}
+
+/** Pasang listener untuk perubahan URL (tombol Back/Forward dan pushUrl). Mengembalikan fungsi pelepas. */
+export function onUrlChange(fn) {
+  addEventListener('popstate', fn);
+  addEventListener(NAV_EVENT, fn);
+  return () => {
+    removeEventListener('popstate', fn);
+    removeEventListener(NAV_EVENT, fn);
+  };
 }
 
 export function useRoute() {
   const [route, setRoute] = useState(getRoute);
-  useEffect(() => {
-    const on = () => setRoute(getRoute());
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
+  useEffect(() => onUrlChange(() => setRoute(getRoute())), []);
   return route;
 }
 
@@ -442,5 +484,32 @@ export function navigate(route, section) {
     return;
   }
   pendingSection = section || null;
-  location.hash = '#' + path;
+  pushUrl(path);
+}
+
+/**
+ * Cegat klik pada tautan internal biasa (<a href="/news/123">) agar berpindah halaman tanpa reload.
+ * Tautan yang sudah menangani kliknya sendiri (preventDefault), tautan eksternal, tautan buka-tab-baru
+ * (Ctrl/Cmd/Shift/klik tengah), unduhan, dan path non-halaman (mis. /api/...) dibiarkan apa adanya.
+ */
+export function installLinkInterceptor() {
+  const onClick = (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const raw = a.getAttribute('href');
+    if (!raw || raw.startsWith('#')) return;
+    let u;
+    try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.origin !== location.origin || !matchRoute(u.pathname)) return;
+    e.preventDefault();
+    const next = u.pathname + u.search;
+    if (next === location.pathname + location.search) {
+      scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      return;
+    }
+    pushUrl(next);
+  };
+  document.addEventListener('click', onClick);
+  return () => document.removeEventListener('click', onClick);
 }

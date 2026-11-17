@@ -6,7 +6,7 @@ import { Explore, Info, Journey, Moments } from './components/Sections';
 import { Calendar, Footer, Videos } from './components/Sections2';
 import ChatWidget from './components/ChatWidget';
 import { marquees } from './data/content';
-import { goTo, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './hooks/hooks';
+import { goTo, installLinkInterceptor, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './hooks/hooks';
 import { VMark } from './components/Logo';
 import AboutKimmy from './components/AboutKimmy';
 import AboutVyrezta from './components/AboutVyrezta';
@@ -89,6 +89,9 @@ export default function App() {
       requestAnimationFrame(() => requestAnimationFrame(settle));
     }, T_SWAP);
   }, [route]);
+
+  // tautan internal biasa (<a href="/news/123">) berpindah halaman tanpa reload
+  useEffect(() => installLinkInterceptor(), []);
 
   useEffect(() => () => {
     timers.current.forEach(clearTimeout);

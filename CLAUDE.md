@@ -58,7 +58,7 @@ src/
   App.jsx       Router, transisi halaman, pemasangan semua halaman
   components/   Satu file per halaman atau section besar
   data/         Sumber kebenaran semua konten
-  hooks/        Hook umum (hooks.js), router hash, dan store data API
+  hooks/        Hook umum (hooks.js), router History API, dan store data API
   styles/       CSS per halaman + tokens.css
 public/         Aset statis (gambar, video, audio, manifest, ikon)
 supabase/       schema.sql (dijalankan sekali oleh pemilik)
@@ -70,18 +70,18 @@ OPTIMASI-MOBILE.md   Riwayat dan alasan optimasi performa (baca sebelum mengubah
 
 ### Peta halaman, data, komponen, dan gaya
 
-| Halaman | Route (hash) | Komponen | Data | Gaya (prefix kelas) |
+| Halaman | Route (path) | Komponen | Data | Gaya (prefix kelas) |
 |---|---|---|---|---|
-| Home | `#/` | `Hero`, `Sections`, `Sections2` | `content.js` | `layout.css`, `sections.css` |
-| About Kimmy | `#/about/kimmy` | `AboutKimmy.jsx` | `kimmy.js`, `kimmySocial.js`, `kimmyVideos.js` | `about.css` (`ab-`, `ms-`, `lb`) |
-| About VYRÉZTA | `#/about/vyrezta` | `AboutVyrezta.jsx` | `vyrezta.js` | `vyrezta.css` |
-| Project (5) | `#/project/<nama>` | `ProjectPinnacle/Saisho/Vishalarasa/Aurora/Nalura.jsx` | `pinnacle/saisho/vishalarasa/aurora/nalura.js` | `project.css` (`pp-`, `sr-`, `vh-`, `au-`, `nx-`, `pm-`) |
-| Gallery | `#/gallery` | `Gallery.jsx` | `gallery.js` | `gallery.css` (`glr-`) |
-| Merchandise (3) | `#/merchandise/<nama>` | `MerchFeedMe/StayAlive/MerchBirthday.jsx` | `feedme/stayalive/birthday.js` | `merch.css` (`fm-`), `stayalive.css` (`sa-`), `birthday.css` (`bd-`) |
-| Schedule | `#/jadwal`, `#/jadwal/<id>` | `Schedule.jsx` | `calendar.js` + API | `schedule.css` |
-| Streaming | `#/streaming` | `Streaming.jsx` | `shared/live.js` + API | `streaming.css` (`stm-`, `stc-`, `stp-`) |
-| News | `#/news`, `#/news/<id>` | `News.jsx`, `NewsDetail.jsx` | API | `news.css` |
-| Gabung | `#/gabung` | `Join.jsx` | `join.js` | `join.css` |
+| Home | `/` | `Hero`, `Sections`, `Sections2` | `content.js` | `layout.css`, `sections.css` |
+| About Kimmy | `/about/kimmy` | `AboutKimmy.jsx` | `kimmy.js`, `kimmySocial.js`, `kimmyVideos.js` | `about.css` (`ab-`, `ms-`, `lb`) |
+| About VYRÉZTA | `/about/vyrezta` | `AboutVyrezta.jsx` | `vyrezta.js` | `vyrezta.css` |
+| Project (5) | `/project/<nama>` | `ProjectPinnacle/Saisho/Vishalarasa/Aurora/Nalura.jsx` | `pinnacle/saisho/vishalarasa/aurora/nalura.js` | `project.css` (`pp-`, `sr-`, `vh-`, `au-`, `nx-`, `pm-`) |
+| Gallery | `/gallery` | `Gallery.jsx` | `gallery.js` | `gallery.css` (`glr-`) |
+| Merchandise (3) | `/merchandise/<nama>` | `MerchFeedMe/StayAlive/MerchBirthday.jsx` | `feedme/stayalive/birthday.js` | `merch.css` (`fm-`), `stayalive.css` (`sa-`), `birthday.css` (`bd-`) |
+| Schedule | `/jadwal`, `/jadwal/<id>` | `Schedule.jsx` | `calendar.js` + API | `schedule.css` |
+| Streaming | `/streaming` | `Streaming.jsx` | `shared/live.js` + API | `streaming.css` (`stm-`, `stc-`, `stp-`) |
+| News | `/news`, `/news/<id>` | `News.jsx`, `NewsDetail.jsx` | API | `news.css` |
+| Gabung | `/gabung` | `Join.jsx` | `join.js` | `join.css` |
 | Chatbot | semua halaman | `ChatWidget.jsx` | `server/knowledge.js` | `chat.css` |
 
 Komponen bersama: `Chrome.jsx` (navbar, drawer mobile, loader, progress scroll, embers), `Common.jsx` (marquee), `PhotoModal.jsx` (modal foto Project), `Logo.jsx`, `Icons.jsx`.
@@ -90,9 +90,9 @@ Komponen bersama: `Chrome.jsx` (navbar, drawer mobile, loader, progress scroll, 
 
 ## 5. Arsitektur Frontend
 
-### Router hash
-- Tidak ada React Router. Router ada di `src/hooks/hooks.js`: `ROUTE_PATH` (nama route ke path), `getRoute()` (path ke nama route), `useRoute()`, dan `navigate(route, section)`.
-- `base: './'` di Vite dan router hash membuat website aman dihosting statis. Tidak perlu rewrite di `vercel.json`.
+### Router History API
+- Tidak ada React Router. Router ada di `src/hooks/hooks.js`: `ROUTE_PATH` (nama route ke path), `matchRoute(path)` dan `getRoute()` (path ke nama route), `useRoute()`, `navigate(route, section)`, serta `pushUrl`/`replaceUrl`/`onUrlChange` untuk URL di dalam halaman (detail jadwal dan berita). Tautan internal biasa `<a href="/news/123">` otomatis ditangani oleh `installLinkInterceptor()` (dipasang di `App.jsx`), jadi tidak perlu `onClick` khusus.
+- Router memakai History API (URL bersih tanpa `#`) dan Vite `base: '/'`. Hosting wajib mengembalikan `index.html` untuk semua path halaman: di Vercel ini dilakukan oleh `rewrites` di `vercel.json` (jangan dihapus). Tautan lama berformat `#/path` otomatis dialihkan ke `/path` oleh `hooks.js`.
 - Transisi antar halaman (tirai berlapis) diatur di `App.jsx` (`phase`, `shown`, `T_SWAP`, `T_OPEN`). Halaman diganti saat layar tertutup penuh.
 - `ROUTE_LABEL` dan `ROUTE_TITLE` di `App.jsx` harus ikut diisi untuk setiap route baru.
 
@@ -251,7 +251,7 @@ Ubah logika di `server/`, bukan di komponen. Pertahankan perilaku cache dan fall
 ## 12. Hal yang Sering Menjebak
 
 - `pnpm-lock.yaml` dan `package-lock.json` sama-sama ada. Vercel memakai `pnpm install --frozen-lockfile`, jadi bila menambah dependensi, perbarui `pnpm-lock.yaml`.
-- Vite `base: './'`: path aset publik di kode memakai awalan `/` (contoh `/images/...`), jangan mengganti ke path relatif.
+- Vite `base: '/'`: path aset publik di kode memakai awalan `/` (contoh `/images/...`), jangan mengganti ke path relatif karena halaman seperti `/about/kimmy` akan gagal memuat aset.
 - Plugin dev di `vite.config.js` membaca env lewat `loadEnv(mode, cwd, '')`. Variabel server baru otomatis terbaca saat dev, tetapi dev server perlu di-restart setelah `.env.local` berubah.
 - `hls.js` (library pemutar) dan `api/hls.js` (proxy) adalah dua hal berbeda.
 - Tiga tempat harus selaras untuk endpoint baru: `server/`, `api/`, dan `vite.config.js`. Lupa salah satu berarti jalan di produksi tetapi mati saat dev, atau sebaliknya.
