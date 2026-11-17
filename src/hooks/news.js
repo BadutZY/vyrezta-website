@@ -13,18 +13,33 @@ import { sanitizeNewsHtml } from './sanitize';
 const LS_KEY = 'vyrezta-news-v1';
 const ENDPOINT = '/api/news';
 export const PER_PAGE = 12;
+const REFRESH_MS = 60e3; // halaman News dibuka lagi setelah > 1 menit: segarkan (server tetap memakai cache-nya)
+const POLL_MS = 2 * 60e3; // selama halaman News terbuka: cek berita baru tiap 2 menit
 
 const valid = (i) => !!(i && i.id && i.title);
 const ts = (i) => (i && i.date ? Date.parse(i.date) : NaN);
 
-/** Terbaru dulu bila tanggalnya ada; urutan asli API dipertahankan untuk yang sama / tanpa tanggal. */
+const numId = (i) => (/^\d+$/.test(String(i && i.id)) ? Number(i.id) : NaN);
+
+/**
+ * Selalu terbaru dulu, apa pun kategorinya:
+ * 1) berita bertanggal diurutkan dari tanggal terbaru;
+ * 2) tanggal yang sama (mis. sama-sama tanpa jam): ID numerik lebih besar = lebih baru;
+ * 3) berita tanpa tanggal ditaruh setelah yang bertanggal, urutan asli API dipertahankan.
+ */
 function sortNews(list) {
   return list
     .map((it, idx) => ({ it, idx }))
     .sort((a, b) => {
       const x = ts(a.it);
       const y = ts(b.it);
-      if (Number.isFinite(x) && Number.isFinite(y) && x !== y) return y - x;
+      const hx = Number.isFinite(x);
+      const hy = Number.isFinite(y);
+      if (hx !== hy) return hx ? -1 : 1;
+      if (hx && x !== y) return y - x;
+      const nx = numId(a.it);
+      const ny = numId(b.it);
+      if (Number.isFinite(nx) && Number.isFinite(ny) && nx !== ny) return ny - nx;
       return a.idx - b.idx;
     })
     .map((r) => r.it);
@@ -136,16 +151,23 @@ function start() {
   if (!started) {
     started = true;
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && Date.now() - loadedAt > 10 * 60e3) loadFirst();
+      if (document.visibilityState === 'visible' && Date.now() - loadedAt > REFRESH_MS) loadFirst();
     });
   }
   // setiap halaman News dibuka: segarkan bila data belum ada atau sudah > 3 menit
-  if (snap.status === 'idle' || snap.status === 'error' || Date.now() - loadedAt > 3 * 60e3) loadFirst();
+  if (snap.status === 'idle' || snap.status === 'error' || Date.now() - loadedAt > REFRESH_MS) loadFirst();
 }
 
 /** Daftar berita (+ muat lebih banyak). Memulai pengambilan data saat pertama dipakai. */
 export function useNewsList() {
   useEffect(start, []);
+  // berita baru langsung masuk ke posisi paling atas tanpa perlu muat ulang halaman
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible' && !loading) loadFirst();
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, []);
   const s = useSyncExternalStore(subscribe, getSnap, getSnap);
   return { ...s, reload: loadFirst, loadMore };
 }

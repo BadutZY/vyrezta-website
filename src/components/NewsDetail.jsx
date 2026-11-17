@@ -83,18 +83,20 @@ function BodySkeleton() {
 /* ============================================================
    Bagikan
    ============================================================ */
-function ShareCard({ title }) {
+const shareUrl = (id) => (typeof location === 'undefined' ? '' : `${location.origin}${location.pathname}${location.search}#/news/${encodeURIComponent(id)}`);
+
+function ShareCard({ id, title }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const url = typeof location !== 'undefined' ? location.href : '';
+  const url = shareUrl(id);
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(shareUrl(id));
     } catch (e) {
       const ta = document.createElement('textarea');
-      ta.value = location.href;
+      ta.value = shareUrl(id);
       ta.setAttribute('readonly', '');
       ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
       document.body.appendChild(ta);
@@ -105,7 +107,7 @@ function ShareCard({ title }) {
     setCopied(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2200);
-  }, []);
+  }, [id]);
 
   const text = encodeURIComponent(`${title}`);
   const u = encodeURIComponent(url);
@@ -259,7 +261,7 @@ function Article({ id }) {
           </div>
 
           <aside className="nd-side" aria-label="Info berita">
-            {item && <ShareCard title={item.title} />}
+            {item && <ShareCard id={item.id || id} title={item.title} />}
             {item && item.url && (
               <a className="nd-src" href={item.url} target="_blank" rel="noopener noreferrer">
                 <span><small>Sumber resmi</small><b>Baca di jkt48.com</b></span>
@@ -307,8 +309,15 @@ function Article({ id }) {
 export default function NewsDetail() {
   const [id, setId] = useState(readId);
   const first = useRef(true);
+  // Saat pengunjung pindah ke halaman lain, hash berubah SEBELUM animasi transisi menutup layar
+  // (halaman ini baru dilepas ketika tirai menutup penuh). Bila id ikut dikosongkan, isi berita
+  // tiba-tiba berganti menjadi "Berita tidak ditemukan". Jadi id terakhir yang valid dipertahankan:
+  // hash yang bukan detail berita diabaikan, dan komponen ini akan dilepas oleh App pada waktunya.
   useEffect(() => {
-    const on = () => setId(readId());
+    const on = () => {
+      const next = readId();
+      if (next) setId(next);
+    };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);

@@ -23,7 +23,7 @@ import { SITE_ORIGIN, absUrl, clip, parseNewsDate, proxyImage, readingMinutes, s
 
 const MIN = 60e3;
 export const NEWS_CFG = {
-  listTtlMs: 5 * MIN, // daftar berita dianggap segar selama 5 menit
+  listTtlMs: 3 * MIN, // daftar berita dianggap segar selama 3 menit
   itemTtlMs: 60 * MIN, // detail berita jarang berubah: 1 jam
   staleMaxMs: 7 * 24 * 60 * MIN, // cache lama masih boleh dipakai sampai 7 hari bila API gagal
   maxPerPage: 30,
@@ -237,7 +237,7 @@ export async function handleNews(env = process.env, query = {}) {
     const hasMore = total != null ? page * perpage < total : items.length >= perpage;
     return {
       status: 200,
-      headers: { 'Cache-Control': r.stale ? 'no-store' : 'public, s-maxage=120, stale-while-revalidate=600' },
+      headers: { 'Cache-Control': r.stale ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300' },
       body: { ok: true, items, meta: { page, perpage, total, hasMore, cached: r.cached, stale: r.stale, error: r.error ? publicMessage(r.error) : null, now: Date.now() } },
     };
   } catch (e) {

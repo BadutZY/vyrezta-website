@@ -171,10 +171,10 @@ export default function News() {
     let l = items;
     if (cat !== 'all') l = l.filter((i) => i.category === cat);
     if (query) l = l.filter((i) => `${i.title} ${i.excerpt || ''} ${i.category || ''}`.toLowerCase().includes(query));
-    // berita utama sudah tampil di hero: jangan diulang di grid saat tanpa filter
-    else if (cat === 'all' && featured) l = l.filter((i) => i.id !== featured.id);
+    // Berita terbaru TETAP ikut di grid (urutan terbaru dulu), supaya jumlah kartu sama dengan
+    // angka di tab "Semua" dan berita paling baru tidak terlihat hilang dari daftar.
     return l;
-  }, [items, cat, query, featured]);
+  }, [items, cat, query]);
 
   const emptyText = query ? `Tidak ada berita yang cocok dengan “${q.trim()}”.` : cat !== 'all' ? `Belum ada berita ${cat}.` : 'Belum ada berita lainnya.';
 
@@ -259,8 +259,6 @@ export default function News() {
             </div>
           )}
         </section>
-
-        <p className="nw-credit">Sumber berita: JKT48 Connect (diambil dari kanal resmi JKT48). Hak cipta isi berita milik masing-masing pemiliknya.</p>
       </div>
     </main>
   );
