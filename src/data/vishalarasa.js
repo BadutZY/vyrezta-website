@@ -13,7 +13,7 @@ export const hero = {
   chips: ['Rasa', 'Waktu', 'Makna'],
   // Taruh cover di public/images/vishalarasa/cover.jpg lalu tulis: '/images/vishalarasa/cover.jpg'
   // Kosongkan untuk memakai ilustrasi bawaan.
-  cover: 'project/vishalarasa/fotos/cover.webp',
+  cover: '/project/vishalarasa/fotos/cover.webp',
   coverAlt: 'Cover project Vishalarasa',
 };
 
@@ -70,12 +70,12 @@ export const moments = {
   note: 'Setiap foto adalah pengingat bahwa hal baru selalu dimulai dengan keberanian untuk mencoba.',
   // Taruh foto di public/images/vishalarasa/ lalu isi src, contoh: '/images/vishalarasa/momen-1.jpg'. Kosong = ilustrasi bawaan.
   photos: [
-    { src: 'project/vishalarasa/fotos/kimmy1.webp', caption: 'Momen pertama 01' },
-    { src: 'project/vishalarasa/fotos/kimmy2.webp', caption: 'Momen pertama 02' },
-    { src: 'project/vishalarasa/fotos/kimmy3.webp', caption: 'Momen pertama 03' },
-    { src: 'project/vishalarasa/fotos/fanbase1.webp', caption: 'Momen pertama 04' },
-    { src: 'project/vishalarasa/fotos/fanbase2.webp', caption: 'Momen pertama 05' },
-    { src: 'project/vishalarasa/fotos/fanbase3.webp', caption: 'Momen pertama 06' },
+    { src: '/project/vishalarasa/fotos/kimmy1.webp', caption: 'Momen pertama 01' },
+    { src: '/project/vishalarasa/fotos/kimmy2.webp', caption: 'Momen pertama 02' },
+    { src: '/project/vishalarasa/fotos/kimmy3.webp', caption: 'Momen pertama 03' },
+    { src: '/project/vishalarasa/fotos/fanbase1.webp', caption: 'Momen pertama 04' },
+    { src: '/project/vishalarasa/fotos/fanbase2.webp', caption: 'Momen pertama 05' },
+    { src: '/project/vishalarasa/fotos/fanbase3.webp', caption: 'Momen pertama 06' },
   ],
 };
 
@@ -88,7 +88,7 @@ export const video = {
   videoLabel: 'Video Dokumentasi',
   // Isi salah satu agar video bisa diputar:
   youtubeId: '', // bagian setelah "v=" pada link YouTube
-  src: 'project/vishalarasa/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/vishalarasa/dokumentasi.mp4'
+  src: '/project/vishalarasa/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/vishalarasa/dokumentasi.mp4'
 };
 
 export const outro = {

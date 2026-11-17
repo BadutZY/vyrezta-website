@@ -9,16 +9,16 @@ export const site = {
   tagline: 'Fanbase',
   established: 'Est. 2023',
   heroImages: [
-    'home/fotos/kimmy-home1.jfif',
-    'home/fotos/kimmy-home2.jfif',
-    'home/fotos/kimmy-home3.jfif'
+    '/home/fotos/kimmy-home1.jfif',
+    '/home/fotos/kimmy-home2.jfif',
+    '/home/fotos/kimmy-home3.jfif'
   ],
   // Link tombol "Join VYRÉZTA Family" di halaman Gabung (Discord / WhatsApp / Telegram, dll.).
   // Kosongkan untuk sementara; isi dengan link lengkap, contoh: 'https://discord.gg/xxxx'
   joinLink: '',
   judul: 'Kimmy Moment',
   desc: 'Jikou Kimmy sejak Trainee',
-  momentsVideo: 'home/videos/jikou-kimmy.mp4', // contoh: '/images/teaser.mp4'
+  momentsVideo: '/home/videos/jikou-kimmy.mp4', // contoh: '/images/teaser.mp4'
   socials: [
     { id: 'x', label: 'X', href: 'https://x.com/VYREZTA' },
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/vyrezta/' },
@@ -86,7 +86,7 @@ export const stats = [
 
 export const announcement = {
   badge: 'Pengumuman utama',
-  video: 'home/videos/vyrezta.mp4', // ganti dengan path mp4 milikmu (di folder public)
+  video: '/home/videos/vyrezta.mp4', // ganti dengan path mp4 milikmu (di folder public)
   ratio: '16 / 9', // bentuk bingkai video; video kamu 4:3, isi '4 / 3' kalau ingin tanpa bar hitam di kiri-kanan
   title: 'Perubahan dari GROVY menjadi VYRÉZTA',
   body:

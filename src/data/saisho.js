@@ -13,7 +13,7 @@ export const hero = {
   chips: ['Pengalaman pertama', 'Keberanian', 'Kenangan'],
   // Taruh cover di public/images/saisho/cover.jpg lalu tulis: '/images/saisho/cover.jpg'
   // Kosongkan untuk memakai ilustrasi bawaan.
-  cover: 'project/saisho/fotos/cover.webp',
+  cover: '/project/saisho/fotos/cover.webp',
   coverAlt: 'Cover project Saisho No Ramune',
 };
 
@@ -74,9 +74,9 @@ export const moments = {
   note: 'Setiap foto adalah pengingat bahwa hal baru selalu dimulai dengan keberanian untuk mencoba.',
   // Taruh foto di public/images/saisho/ lalu isi src, contoh: '/images/saisho/momen-1.jpg'. Kosong = ilustrasi bawaan.
   photos: [
-    { src: 'project/saisho/fotos/kimmy1.webp', caption: 'Momen pertama 01' },
-    { src: 'project/saisho/fotos/kimmy2.webp', caption: 'Momen pertama 02' },
-    { src: 'project/saisho/fotos/kimmy3.webp', caption: 'Momen pertama 03' },
+    { src: '/project/saisho/fotos/kimmy1.webp', caption: 'Momen pertama 01' },
+    { src: '/project/saisho/fotos/kimmy2.webp', caption: 'Momen pertama 02' },
+    { src: '/project/saisho/fotos/kimmy3.webp', caption: 'Momen pertama 03' },
   ],
 };
 

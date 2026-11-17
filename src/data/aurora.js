@@ -13,7 +13,7 @@ export const hero = {
   chips: ['100 show', '100 kilometer', 'Aurora'],
   // Taruh cover di public/images/aurora/cover.jpg lalu tulis: '/images/aurora/cover.jpg'
   // Kosongkan untuk memakai ilustrasi bawaan.
-  cover: 'project/aurora/fotos/cover.jpg',
+  cover: '/project/aurora/fotos/cover.jpg',
   coverAlt: 'Cover project Aurora a Hundred Kilometer Away',
 };
 
@@ -67,17 +67,17 @@ export const gallery = {
   desc: 'Momen-momen perjalanan menuju Aurora.',
   // Taruh foto di public/images/aurora/ lalu isi src, contoh: '/images/aurora/foto-1.jpg'. Kosong = ilustrasi bawaan.
   photos: [
-    { src: 'project/aurora/fotos/kimmy1.jpeg', caption: 'Dokumentasi 01' },
-    { src: 'project/aurora/fotos/kimmy2.jpeg', caption: 'Dokumentasi 02' },
-    { src: 'project/aurora/fotos/kimmy3.jpeg', caption: 'Dokumentasi 03' },
-    { src: 'project/aurora/fotos/kimmy4.jpeg', caption: 'Dokumentasi 04' },
-    { src: 'project/aurora/fotos/fanbase1.jpeg', caption: 'Dokumentasi 05' },
-    { src: 'project/aurora/fotos/fanbase2.jpeg', caption: 'Dokumentasi 06' },
-    { src: 'project/aurora/fotos/fanbase3.jpeg', caption: 'Dokumentasi 07' },
-    { src: 'project/aurora/fotos/project1.jpeg', caption: 'Dokumentasi 08' },
-    { src: 'project/aurora/fotos/project2.jpeg', caption: 'Dokumentasi 09' },
-    { src: 'project/aurora/fotos/project3.jpeg', caption: 'Dokumentasi 10' },
-    { src: 'project/aurora/fotos/project4.jpeg', caption: 'Dokumentasi 11' },
+    { src: '/project/aurora/fotos/kimmy1.jpeg', caption: 'Dokumentasi 01' },
+    { src: '/project/aurora/fotos/kimmy2.jpeg', caption: 'Dokumentasi 02' },
+    { src: '/project/aurora/fotos/kimmy3.jpeg', caption: 'Dokumentasi 03' },
+    { src: '/project/aurora/fotos/kimmy4.jpeg', caption: 'Dokumentasi 04' },
+    { src: '/project/aurora/fotos/fanbase1.jpeg', caption: 'Dokumentasi 05' },
+    { src: '/project/aurora/fotos/fanbase2.jpeg', caption: 'Dokumentasi 06' },
+    { src: '/project/aurora/fotos/fanbase3.jpeg', caption: 'Dokumentasi 07' },
+    { src: '/project/aurora/fotos/project1.jpeg', caption: 'Dokumentasi 08' },
+    { src: '/project/aurora/fotos/project2.jpeg', caption: 'Dokumentasi 09' },
+    { src: '/project/aurora/fotos/project3.jpeg', caption: 'Dokumentasi 10' },
+    { src: '/project/aurora/fotos/project4.jpeg', caption: 'Dokumentasi 11' },
   ],
 };
 
@@ -88,8 +88,8 @@ export const videos = {
   desc: 'Perjalanan menuju Aurora dalam video.',
   // Isi youtubeId (bagian setelah "v=" pada link YouTube) atau src (file di /public) agar video bisa diputar.
   items: [
-    { videoLabel: 'Video Trailer', caption: 'Trailer Project', youtubeId: '', src: 'project/aurora/videos/trailer.mp4' },
-    { videoLabel: 'Video Project Offline', caption: 'Dokumentasi Offline Event', youtubeId: '', src: 'project/aurora/videos/dokumentasi.mp4' },
+    { videoLabel: 'Video Trailer', caption: 'Trailer Project', youtubeId: '', src: '/project/aurora/videos/trailer.mp4' },
+    { videoLabel: 'Video Project Offline', caption: 'Dokumentasi Offline Event', youtubeId: '', src: '/project/aurora/videos/dokumentasi.mp4' },
   ],
 };
 

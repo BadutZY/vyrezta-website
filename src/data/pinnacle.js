@@ -13,7 +13,7 @@ export const hero = {
   chips: ['Perjalanan', 'Proses', 'Bersama'],
   // Taruh cover di public/images/pinnacle/cover.jpg lalu tulis: '/images/pinnacle/cover.jpg'
   // Kosongkan untuk memakai ilustrasi bawaan.
-  cover: 'project/pinnacle/fotos/cover.webp',
+  cover: '/project/pinnacle/fotos/cover.webp',
   coverAlt: 'Cover project Pinnacle Pursuit',
 };
 
@@ -86,7 +86,7 @@ export const traces = {
   videoLabel: 'Video Dokumentasi',
   // Isi salah satu agar video bisa diputar:
   youtubeId: '', // bagian setelah "v=" pada link YouTube
-  src: 'project/pinnacle/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/pinnacle/dokumentasi.mp4'
+  src: '/project/pinnacle/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/pinnacle/dokumentasi.mp4'
 };
 
 export const outro = {

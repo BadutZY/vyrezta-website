@@ -13,7 +13,7 @@ export const hero = {
   hashtag: '#NaluraXVIDeAnimaLenta',
   // Taruh cover di public/images/nalura/cover.jpg lalu tulis: '/images/nalura/cover.jpg'
   // Kosongkan untuk memakai ilustrasi bawaan.
-  cover: 'project/nalura/fotos/cover.png',
+  cover: '/project/nalura/fotos/cover.png',
   coverAlt: 'Cover project Nalura XVI - De Anima Lenta',
 };
 
@@ -50,10 +50,10 @@ export const docs = {
   accent: 'Project',
   desc: 'Sudut-sudut senja yang kami siapkan untuk Kimmy.',
   photos: [
-    { src: 'project/nalura/fotos/project1.jpg', caption: 'Dokumentasi 01' },
-    { src: 'project/nalura/fotos/project2.jpg', caption: 'Dokumentasi 02' },
-    { src: 'project/nalura/fotos/project3.jpg', caption: 'Dokumentasi 03' },
-    { src: 'project/nalura/fotos/project4.jpg', caption: 'Dokumentasi 04' },
+    { src: '/project/nalura/fotos/project1.jpg', caption: 'Dokumentasi 01' },
+    { src: '/project/nalura/fotos/project2.jpg', caption: 'Dokumentasi 02' },
+    { src: '/project/nalura/fotos/project3.jpg', caption: 'Dokumentasi 03' },
+    { src: '/project/nalura/fotos/project4.jpg', caption: 'Dokumentasi 04' },
   ],
 };
 
@@ -63,10 +63,10 @@ export const moment = {
   accent: 'Moment',
   desc: 'Potongan-potongan hadir yang terekam hari itu.',
   photos: [
-    { src: 'project/nalura/fotos/kimmy1.jpeg', caption: 'Moment 01' },
-    { src: 'project/nalura/fotos/kimmy2.jpeg', caption: 'Moment 02' },
-    { src: 'project/nalura/fotos/kimmy3.jpeg', caption: 'Moment 03' },
-    { src: 'project/nalura/fotos/kimmy4.jpeg', caption: 'Moment 04' },
+    { src: '/project/nalura/fotos/kimmy1.jpeg', caption: 'Moment 01' },
+    { src: '/project/nalura/fotos/kimmy2.jpeg', caption: 'Moment 02' },
+    { src: '/project/nalura/fotos/kimmy3.jpeg', caption: 'Moment 03' },
+    { src: '/project/nalura/fotos/kimmy4.jpeg', caption: 'Moment 04' },
   ],
 };
 
@@ -76,8 +76,8 @@ export const family = {
   accent: 'Family',
   desc: 'Berkumpul, duduk bersama, dan merayakan.',
   photos: [
-    { src: 'project/nalura/fotos/fanbase1.jpeg', caption: 'Family 01' },
-    { src: 'project/nalura/fotos/fanbase2.jpeg', caption: 'Family 02' },
+    { src: '/project/nalura/fotos/fanbase1.jpeg', caption: 'Family 01' },
+    { src: '/project/nalura/fotos/fanbase2.jpeg', caption: 'Family 02' },
   ],
 };
 
@@ -89,7 +89,7 @@ export const video = {
   videoLabel: 'Nalura XVI - De Anima Lenta',
   // Isi salah satu agar video bisa diputar:
   youtubeId: '', // bagian setelah "v=" pada link YouTube
-  src: 'project/nalura/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/nalura/video.mp4'
+  src: '/project/nalura/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/nalura/video.mp4'
 };
 
 export const outro = {

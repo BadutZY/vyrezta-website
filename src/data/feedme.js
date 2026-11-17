@@ -93,7 +93,7 @@ export const video = {
   caption: 'Grovy Merchandise Production',
   // Isi salah satu agar video bisa diputar:
   youtubeId: '', // bagian setelah "v=" pada link YouTube
-  src: 'images/feedme/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/feedme/video.mp4'
+  src: '/images/feedme/videos/dokumentasi.mp4', //       atau file di /public, contoh: '/images/feedme/video.mp4'
   second: {
     a: ['Feed Me Gallery', 'Foto produk', 'Mockup desain', 'Momen bersama merch', 'VYRÉZTA'],
     b: ['Video dokumentasi', 'Behind the scenes', 'Momen spesial', 'VYRÉZTA'],
