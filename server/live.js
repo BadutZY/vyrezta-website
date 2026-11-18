@@ -14,6 +14,9 @@
                             (lihat DEFAULT_PROFILE di shared/live.js).
      PROFILE_CACHE_MIN      opsional, default 30. Jeda minimal antar-ambil statistik profil (followers,
                             following, room level) dari JKT48 Connect (3 request per putaran).
+     IDN_PROFILE_CACHE_MIN  opsional, default 15. Jeda minimal antar-scrape halaman profil IDN
+                            (https://www.idn.app/<username>) untuk followers dan following. TANPA API key,
+                            tidak memakai kuota JKT48 Connect, dan semua pengunjung berbagi satu hasil.
      LIVE_CACHE_SEC         opsional, default 20. Jeda minimal antar-panggilan ke JKT48 Connect
                             (menjaga kuota API key; semua pengunjung berbagi hasil yang sama).
      LIVE_CALENDAR_MEMBERS  opsional. Akun yang dicatat ke KALENDER saat live (default Kimmy, tidak ikut
@@ -29,7 +32,7 @@ const enc = encodeURIComponent;
 const str = (v) => (v == null ? '' : String(v).trim());
 const low = (v) => str(v).toLowerCase();
 
-const STATE = (globalThis.__vyrezta_live ||= { raw: null, at: 0, err: null, inflight: null, details: new Map(), connect: null, connectInflight: null, profile: null, profileAt: 0, profileInflight: null, seen: {} });
+const STATE = (globalThis.__vyrezta_live ||= { raw: null, at: 0, err: null, inflight: null, details: new Map(), connect: null, connectInflight: null, profile: null, profileAt: 0, profileInflight: null, seen: {}, idnScrape: null, idnScrapeInflight: null });
 
 /* ---------------------------------------------------------------------------
    Pembantu bentuk data (bentuk respons tiap platform berbeda & tidak terdokumentasi lengkap,
@@ -252,6 +255,156 @@ async function loadShowroomProfile(key) {
 }
 
 /* ---------------------------------------------------------------------------
+   Followers dan following IDN lewat SCRAPING halaman profil publik (https://www.idn.app/<username>)
+
+   Alasan: JKT48 Connect tidak punya route untuk angka ini. Caranya sama dengan fungsi get-idn-profile
+   di website Fritzy Force: ambil HTML halaman profil lalu baca angkanya. Dibuat lebih tahan banting:
+   - Isi halaman dibuka dari escape JSON (payload Next.js App Router menaruh JSON di dalam string),
+     jadi satu pencarian mencakup __NEXT_DATA__ (Pages Router) maupun self.__next_f (App Router).
+   - Angka dicari TERDEKAT dengan username target, supaya tidak tertukar dengan streamer lain yang
+     tampil di halaman yang sama (daftar rekomendasi dsb).
+   - Bila tidak ada username di dekatnya, angka hanya dipakai kalau seluruh halaman hanya memuat satu nilai.
+   - Cadangan terakhir: teks seperti "23,1K Followers" / "12 Following" (meta og:description dsb).
+   Semua gagal-lunak: bila tidak ketemu, angka lama dipertahankan dan kolom tidak ditampilkan di halaman.
+--------------------------------------------------------------------------- */
+const IDN_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'id-ID,id;q=0.9,en;q=0.8',
+  Referer: 'https://www.idn.app/',
+};
+const IDN_RETRY_MS = 3 * 60e3; // setelah gagal, coba lagi paling cepat 3 menit kemudian (tidak membombardir IDN)
+const IDN_WINDOW = 1500; // jarak (karakter) di kiri-kanan username untuk mencari angka
+const FOLLOWER_KEY = '"(?:total_?)?follower[s]?(?:_?(?:count|num))?"\\s*:\\s*"?(\\d+(?:[.,]\\d+)*\\s?[a-zA-Z]{0,5})"?';
+const FOLLOWING_KEY = '"(?:total_?)?following[s]?(?:_?(?:count|num))?"\\s*:\\s*"?(\\d+(?:[.,]\\d+)*\\s?[a-zA-Z]{0,5})"?';
+
+/** "23.1K", "1,2 jt", "12.345", 987 -> angka bulat. null bila bentuknya tidak dikenali. */
+export function parseShortCount(v) {
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
+  const t = str(v).toLowerCase().replace(/\s+/g, '');
+  const m = t.match(/^(\d+(?:[.,]\d+)*)(k|m|b|rb|ribu|jt|juta)?$/);
+  if (!m) return null;
+  if (!m[2]) {
+    if (/^\d+$/.test(m[1])) return Number(m[1]);
+    return /^\d{1,3}([.,]\d{3})+$/.test(m[1]) ? Number(m[1].replace(/[.,]/g, '')) : null;
+  }
+  const num = parseFloat(m[1].replace(',', '.'));
+  if (!Number.isFinite(num)) return null;
+  const mult = { k: 1e3, rb: 1e3, ribu: 1e3, m: 1e6, jt: 1e6, juta: 1e6, b: 1e9 }[m[2]];
+  return Math.round(num * mult);
+}
+
+const sane = (n) => (n != null && n >= 0 && n < 5e8 ? n : null);
+
+/** Cari kecocokan `re` (flag g) di `text` yang posisinya paling dekat dengan `center`. */
+function nearestCount(re, text, center) {
+  let best = null;
+  for (const m of text.matchAll(re)) {
+    const n = sane(parseShortCount(m[1]));
+    if (n == null) continue;
+    const dist = Math.abs(m.index - center);
+    if (!best || dist < best.dist) best = { n, dist };
+  }
+  return best ? best.n : null;
+}
+
+/** Baca followers/following dari HTML halaman profil IDN. Murni (tanpa jaringan), jadi bisa diuji offline. */
+export function extractIdnStats(html, username) {
+  const out = { followers: null, following: null, via: null };
+  const src = str(html);
+  if (!src) return out;
+  // Buka escape JSON: \" -> ", \/ -> /, \u0026 -> &  (payload RSC Next.js)
+  const text = src.replace(/\\"/g, '"').replace(/\\\//g, '/').replace(/\\u0026/g, '&');
+  const lower = text.toLowerCase();
+  const who = low(username);
+
+  // 1) Angka terdekat dengan username target
+  if (who) {
+    let from = 0;
+    for (let i = 0; i < 30; i += 1) {
+      const at = lower.indexOf(who, from);
+      if (at < 0) break;
+      from = at + who.length;
+      const lo = Math.max(0, at - IDN_WINDOW);
+      const win = text.slice(lo, at + IDN_WINDOW);
+      const center = at - lo;
+      const fol = nearestCount(new RegExp(FOLLOWER_KEY, 'gi'), win, center);
+      const fing = nearestCount(new RegExp(FOLLOWING_KEY, 'gi'), win, center);
+      if (fol != null && out.followers == null) out.followers = fol;
+      if (fing != null && out.following == null) out.following = fing;
+      if (out.followers != null && out.following != null) break;
+    }
+    if (out.followers != null || out.following != null) out.via = 'json_near_username';
+  }
+
+  // 2) Tanpa username di dekatnya: hanya dipakai bila seluruh halaman memuat SATU nilai saja
+  const uniq = (re) => {
+    const vals = new Set();
+    for (const m of text.matchAll(new RegExp(re, 'gi'))) { const n = sane(parseShortCount(m[1])); if (n != null) vals.add(n); }
+    return vals.size === 1 ? [...vals][0] : null;
+  };
+  if (out.followers == null) { const n = uniq(FOLLOWER_KEY); if (n != null) { out.followers = n; out.via ||= 'json_unique'; } }
+  if (out.following == null) { const n = uniq(FOLLOWING_KEY); if (n != null) { out.following = n; out.via ||= 'json_unique'; } }
+
+  // 3) Cadangan: teks "23,1K Followers" / "12 Following" (meta og:description, teks halaman)
+  const NUM = '(\\d+(?:[.,]\\d+)*\\s?(?:[KkMmBb]|rb|jt|ribu|juta)?)';
+  if (out.followers == null) {
+    const m = text.match(new RegExp(`${NUM}\\s*(?:Followers?|Pengikut)\\b`, 'i'));
+    if (m) { out.followers = sane(parseShortCount(m[1])); if (out.followers != null) out.via ||= 'text'; }
+  }
+  if (out.following == null) {
+    const m = text.match(new RegExp(`${NUM}\\s*(?:Following|Mengikuti)\\b`, 'i'));
+    if (m) { out.following = sane(parseShortCount(m[1])); if (out.following != null) out.via ||= 'text'; }
+  }
+  return out;
+}
+
+/** Ambil halaman profil IDN lalu baca angkanya (tanpa cache). Diekspor untuk skrip uji. */
+export async function scrapeIdnProfile(username) {
+  const res = await fetch(`https://www.idn.app/${enc(username)}`, {
+    headers: IDN_HEADERS,
+    redirect: 'follow',
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`IDN HTTP ${res.status}`);
+  let html = await res.text();
+  if (html.length > 2e6) html = html.slice(0, 2e6);
+  return { ...extractIdnStats(html, username), bytes: html.length, status: res.status };
+}
+
+/** Versi ber-cache: satu scrape dibagi ke semua pengunjung; angka lama dipertahankan bila putaran gagal. */
+async function getIdnStats(env, username) {
+  if (!username) return null;
+  const ttl = Math.max(2, Number(env.IDN_PROFILE_CACHE_MIN) || 15) * 60e3;
+  const cur = STATE.idnScrape;
+  const same = cur && cur.username === username;
+  if (same && Date.now() - cur.at < (cur.ok ? ttl : IDN_RETRY_MS)) return cur;
+  if (!STATE.idnScrapeInflight) {
+    STATE.idnScrapeInflight = (async () => {
+      const prev = same ? cur : null;
+      const keep = { followers: prev ? prev.followers : null, following: prev ? prev.following : null, via: prev ? prev.via : null };
+      try {
+        const got = await scrapeIdnProfile(username);
+        const ok = got.followers != null || got.following != null;
+        STATE.idnScrape = {
+          username,
+          at: Date.now(),
+          ok,
+          followers: got.followers ?? keep.followers,
+          following: got.following ?? keep.following,
+          via: ok ? got.via : keep.via,
+          error: ok ? null : 'Angka followers/following tidak ditemukan di halaman profil IDN.',
+        };
+      } catch (e) {
+        STATE.idnScrape = { username, at: Date.now(), ok: false, ...keep, error: (e && e.message) || 'Gagal membuka halaman profil IDN.' };
+      }
+    })().finally(() => { STATE.idnScrapeInflight = null; });
+  }
+  await STATE.idnScrapeInflight;
+  return STATE.idnScrape && STATE.idnScrape.username === username ? STATE.idnScrape : null;
+}
+
+/* ---------------------------------------------------------------------------
    Statistik profil dari JKT48 Connect (followers, following, room level)
    Dokumentasi JKT48 Connect tidak punya route khusus untuk angka ini dan tidak mendokumentasikan
    bentuk respons route profil. Jadi dipakai route yang memuat profil member / room, lalu angkanya
@@ -314,7 +467,7 @@ function findIdnUserId(node, depth = 0) {
   return null;
 }
 
-async function loadConnectProfile(env, base) {
+async function loadConnectProfile(env, base, skipIdn = false) {
   const api = makeClient(env);
   const out = { idn: {}, showroom: {}, sources: {}, errors: {}, at: Date.now() };
   if (!api.hasKey) { out.errors.key = 'JKT48CONNECT_API_KEY belum diatur.'; return out; }
@@ -328,7 +481,7 @@ async function loadConnectProfile(env, base) {
   const jobs = [];
   if (base.memberSlug) jobs.push({ name: 'member', path: `/api/member/${enc(base.memberSlug)}`, force: null });
   if (base.showroomKey) jobs.push({ name: 'watch-showroom', path: `/api/watch/${enc(base.showroomKey)}`, force: 'showroom' });
-  if (base.idnUsername) jobs.push({ name: 'watch-idn', path: `/api/watch/${enc(base.idnUsername)}/idn`, force: 'idn' });
+  if (base.idnUsername && !skipIdn) jobs.push({ name: 'watch-idn', path: `/api/watch/${enc(base.idnUsername)}/idn`, force: 'idn' });
 
   const results = await Promise.allSettled(jobs.map((j) => api.get(j.path)));
   let idnData = null;
@@ -372,6 +525,12 @@ async function getProfile(env, items) {
   // JKT48 Connect: statistik profil, dicache PROFILE_CACHE_MIN menit (default 30), dibagi ke semua pengunjung
   const connectTtl = Math.max(5, Number(env.PROFILE_CACHE_MIN) || 30) * 60e3;
   const connectKey = `${base.memberSlug}|${base.showroomKey}|${base.idnUsername}`;
+
+  // IDN followers/following: scrape halaman profil publik (tanpa API key, cache IDN_PROFILE_CACHE_MIN menit)
+  let idnScrape = null;
+  try { idnScrape = await getIdnStats(env, base.idnUsername); } catch (e) { idnScrape = null; }
+  const skipIdn = !!(idnScrape && idnScrape.followers != null && idnScrape.following != null);
+
   const cp = STATE.connect;
   const stale = !cp || cp.__key !== connectKey || Date.now() - cp.at > connectTtl;
   const blocked = cp && cp.__key === connectKey && cp.blockedUntil && Date.now() < cp.blockedUntil;
@@ -379,7 +538,7 @@ async function getProfile(env, items) {
     if (!STATE.connectInflight) {
       STATE.connectInflight = (async () => {
         let fresh = null;
-        try { fresh = await loadConnectProfile(env, base); } catch (e) { fresh = null; }
+        try { fresh = await loadConnectProfile(env, base, skipIdn); } catch (e) { fresh = null; }
         const prev = STATE.connect && STATE.connect.__key === connectKey ? STATE.connect : null;
         if (!fresh) { STATE.connect = { ...(prev || { idn: {}, showroom: {}, sources: {}, errors: {} }), __key: connectKey, at: Date.now() }; return; }
         // Angka lama dipertahankan bila putaran ini gagal / kosong (tidak tiba-tiba hilang).
@@ -415,7 +574,8 @@ async function getProfile(env, items) {
   const srSeen = STATE.seen.showroom || {};
   const liveIdn = items.find((x) => x.platform === 'idn') || {};
   const liveSr = items.find((x) => x.platform === 'showroom') || {};
-  // Prioritas: data live saat ini > JKT48 Connect (profil) > API publik Showroom > terakhir terlihat
+  // Prioritas IDN: scrape halaman profil > data live saat ini > JKT48 Connect (profil) > terakhir terlihat
+  // Prioritas Showroom: data live saat ini > JKT48 Connect (profil) > API publik Showroom > terakhir terlihat
 
   return {
     name: base.name,
@@ -425,8 +585,8 @@ async function getProfile(env, items) {
     photo: base.photo || null,
     idn: {
       url: base.idnUsername ? `https://www.idn.app/${enc(base.idnUsername)}` : null,
-      followers: liveIdn.followers ?? cn.idn.followers ?? idnSeen.followers ?? null,
-      following: liveIdn.following ?? cn.idn.following ?? idnSeen.following ?? null,
+      followers: (idnScrape && idnScrape.followers) ?? liveIdn.followers ?? cn.idn.followers ?? idnSeen.followers ?? null,
+      following: (idnScrape && idnScrape.following) ?? liveIdn.following ?? cn.idn.following ?? idnSeen.following ?? null,
     },
     showroom: {
       url: base.showroomKey ? `${SR}/r/${enc(base.showroomKey)}` : null,
@@ -434,8 +594,12 @@ async function getProfile(env, items) {
       roomLevel: liveSr.roomLevel ?? cn.showroom.roomLevel ?? sr.roomLevel ?? srSeen.roomLevel ?? null,
     },
     // Asal tiap angka + kendala, untuk pengecekan (tidak ditampilkan di halaman)
-    sources: cn.sources || {},
-    errors: cn.errors || {},
+    sources: {
+      ...(cn.sources || {}),
+      ...(idnScrape && idnScrape.followers != null ? { 'idn.followers': `idn_scrape:${idnScrape.via || '-'}` } : {}),
+      ...(idnScrape && idnScrape.following != null ? { 'idn.following': `idn_scrape:${idnScrape.via || '-'}` } : {}),
+    },
+    errors: { ...(cn.errors || {}), ...(idnScrape && idnScrape.error ? { 'idn-scrape': idnScrape.error } : {}) },
   };
 }
 
