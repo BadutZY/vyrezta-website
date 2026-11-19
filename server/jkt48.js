@@ -15,16 +15,18 @@
    - vite.config.js       (middleware dev, `npm run dev`)
 
    ENV yang dibaca:
-     JKT48CONNECT_API_KEY        wajib   (jkc_ + 40 hex)
+     JKT48CONNECT_API_KEY        wajib   (jkc_ + 40 hex). Boleh lebih dari satu, dipisah koma —
+                                         bila kuota satu key habis, otomatis pindah ke key berikutnya
+                                         (lihat server/apiKeys.js; juga bisa JKT48CONNECT_API_KEY_2, _3, ...)
      SUPABASE_URL                opsional (https://xxxx.supabase.co)
      SUPABASE_SERVICE_ROLE_KEY   opsional (service_role / secret key — JANGAN dipakai di browser)
      SYNC_INTERVAL_MIN           opsional, default 60 (jeda minimal antar-sinkronisasi)
 ============================================================================ */
 import { KIMMY, isKimmy } from '../shared/kimmy.js';
 import { dayKeyOf } from '../shared/time.js';
+import { createKeyPool } from './apiKeys.js';
 
 const BASE = 'https://api.jkt48connect.app';
-const KEY_FORMAT = /^jkc_[a-f0-9]{40}$/;
 const HOUR = 3600e3;
 
 /** Pengaturan sinkronisasi. Ubah di sini bila perlu menyesuaikan kuota API key. */
@@ -61,15 +63,12 @@ class ApiError extends Error {
 }
 
 export function makeClient(env) {
-  const key = str(env.JKT48CONNECT_API_KEY);
-  const hasKey = KEY_FORMAT.test(key);
-  const state = { remaining: null, calls: 0 };
+  const pool = createKeyPool(env, CFG.quotaReserve);
+  const hasKey = pool.hasKey;
+  const state = { remaining: null, calls: 0, keys: pool.keys.length };
 
-  async function get(path, query = {}) {
-    if (!hasKey) throw new ApiError(401, 'JKT48CONNECT_API_KEY belum diatur atau formatnya salah (harus jkc_ + 40 karakter hex).');
-    const url = new URL(path, BASE);
-    for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
-
+  // Satu request ke satu key (dengan retry singkat untuk error jaringan / 5xx).
+  async function request(key, url) {
     for (let attempt = 0; ; attempt++) {
       let res;
       try {
@@ -83,7 +82,10 @@ export function makeClient(env) {
         throw new ApiError(0, 'Tidak bisa menghubungi JKT48 Connect.');
       }
       const rem = res.headers.get('X-RateLimit-Remaining');
-      if (rem != null && rem !== '') state.remaining = Number(rem);
+      if (rem != null && rem !== '') {
+        state.remaining = Number(rem);
+        pool.note(key, Number(rem));
+      }
 
       if (res.status === 401) throw new ApiError(401, 'API key JKT48 Connect ditolak (tidak valid / dicabut).');
       if (res.status === 429) {
@@ -101,11 +103,36 @@ export function makeClient(env) {
     }
   }
 
+  async function get(path, query = {}) {
+    if (!hasKey) throw new ApiError(401, 'JKT48CONNECT_API_KEY belum diatur atau formatnya salah (harus jkc_ + 40 karakter hex).');
+    const url = new URL(path, BASE);
+    for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
+
+    // Coba key satu per satu; kuota habis (429) / ditolak (401) -> istirahatkan key itu, lanjut ke key berikutnya.
+    const tried = new Set();
+    let lastErr = null;
+    for (;;) {
+      const key = pool.next(tried);
+      if (!key) {
+        throw lastErr || new ApiError(429, 'Kuota semua API key JKT48 Connect habis.', { resetsAt: pool.earliestReset() });
+      }
+      tried.add(key);
+      try {
+        return await request(key, url);
+      } catch (e) {
+        if (e.status === 429) { pool.down(key, e.resetsAt); lastErr = e; continue; }
+        if (e.status === 401) { pool.down(key, null); lastErr = e; continue; }
+        throw e;
+      }
+    }
+  }
+
   return {
     get,
     hasKey,
     state,
-    quotaLow: () => state.remaining != null && state.remaining < CFG.quotaReserve,
+    pool,
+    quotaLow: () => pool.allLow(),
   };
 }
 
@@ -521,6 +548,7 @@ async function runSync(env, store) {
     failures,
     remaining,
     quotaRemaining: api.state.remaining,
+    keys: api.pool.info(),
     error: next.error || null,
   };
 }

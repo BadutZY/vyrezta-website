@@ -178,10 +178,6 @@ export default function App() {
           <span className="pt-bar" />
         </div>
       </div>
-
-      <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">
-        <Icon name="check" size={16} stroke={3} />{toast}
-      </div>
     </>
   );
 }
