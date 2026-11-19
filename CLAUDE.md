@@ -146,6 +146,7 @@ Daftar endpoint:
 
 ### Aturan layanan luar
 - JKT48 Connect: kuota bulanan terbatas. 401 berarti key salah, 429 berarti kuota habis. Saat gagal, tampilkan data terakhir yang tersimpan, jangan kosongkan halaman. `quotaReserve` di `CFG` (jkt48.js) menghentikan pengecekan detail saat sisa kuota rendah.
+- Beberapa API key: `server/apiKeys.js` membaca `JKT48CONNECT_API_KEY` (boleh berisi banyak key dipisah koma), `JKT48CONNECT_API_KEYS`, dan `JKT48CONNECT_API_KEY_2` sampai `_10`. `makeClient` di `jkt48.js` dan `social.js` mencoba key satu per satu: 429 atau 401 membuat key itu diistirahatkan (sampai `resets_at`, atau 1 jam bila tidak ada) lalu request diulang dengan key berikutnya. Status istirahat disimpan di memori modul. `live.js` dan `news.js` memakai `makeClient` dari `jkt48.js`, jadi otomatis ikut. Jangan membuat klien baru yang membaca `JKT48CONNECT_API_KEY` langsung, selalu lewat `createKeyPool`. Respons `/api/jadwal` memuat `meta.keys` (`total` dan `available`) untuk pengecekan, tanpa membuka isi key.
 - Jadwal: hanya show atau event yang lineup-nya memuat Kimmy (id 244, slug `victoria-kimberly`, lihat `shared/kimmy.js`) yang disimpan. Show yang sudah lewat lebih dari 12 jam dibekukan. Lineup kosong sementara tidak boleh menghapus jadwal yang sudah tersimpan.
 - Sesi live Kimmy dicatat ke tabel `kimmy_schedule` dengan `kind: 'live'` (tidak perlu ubah skema). Satu catatan per sesi, jam mulai dan selesai sengaja tidak ditampilkan.
 - Semua perhitungan waktu dalam WIB lewat `shared/time.js`.
@@ -159,7 +160,8 @@ Sumber daftar: `.env.example`. Lokal memakai `.env.local` (atau `.env`), produks
 
 | Variabel | Dipakai oleh | Catatan |
 |---|---|---|
-| `JKT48CONNECT_API_KEY` | jkt48, social, live, news | Satu key untuk semua fitur JKT48 Connect |
+| `JKT48CONNECT_API_KEY` | jkt48, social, live, news | Key untuk semua fitur JKT48 Connect. Boleh banyak key dipisah koma |
+| `JKT48CONNECT_API_KEY_2` sampai `_10`, `JKT48CONNECT_API_KEYS` | jkt48, social, live, news | Opsional. Key cadangan, dipakai otomatis bila kuota key sebelumnya habis |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | jkt48, live | Tanpa ini penyimpanan hanya di memori server |
 | `YOUTUBE_API_KEY` | youtube, replay | Server juga menerima `VITE_YOUTUBE_API_KEY` sebagai cadangan. Pakai nama tanpa `VITE_` untuk key baru |
 | `GEMINI_API_KEY` | chat | Wajib untuk chatbot |

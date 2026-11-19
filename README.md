@@ -111,11 +111,14 @@ Salin `.env.example` menjadi `.env.local` untuk lokal. Di produksi, isi lewat Ve
 
 | Variabel | Wajib | Fungsi |
 |---|---|---|
-| `JKT48CONNECT_API_KEY` | Ya | Key JKT48 Connect untuk jadwal, media sosial, live, dan berita |
+| `JKT48CONNECT_API_KEY` | Ya | Key JKT48 Connect untuk jadwal, media sosial, live, dan berita. Boleh lebih dari satu, dipisah koma |
+| `JKT48CONNECT_API_KEY_2` sampai `_10` | Tidak | Key cadangan. Bila kuota satu key habis (429) atau ditolak (401), server otomatis memakai key berikutnya |
 | `SUPABASE_URL` | Disarankan | URL proyek Supabase untuk penyimpanan jadwal permanen |
 | `SUPABASE_SERVICE_ROLE_KEY` | Disarankan | Key server Supabase (tidak pernah dikirim ke browser) |
 | `YOUTUBE_API_KEY` | Disarankan | YouTube Data API v3 untuk Featured Videos dan Replay Live |
 | `GEMINI_API_KEY` | Disarankan | Key Google Gemini untuk chatbot |
+
+Beberapa API key JKT48 Connect (rotasi otomatis): isi `JKT48CONNECT_API_KEY` dengan satu key, lalu tambahkan `JKT48CONNECT_API_KEY_2`, `_3`, dan seterusnya (di Vercel, satu key per variabel tanpa koma). Alternatifnya, taruh semuanya di satu variabel dipisah koma: `JKT48CONNECT_API_KEY=jkc_key1,jkc_key2,jkc_key3`. Key yang formatnya salah atau dobel diabaikan. Jumlah key yang terbaca bisa dicek di `meta.keys` pada respons `/api/jadwal`.
 
 Variabel opsional:
 
@@ -147,6 +150,7 @@ vyrezta-website/
 │   └── hls.js                    # Edge Function (proxy video)
 │
 ├── server/                       # Seluruh logika backend (dipakai Vercel dan dev server)
+│   ├── apiKeys.js                # Rotasi beberapa API key JKT48 Connect
 │   ├── jkt48.js                  # Sinkronisasi jadwal + Supabase
 │   ├── social.js                 # Postingan terbaru X dan TikTok
 │   ├── live.js                   # Status live IDN dan Showroom, profil, kalender live

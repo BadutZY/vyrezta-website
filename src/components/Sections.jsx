@@ -219,7 +219,6 @@ export function Moments() {
           </>
         )}
       </div>
-      <i className="mo-line v1" /><i className="mo-line v2" /><i className="mo-line h1" />
       <div className="mo-in">
         <p className="eyebrow"><VMark className="eyebrow-mark" /><i />Official teaser</p>
         <h2>{site.judul}</h2>
