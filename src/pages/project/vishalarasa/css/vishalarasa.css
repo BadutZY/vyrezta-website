@@ -1,0 +1,48 @@
+/* ============================================================
+   #Vishalarasa – tambahan khusus (kelas diawali "vh-")
+   ============================================================ */
+.vh-wave { transform-box: fill-box; transform-origin: center; animation: vhRipple 6s ease-out infinite; animation-delay: calc(var(--i) * -1.2s); opacity: 0; }
+@keyframes vhRipple { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(5.2); opacity: 0; } }
+.vh-core { transform-box: fill-box; transform-origin: center; animation: vyBreath 5s ease-in-out infinite; }
+.vh-title span { font-size: clamp(54px, 8.4vw, 132px); }
+
+/* arti: dua kata */
+.vh-words { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(12px, 2vw, 22px); align-items: stretch; margin-bottom: clamp(18px, 3vw, 30px); }
+.vh-word {
+  position: relative; overflow: hidden; display: grid; gap: 6px; justify-items: start; padding: clamp(24px, 3vw, 40px); border-radius: 26px;
+  background: var(--ab-card); border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform 0.4s var(--ease), box-shadow 0.4s;
+}
+.vh-word.rv.in:hover { transform: translateY(-6px); }
+.vh-script { font: 700 clamp(52px, 6.4vw, 92px)/1.15 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', var(--body); color: var(--accent-hot); }
+.vh-word h3 { font: 400 clamp(28px, 3vw, 40px)/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
+.vh-word p { font: 500 italic 15px/1.5 var(--body); color: var(--text-2); }
+.vh-no { position: absolute; right: 18px; top: 10px; font: 400 54px/1 var(--display); color: var(--ghost); }
+.vh-plus { align-self: center; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--peach); box-shadow: 0 14px 26px -14px rgba(28, 8, 7, 0.8); }
+[data-theme='dark'] .vh-plus { background: var(--red); color: #fff; }
+.vh-result { gap: 14px; }
+.vh-result .pp-lead { font-size: clamp(26px, 3.4vw, 46px); }
+.vh-result .pp-body { max-width: 60ch; }
+.vh-quote blockquote { font-size: clamp(22px, 2.6vw, 34px); line-height: 1.12; }
+
+/* momen: galeri 3 x 2 */
+.vh-gal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 18px); }
+.vh-gal-i { position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--ink); box-shadow: 0 22px 40px -30px rgba(168, 0, 0, 0.7); }
+.vh-gal-i .ph, .vh-gal-i .ph-img { transition: transform 0.8s var(--ease); }
+.vh-gal-i:hover .ph, .vh-gal-i:hover .ph-img { transform: scale(1.06); }
+.vh-gal-i figcaption {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(28, 8, 7, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--cream);
+  font: 800 9px var(--body); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0; transform: translateY(8px); transition: 0.4s var(--ease);
+}
+.vh-gal-i:hover figcaption, .vh-gal-i:focus-within figcaption { opacity: 1; transform: none; }
+@media (hover: none) { .vh-gal-i figcaption { opacity: 1; transform: none; } }
+.vh-video { padding-top: 0; }
+
+@media (max-width: 900px) {
+  .vh-words { grid-template-columns: 1fr; }
+  .vh-plus { justify-self: center; }
+}
+@media (max-width: 640px) {
+  .vh-gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+

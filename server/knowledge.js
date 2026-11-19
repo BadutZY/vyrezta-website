@@ -1,7 +1,7 @@
 /* ============================================================================
    KNOWLEDGE BASE chatbot VYRÉZTA
 
-   Semua isi di sini DIAMBIL LANGSUNG dari file data website (src/data/*.js), jadi kalau kamu
+   Semua isi di sini DIAMBIL LANGSUNG dari file data website (file data di src/pages/**/ dan src/common/data/), jadi kalau kamu
    mengubah teks/tanggal/harga di file data, chatbot otomatis ikut berubah. Tidak ada data yang
    disalin manual (menghindari salah ketik).
 
@@ -13,22 +13,22 @@
 
    Hanya dipakai di server (api/chat.js). Tidak pernah dikirim ke browser.
    ============================================================================ */
-import { site, navItems, stats, announcement, corners, timeline, quickLinks } from '../src/data/content.js';
-import { kimmy } from '../src/data/kimmy.js';
-import * as vy from '../src/data/vyrezta.js';
-import { J } from '../src/data/join.js';
-import * as pin from '../src/data/pinnacle.js';
-import * as sai from '../src/data/saisho.js';
-import * as vis from '../src/data/vishalarasa.js';
-import * as aur from '../src/data/aurora.js';
-import * as nal from '../src/data/nalura.js';
-import * as feed from '../src/data/feedme.js';
-import * as stay from '../src/data/stayalive.js';
-import * as bday from '../src/data/birthday.js';
-import * as gal from '../src/data/gallery.js';
-import { events as manualEvents } from '../src/data/calendar.js';
+import { site, navItems, stats, announcement, corners, timeline, quickLinks } from '../src/common/data/content.js';
+import { kimmy } from '../src/pages/about/kimmy/data/kimmy.js';
+import * as vy from '../src/pages/about/vyrezta/data/vyrezta.js';
+import { J } from '../src/pages/join/data/join.js';
+import * as pin from '../src/pages/project/pinnacle/data/pinnacle.js';
+import * as sai from '../src/pages/project/saisho/data/saisho.js';
+import * as vis from '../src/pages/project/vishalarasa/data/vishalarasa.js';
+import * as aur from '../src/pages/project/aurora/data/aurora.js';
+import * as nal from '../src/pages/project/nalura/data/nalura.js';
+import * as feed from '../src/pages/merchandise/feed-me/data/feedme.js';
+import * as stay from '../src/pages/merchandise/stay-alive/data/stayalive.js';
+import * as bday from '../src/pages/merchandise/birthday/data/birthday.js';
+import * as gal from '../src/pages/gallery/data/gallery.js';
+import { events as manualEvents } from '../src/pages/schedule/schedule/data/calendar.js';
 
-/* ---------- Peta halaman (HARUS sama dengan ROUTE_PATH di src/hooks/hooks.js; dicek oleh `npm run test:chat`) ---------- */
+/* ---------- Peta halaman (HARUS sama dengan ROUTE_PATH di src/common/hooks/hooks.js; dicek oleh `npm run test:chat`) ---------- */
 export const PAGES = [
   { route: 'home', path: '/', label: 'Beranda', about: 'Halaman utama: hero, Informasi Terkini (pengumuman), Eksplorasi seluruh sudut, Kimmy Moment (video), Jejak Perjalanan (timeline 2023-2026), Kalender Kegiatan, dan Featured Videos (YouTube).' },
   { route: 'about-kimmy', path: '/about/kimmy', label: 'About Kimmy', about: 'Profil Kimmy, perkenalan (jikoshoukai), video debut, journey, jejak panggung (setlist), social media terbaru, featured videos, dan milestone.' },

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Helper News — dipakai SERVER (server/news.js) dan BROWSER (src/hooks/news.js, sanitize.js).
+   Helper News — dipakai SERVER (server/news.js) dan BROWSER (src/pages/schedule/news/js/news.js, sanitize.js).
    Tidak bergantung pada DOM / Node, jadi aman di kedua sisi.
 --------------------------------------------------------------------------- */
 import { WIB_OFFSET } from './time.js';

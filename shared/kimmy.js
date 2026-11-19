@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------
    Identitas Kimmy untuk pencocokan lineup JKT48 Connect.
-   Dipakai server (server/jkt48.js) dan browser (src/hooks/schedule.js).
+   Dipakai server (server/jkt48.js) dan browser (src/pages/schedule/schedule/js/schedule.js).
    Data diambil dari GET /api/member:
      jkt48_id: "244", name: "Victoria Kimberly", nicknames: ["Kimmy"], url: "victoria-kimberly"
    Di detail theater (/api/theater/:id) anggota tampil sebagai:

@@ -60,7 +60,7 @@ ok(!/Laporan kas semester|Panduan etika mendukung bersama/.test(K), '`news` yang
 ok(!/gemini|vercel|supabase|api key|react|vite/i.test(K.replace(/Gemini|Pisces/g, '')), 'knowledge bersih dari istilah teknis');
 
 section('Peta halaman sama dengan ROUTE_PATH di hooks.js');
-const hooks = fs.readFileSync(path.join(root, 'src/hooks/hooks.js'), 'utf8');
+const hooks = fs.readFileSync(path.join(root, 'src/common/hooks/hooks.js'), 'utf8');
 const rp = hooks.match(/export const ROUTE_PATH = \{([\s\S]*?)\};/)[1];
 const routeMap = Object.fromEntries([...rp.matchAll(/'?([\w-]+)'?:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
 for (const p of PAGES) ok(routeMap[p.route] === p.path, `route ${p.route} -> ${p.path}`, `hooks.js: ${routeMap[p.route]}`);

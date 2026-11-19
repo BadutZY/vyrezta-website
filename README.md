@@ -164,10 +164,29 @@ vyrezta-website/
 │
 ├── src/
 │   ├── main.jsx  App.jsx         # Entry point, router, transisi halaman
-│   ├── components/               # Satu file per halaman atau section besar
-│   ├── data/                     # Semua teks dan konten (sumber kebenaran)
-│   ├── hooks/                    # Hook, router (History API), store data API
-│   └── styles/                   # CSS per halaman + tokens.css (tema)
+│   ├── common/                   # Dipakai semua halaman
+│   │   ├── components/           # Chrome (navbar, loader), Common, Icons, Logo, PhotoModal
+│   │   ├── chat/                 # ChatWidget.jsx + chat.css
+│   │   ├── hooks/                # hooks.js (router History API, hook umum), youtube.js
+│   │   ├── data/                 # content.js (menu header, teks Home, footer)
+│   │   └── styles/               # tokens.css (tema), layout.css, photo-modal.css
+│   └── pages/                    # Satu folder per tab header, isinya satu folder per halaman
+│       ├── home/                 # Hero, Sections, Sections2 + css/ dan data/
+│       ├── about/
+│       │   ├── kimmy/            # AboutKimmy.jsx + css/ data/ js/
+│       │   └── vyrezta/          # AboutVyrezta.jsx + css/ data/
+│       ├── project/
+│       │   ├── pinnacle/  saisho/  vishalarasa/  aurora/  nalura/   # jsx utama + css/ data/
+│       ├── gallery/              # Gallery.jsx + css/ data/
+│       ├── merchandise/
+│       │   ├── feed-me/  stay-alive/  birthday/                      # jsx utama + css/ data/
+│       ├── schedule/
+│       │   ├── schedule/         # Schedule.jsx + css/ data/ js/
+│       │   ├── streaming/        # Streaming.jsx + css/ js/
+│       │   └── news/             # News.jsx + css/ js/ pages/ (NewsDetail.jsx)
+│       └── join/                 # Join.jsx + css/ data/ (halaman Gabung)
+│
+│       Pola tiap folder halaman: kode utama (.jsx) di luar; css/, data/, js/ (hook), pages/ (sub-halaman) dibuat bila ada isinya.
 │
 ├── public/
 │   ├── images/                   # Logo, ikon, foto gallery dan merchandise
@@ -254,18 +273,18 @@ Tabel dilindungi RLS tanpa policy publik, sehingga hanya server yang bisa mengak
 
 ## Mengganti Konten
 
-Hampir semua teks dan data ada di `src/data/`, tidak perlu menyentuh komponen.
+Hampir semua teks dan data ada di file data pada folder halaman masing-masing (`src/pages/...`) dan `src/common/data/`, tidak perlu menyentuh komponen.
 
 | Yang diubah | File |
 |---|---|
-| Teks Home, menu header, berita, tautan sosial | `src/data/content.js` |
-| Profil dan milestone Kimmy | `src/data/kimmy.js` |
-| Fanbase, struktur organisasi, galeri | `src/data/vyrezta.js` |
-| Foto dan album Gallery | `src/data/gallery.js` |
-| Halaman Project | `pinnacle.js`, `saisho.js`, `vishalarasa.js`, `aurora.js`, `nalura.js` |
-| Halaman Merchandise | `feedme.js`, `stayalive.js`, `birthday.js` |
-| Kegiatan komunitas di kalender | `src/data/calendar.js` |
-| Halaman Gabung | `src/data/join.js` |
+| Teks Home, menu header, berita, tautan sosial | `src/common/data/content.js` |
+| Profil dan milestone Kimmy | `src/pages/about/kimmy/data/kimmy.js` |
+| Fanbase, struktur organisasi, galeri | `src/pages/about/vyrezta/data/vyrezta.js` |
+| Foto dan album Gallery | `src/pages/gallery/data/gallery.js` |
+| Halaman Project | `src/pages/project/<nama>/data/<nama>.js` (pinnacle, saisho, vishalarasa, aurora, nalura) |
+| Halaman Merchandise | `src/pages/merchandise/feed-me/data/feedme.js`, `stay-alive/stayalive.js`, `birthday/birthday.js` |
+| Kegiatan komunitas di kalender | `src/pages/schedule/schedule/data/calendar.js` |
+| Halaman Gabung | `src/pages/join/data/join.js` |
 | Akun yang dipantau di Streaming | `shared/live.js` atau ENV `LIVE_MEMBERS` |
 
 Foto ditaruh di `public/images/...` lalu dirujuk dengan awalan garis miring, contoh `/images/gallery/kimmy1.jfif`. Isi `src` yang kosong akan memakai ilustrasi bawaan. Chatbot membaca data yang sama secara otomatis, jadi jawabannya ikut berubah saat konten diubah.
@@ -274,10 +293,10 @@ Foto ditaruh di `public/images/...` lalu dirujuk dengan awalan garis miring, con
 
 ## Menambah Halaman Baru
 
-1. Buat data di `src/data/` dan komponen di `src/components/`.
-2. Daftarkan route di `ROUTE_PATH` dan `getRoute()` pada `src/hooks/hooks.js`.
+1. Buat folder halaman di `src/pages/<tab>/<halaman>/` berisi komponen (.jsx), data (.js), dan CSS-nya, lalu impor CSS di `src/main.jsx`.
+2. Daftarkan route di `ROUTE_PATH` dan `getRoute()` pada `src/common/hooks/hooks.js`.
 3. Pasang komponen di `src/App.jsx` beserta label dan judul tab.
-4. Tambahkan item menu di `navItems` pada `src/data/content.js`.
+4. Tambahkan item menu di `navItems` pada `src/common/data/content.js`.
 5. Daftarkan halaman ke `PAGES` di `server/knowledge.js` agar chatbot mengetahuinya.
 
 ---

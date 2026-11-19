@@ -1,0 +1,57 @@
+/* ================= MODAL FOTO (halaman Project) ================= */
+/* Tombol pembuka: menutupi seluruh foto, caption di atasnya tidak menangkap klik. */
+.pm-trigger { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; border-radius: inherit; }
+.pm-trigger:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.pm-hint {
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(28, 8, 7, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--cream);
+  opacity: 0; transform: scale(0.85); transition: 0.35s var(--ease); pointer-events: none;
+}
+.pm-trigger:hover .pm-hint, .pm-trigger:focus-visible .pm-hint { opacity: 1; transform: none; }
+@media (hover: none) { .pm-hint { opacity: 1; transform: none; } }
+.au-gal-i figcaption, .nx-gal-i figcaption, .vh-gal-i figcaption, .sr-photo figcaption, .pp-frame figcaption { pointer-events: none; }
+.sr-shot .pm-trigger { border-radius: 14px; }
+
+.pm {
+  --pm-top: 64px; --pm-bottom: 78px;
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: var(--pm-top) clamp(14px, 6vw, 96px) 20px;
+  background: rgba(18, 5, 4, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: pmBg 0.35s ease both; overscroll-behavior: contain;
+}
+.pm-fig { margin: 0; width: 100%; display: grid; justify-items: center; gap: 14px; animation: pmIn 0.45s var(--ease) both; }
+.pm-stage { position: relative; display: grid; place-items: center; min-height: 80px; max-width: 100%; }
+/* 100% foto: dibatasi lebar dan tinggi layar, tanpa crop */
+.pm-img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - var(--pm-top) - var(--pm-bottom));
+  object-fit: contain; border-radius: 12px; opacity: 0; transition: opacity 0.4s ease;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(249, 234, 214, 0.12);
+}
+.pm-fig.ready .pm-img { opacity: 1; }
+.pm-spin { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(249, 234, 214, 0.2); border-top-color: var(--red); animation: pmSpin 0.8s linear infinite; }
+.pm-fail { color: var(--cream); font: 600 14px var(--body); padding: 40px 0; }
+.pm figcaption { display: flex; align-items: center; justify-content: center; gap: 16px; max-width: 100%; color: var(--cream); font: 600 13px var(--body); text-align: center; }
+.pm figcaption b { font-weight: 800; letter-spacing: 0.04em; }
+.pm figcaption span { font: 800 11px var(--body); letter-spacing: 0.16em; color: var(--peach); padding-left: 16px; border-left: 1px solid rgba(249, 234, 214, 0.3); white-space: nowrap; }
+.pm-x, .pm-n {
+  position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(249, 234, 214, 0.1); color: var(--cream); border: 1px solid rgba(249, 234, 214, 0.28); transition: 0.3s var(--ease);
+}
+.pm-x:hover, .pm-n:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.pm-x { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+.pm-n { top: 50%; translate: 0 -50%; }
+.pm-n.prev { left: 14px; } .pm-n.next { right: 14px; }
+@keyframes pmBg { from { opacity: 0; } }
+@keyframes pmIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@keyframes pmSpin { to { rotate: 360deg; } }
+/* animasi tutup */
+.pm.closing { pointer-events: none; animation: pmBgOut 0.3s ease forwards; }
+.pm.closing .pm-fig { animation: pmOut 0.3s var(--ease) forwards; }
+@keyframes pmBgOut { to { opacity: 0; } }
+@keyframes pmOut { to { opacity: 0; transform: translateY(14px) scale(0.95); } }
+@media (max-width: 700px) {
+  .pm { --pm-top: 60px; --pm-bottom: 140px; padding-inline: 10px; }
+  .pm-n { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); translate: none; }
+  .pm-n.prev { left: calc(50% - 58px); } .pm-n.next { right: calc(50% - 58px); }
+}
+@media (prefers-reduced-motion: reduce) { .pm, .pm-fig, .pm.closing, .pm.closing .pm-fig { animation: none; } .pm-spin { animation-duration: 2s; } }

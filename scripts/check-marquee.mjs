@@ -1,18 +1,18 @@
 // Pemeriksa pita teks berjalan (marquee).
 // Jalankan:  npm run check:marquee
 // Memastikan tiap slot rapi dan tidak ada teks yang sama di dua slot dalam satu halaman.
-import { marquees as home } from '../src/data/content.js';
-import { kimmy } from '../src/data/kimmy.js';
-import * as vyrezta from '../src/data/vyrezta.js';
-import * as pinnacle from '../src/data/pinnacle.js';
-import * as saisho from '../src/data/saisho.js';
-import * as vishalarasa from '../src/data/vishalarasa.js';
-import * as aurora from '../src/data/aurora.js';
-import * as nalura from '../src/data/nalura.js';
-import * as gallery from '../src/data/gallery.js';
-import * as feedme from '../src/data/feedme.js';
-import * as stayalive from '../src/data/stayalive.js';
-import * as birthday from '../src/data/birthday.js';
+import { marquees as home } from '../src/common/data/content.js';
+import { kimmy } from '../src/pages/about/kimmy/data/kimmy.js';
+import * as vyrezta from '../src/pages/about/vyrezta/data/vyrezta.js';
+import * as pinnacle from '../src/pages/project/pinnacle/data/pinnacle.js';
+import * as saisho from '../src/pages/project/saisho/data/saisho.js';
+import * as vishalarasa from '../src/pages/project/vishalarasa/data/vishalarasa.js';
+import * as aurora from '../src/pages/project/aurora/data/aurora.js';
+import * as nalura from '../src/pages/project/nalura/data/nalura.js';
+import * as gallery from '../src/pages/gallery/data/gallery.js';
+import * as feedme from '../src/pages/merchandise/feed-me/data/feedme.js';
+import * as stayalive from '../src/pages/merchandise/stay-alive/data/stayalive.js';
+import * as birthday from '../src/pages/merchandise/birthday/data/birthday.js';
 
 const pages = {
   'Home': { hero: { a: home.hero }, explore: home.explore, video: home.video },

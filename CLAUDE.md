@@ -34,11 +34,11 @@ Tidak ada linter, formatter, atau test runner lain. Pemeriksaan minimum sebelum 
 
 ## 3. Aturan Wajib (Jangan Dilanggar)
 
-1. **Tanpa emoji** di teks website, data, komentar, dan jawaban chatbot. Pakai ikon SVG dari `src/components/Icons.jsx` bila butuh simbol.
+1. **Tanpa emoji** di teks website, data, komentar, dan jawaban chatbot. Pakai ikon SVG dari `src/common/components/Icons.jsx` bila butuh simbol.
 2. **Tanpa tanda pisah panjang** (em dash dan en dash) di dokumen dan teks baru. Pakai tanda hubung biasa (`-`) atau koma.
 3. **Rahasia hanya di server.** API key tidak boleh masuk bundle browser. Jangan memakai awalan `VITE_` untuk rahasia baru, jangan membaca `process.env` di `src/`, dan jangan mengirim key ke browser lewat respons API.
 4. **Jangan membaca atau mencetak isi `.env`.** File itu berisi key asli. Rujuk `.env.example` untuk daftar variabel. `.env` dan `.env.*` sudah ada di `.gitignore`.
-5. **Konten hidup di `src/data/`.** Jangan menanam teks, harga, tanggal, atau path foto langsung di komponen bila bisa ditaruh di file data.
+5. **Konten hidup di file data pada folder halaman (`src/pages/**`) dan `src/common/data/`.** Jangan menanam teks, harga, tanggal, atau path foto langsung di komponen bila bisa ditaruh di file data.
 6. **Perubahan visual tidak boleh merusak halaman lain.** Warna tema khusus (Nalura, Feed Me, Stay Alive, Birthday) ditimpa pada kelas pembungkus halaman itu saja, bukan di `:root`.
 7. **Hormati `prefers-reduced-motion`.** Setiap animasi baru harus punya versi mati untuk pengguna yang memintanya (lihat `prefersReducedMotion()` di `hooks.js` dan blok `@media (prefers-reduced-motion)` di CSS yang ada).
 8. **Jaga performa HP spek rendah** (lihat bagian 8). Proyek ini sudah beberapa kali dioptimalkan karena patah-patah dan freeze di HP.
@@ -54,12 +54,17 @@ api/            Pembungkus Vercel Function (tipis). hls.js memakai Edge runtime.
 server/         Seluruh logika backend. Satu file per fitur.
 shared/         Kode yang dipakai server DAN browser (kimmy, live, news, time, emoji).
 src/
-  main.jsx      Entry point
+  main.jsx      Entry point (juga mengimpor semua CSS, URUTAN IMPOR = URUTAN CASCADE, jangan diubah sembarangan)
   App.jsx       Router, transisi halaman, pemasangan semua halaman
-  components/   Satu file per halaman atau section besar
-  data/         Sumber kebenaran semua konten
-  hooks/        Hook umum (hooks.js), router History API, dan store data API
-  styles/       CSS per halaman + tokens.css
+  common/       Dipakai semua halaman: components/ (Chrome, Common, Icons, Logo, PhotoModal),
+                chat/ (ChatWidget + chat.css), hooks/ (hooks.js, youtube.js), data/ (content.js),
+                styles/ (tokens.css, layout.css, photo-modal.css)
+  pages/        Satu folder per tab header, di dalamnya satu folder per halaman.
+                Isi tiap folder halaman: kode utama halaman (.jsx) di luar, sisanya dipisah ke sub-folder
+                css/ (gaya), data/ (konten), js/ (hook dan logika khusus halaman), pages/ (sub-halaman, mis. detail berita).
+                Sub-folder hanya dibuat bila ada isinya.
+    home/  about/{kimmy,vyrezta}/  project/{pinnacle,saisho,vishalarasa,aurora,nalura}/
+    gallery/  merchandise/{feed-me,stay-alive,birthday}/  schedule/{schedule,streaming,news}/  join/
 public/         Aset statis (gambar, video, audio, manifest, ikon)
 supabase/       schema.sql (dijalankan sekali oleh pemilik)
 scripts/        check-marquee.mjs, test-chat.mjs
@@ -70,43 +75,47 @@ OPTIMASI-MOBILE.md   Riwayat dan alasan optimasi performa (baca sebelum mengubah
 
 ### Peta halaman, data, komponen, dan gaya
 
-| Halaman | Route (path) | Komponen | Data | Gaya (prefix kelas) |
-|---|---|---|---|---|
-| Home | `/` | `Hero`, `Sections`, `Sections2` | `content.js` | `layout.css`, `sections.css` |
-| About Kimmy | `/about/kimmy` | `AboutKimmy.jsx` | `kimmy.js`, `kimmySocial.js`, `kimmyVideos.js` | `about.css` (`ab-`, `ms-`, `lb`) |
-| About VYRÉZTA | `/about/vyrezta` | `AboutVyrezta.jsx` | `vyrezta.js` | `vyrezta.css` |
-| Project (5) | `/project/<nama>` | `ProjectPinnacle/Saisho/Vishalarasa/Aurora/Nalura.jsx` | `pinnacle/saisho/vishalarasa/aurora/nalura.js` | `project.css` (`pp-`, `sr-`, `vh-`, `au-`, `nx-`, `pm-`) |
-| Gallery | `/gallery` | `Gallery.jsx` | `gallery.js` | `gallery.css` (`glr-`) |
-| Merchandise (3) | `/merchandise/<nama>` | `MerchFeedMe/StayAlive/MerchBirthday.jsx` | `feedme/stayalive/birthday.js` | `merch.css` (`fm-`), `stayalive.css` (`sa-`), `birthday.css` (`bd-`) |
-| Schedule | `/jadwal`, `/jadwal/<id>` | `Schedule.jsx` | `calendar.js` + API | `schedule.css` |
-| Streaming | `/streaming` | `Streaming.jsx` | `shared/live.js` + API | `streaming.css` (`stm-`, `stc-`, `stp-`) |
-| News | `/news`, `/news/<id>` | `News.jsx`, `NewsDetail.jsx` | API | `news.css` |
-| Gabung | `/gabung` | `Join.jsx` | `join.js` | `join.css` |
-| Chatbot | semua halaman | `ChatWidget.jsx` | `server/knowledge.js` | `chat.css` |
+Semua path di bawah relatif terhadap `src/pages/`. File .jsx utama ada di folder halaman, css di `css/`, data di `data/`, hook di `js/`, sub-halaman di `pages/`.
 
-Komponen bersama: `Chrome.jsx` (navbar, drawer mobile, loader, progress scroll, embers), `Common.jsx` (marquee), `PhotoModal.jsx` (modal foto Project), `Logo.jsx`, `Icons.jsx`.
+| Halaman | Route (path) | Folder | Isi folder | Gaya (prefix kelas) |
+|---|---|---|---|---|
+| Home | `/` | `home/` | `Hero`, `Sections`, `Sections2`, `videos.js` (+ `common/data/content.js`) | `common/styles/layout.css`, `home/sections.css` |
+| About Kimmy | `/about/kimmy` | `about/kimmy/` | `AboutKimmy.jsx`, `kimmy.js`, `kimmySocial.js`, `kimmyVideos.js`, `social.js` | `about.css` (`ab-`, `ms-`, `lb`) |
+| About VYRÉZTA | `/about/vyrezta` | `about/vyrezta/` | `AboutVyrezta.jsx`, `vyrezta.js` | `vyrezta.css` |
+| Project (5) | `/project/<nama>` | `project/<nama>/` | `Project<Nama>.jsx`, `data/<nama>.js` | `css/<nama>.css` (`pp-`, `sr-`, `vh-`, `au-`, `nx-`); modal foto `pm-` di `common/styles/photo-modal.css` |
+| Gallery | `/gallery` | `gallery/` | `Gallery.jsx`, `gallery.js` | `gallery.css` (`glr-`) |
+| Merchandise (3) | `/merchandise/<nama>` | `merchandise/{feed-me,stay-alive,birthday}/` | `MerchFeedMe/StayAlive/MerchBirthday.jsx`, `feedme/stayalive/birthday.js` | `merch.css` (`fm-`), `stayalive.css` (`sa-`), `birthday.css` (`bd-`) |
+| Schedule | `/jadwal`, `/jadwal/<id>` | `schedule/schedule/` | `Schedule.jsx`, `schedule.js` (hook), `calendar.js` + API | `schedule.css` |
+| Streaming | `/streaming` | `schedule/streaming/` | `Streaming.jsx`, `live.js`, `replay.js` + `shared/live.js` | `streaming.css` (`stm-`, `stc-`, `stp-`) |
+| News | `/news`, `/news/<id>` | `schedule/news/` | `News.jsx`, `NewsDetail.jsx`, `news.js`, `sanitize.js` | `news.css` |
+| Gabung | `/gabung` | `join/` | `Join.jsx`, `join.js` | `join.css` |
+| Chatbot | semua halaman | `common/chat/` | `ChatWidget.jsx` (+ `server/knowledge.js`) | `chat.css` |
+
+Catatan: ada beberapa ketergantungan antarhalaman yang sudah ada sejak awal. `ProjectPinnacle.jsx` mengekspor `SubNav`, `Outro`, `Video`, `useFlow` yang dipakai Project lain dan Merchandise. `AboutKimmy.jsx` mengekspor `Photo`, `Topo`. `MerchFeedMe.jsx` mengekspor `Head`, `Lightbox`, `Rich` yang dipakai Stay Alive dan Birthday. `merch.css` (kelas `fm-`) juga dipakai Stay Alive dan Birthday, dan `about.css` (`ab-`) dipakai halaman lain.
+
+Komponen bersama (`src/common/components/`): `Chrome.jsx` (navbar, drawer mobile, loader, progress scroll, embers), `Common.jsx` (marquee), `PhotoModal.jsx` (modal foto Project dan About VYRÉZTA), `Logo.jsx`, `Icons.jsx`.
 
 ---
 
 ## 5. Arsitektur Frontend
 
 ### Router History API
-- Tidak ada React Router. Router ada di `src/hooks/hooks.js`: `ROUTE_PATH` (nama route ke path), `matchRoute(path)` dan `getRoute()` (path ke nama route), `useRoute()`, `navigate(route, section)`, serta `pushUrl`/`replaceUrl`/`onUrlChange` untuk URL di dalam halaman (detail jadwal dan berita). Tautan internal biasa `<a href="/news/123">` otomatis ditangani oleh `installLinkInterceptor()` (dipasang di `App.jsx`), jadi tidak perlu `onClick` khusus.
+- Tidak ada React Router. Router ada di `src/common/hooks/hooks.js`: `ROUTE_PATH` (nama route ke path), `matchRoute(path)` dan `getRoute()` (path ke nama route), `useRoute()`, `navigate(route, section)`, serta `pushUrl`/`replaceUrl`/`onUrlChange` untuk URL di dalam halaman (detail jadwal dan berita). Tautan internal biasa `<a href="/news/123">` otomatis ditangani oleh `installLinkInterceptor()` (dipasang di `App.jsx`), jadi tidak perlu `onClick` khusus.
 - Router memakai History API (URL bersih tanpa `#`) dan Vite `base: '/'`. Hosting wajib mengembalikan `index.html` untuk semua path halaman: di Vercel ini dilakukan oleh `rewrites` di `vercel.json` (jangan dihapus). Tautan lama berformat `#/path` otomatis dialihkan ke `/path` oleh `hooks.js`.
 - Transisi antar halaman (tirai berlapis) diatur di `App.jsx` (`phase`, `shown`, `T_SWAP`, `T_OPEN`). Halaman diganti saat layar tertutup penuh.
 - `ROUTE_LABEL` dan `ROUTE_TITLE` di `App.jsx` harus ikut diisi untuk setiap route baru.
 
 ### Menu
-Menu header dibangun dari `navItems` di `src/data/content.js`. Item dengan `children` menjadi dropdown (dan accordion di drawer mobile). Item dengan `soon: true` tampil "Segera". Properti `also` memetakan route turunan (misal `news-detail`) agar menu tetap aktif.
+Menu header dibangun dari `navItems` di `src/common/data/content.js`. Item dengan `children` menjadi dropdown (dan accordion di drawer mobile). Item dengan `soon: true` tampil "Segera". Properti `also` memetakan route turunan (misal `news-detail`) agar menu tetap aktif.
 
 ### State dan data API
-- Tiap sumber data punya hook sendiri di `src/hooks/` (`schedule.js`, `social.js`, `live.js`, `news.js`, `replay.js`, `youtube.js`). Pola: tampilkan salinan localStorage seketika, lalu segarkan dari `/api/*`.
+- Tiap sumber data punya hook sendiri di folder halaman yang memakainya (`schedule/schedule/schedule.js`, `about/kimmy/social.js`, `schedule/streaming/live.js` dan `replay.js`, `schedule/news/news.js`), kecuali `youtube.js` di `common/hooks/`. Pola: tampilkan salinan localStorage seketika, lalu segarkan dari `/api/*`.
 - localStorage yang dipakai: `vyrezta-theme`, `vyrezta-follow-kimmy`, plus cache tiap hook. Selalu bungkus akses localStorage dengan try/catch.
-- Hook umum di `hooks.js`: `useInView`, `useTheme`, `useScrolled`, `useScrollProgress`, `useScrollSpy`, `useCountUp`, `useDragScroll`, `usePresence`, `useScrollLock` / `useScrollLockSoft`, `goTo`.
+- Hook umum di `common/hooks/hooks.js`: `useInView`, `useTheme`, `useScrolled`, `useScrollProgress`, `useScrollSpy`, `useCountUp`, `useDragScroll`, `usePresence`, `useScrollLock` / `useScrollLockSoft`, `goTo`.
 
 ### Styling
-- Warna dan token ada di `src/styles/tokens.css` (varian terang dan `[data-theme='dark']`). Palet: `#A80000`, `#E50914`, `#C7372F`, `#E8B894`, `#F9EAD6`, abu-abu netral. Warna gelap `--ink #1C0807`.
-- Satu file CSS per halaman, kelas diberi **prefix khusus halaman** (tabel di atas). Kelas baru wajib memakai prefix halaman yang bersangkutan agar tidak bentrok.
+- Warna dan token ada di `src/common/styles/tokens.css` (varian terang dan `[data-theme='dark']`). Palet: `#A80000`, `#E50914`, `#C7372F`, `#E8B894`, `#F9EAD6`, abu-abu netral. Warna gelap `--ink #1C0807`.
+- Satu file CSS per halaman (di folder halamannya), kelas diberi **prefix khusus halaman** (tabel di atas). Kelas baru wajib memakai prefix halaman yang bersangkutan agar tidak bentrok.
 - Font: Anton (judul besar), Plus Jakarta Sans (isi), Caveat (tulisan tangan), Playfair Display (merchandise), Noto Sans Devanagari (Vishalarasa). Dimuat dari Google Fonts di `index.html`.
 
 ---
@@ -150,7 +159,7 @@ Daftar endpoint:
 - Jadwal: hanya show atau event yang lineup-nya memuat Kimmy (id 244, slug `victoria-kimberly`, lihat `shared/kimmy.js`) yang disimpan. Show yang sudah lewat lebih dari 12 jam dibekukan. Lineup kosong sementara tidak boleh menghapus jadwal yang sudah tersimpan.
 - Sesi live Kimmy dicatat ke tabel `kimmy_schedule` dengan `kind: 'live'` (tidak perlu ubah skema). Satu catatan per sesi, jam mulai dan selesai sengaja tidak ditampilkan.
 - Semua perhitungan waktu dalam WIB lewat `shared/time.js`.
-- Sosmed: hanya X dan TikTok. Instagram tidak dipakai. `src/data/kimmySocial.js` adalah cadangan manual saat data otomatis kosong.
+- Sosmed: hanya X dan TikTok. Instagram tidak dipakai. `src/pages/about/kimmy/data/kimmySocial.js` adalah cadangan manual saat data otomatis kosong.
 
 ---
 
@@ -199,7 +208,7 @@ Ringkasan dari `OPTIMASI-MOBILE.md` (baca file itu sebelum mengubah animasi, mod
 ## 9. Chatbot
 
 - Hanya menjawab seputar **Kimmy, VYRÉZTA, dan isi website**. Pertanyaan teknis (API, framework, kode, model AI) dan di luar topik ditolak dengan jawaban baku.
-- **Knowledge dibangun otomatis** dari `src/data/*.js` oleh `server/knowledge.js`. Mengubah data berarti chatbot ikut berubah. Halaman baru wajib ditambahkan ke `PAGES` di file itu.
+- **Knowledge dibangun otomatis** dari file data di `src/pages/**` dan `src/common/data/` oleh `server/knowledge.js`. Mengubah data berarti chatbot ikut berubah. Halaman baru wajib ditambahkan ke `PAGES` di file itu.
 - **Anti-emoji tiga lapis:** prompt melarang emoji, `shared/emoji.js` membuang emoji dari riwayat masuk dan jawaban keluar (`server/chat.js`), dan `ChatWidget.jsx` membuangnya di browser. Jangan menghapus salah satu lapis.
 - Rate limit per IP lewat `CHAT_RATE_PER_MIN` dan `CHAT_RATE_PER_HOUR`. Model utama punya model cadangan otomatis.
 - Setelah mengubah `server/chat.js`, `server/knowledge.js`, atau `shared/emoji.js`, jalankan `pnpm test:chat`.
@@ -211,7 +220,7 @@ Ringkasan dari `OPTIMASI-MOBILE.md` (baca file itu sebelum mengubah animasi, mod
 
 - `server/hls.js` menolak target lokal, privat, dan IP literal (SSRF), hanya domain publik lewat https port 443. Jangan melonggarkan aturan ini.
 - `server/media.js` hanya mengizinkan https dan host yang di-allowlist, memeriksa ulang redirect, menolak SVG, dan membatasi ukuran 8 MB.
-- HTML dari API (isi berita) wajib dilewatkan `src/hooks/sanitize.js` (allowlist) sebelum dirender. Jangan memakai `dangerouslySetInnerHTML` pada data luar tanpa sanitasi.
+- HTML dari API (isi berita) wajib dilewatkan `src/pages/schedule/news/js/sanitize.js` (allowlist) sebelum dirender. Jangan memakai `dangerouslySetInnerHTML` pada data luar tanpa sanitasi.
 - Tabel Supabase memakai RLS tanpa policy publik. Hanya server dengan service role yang boleh mengakses. Jangan pernah memakai service role di browser.
 - Jangan mencatat (log) key, token, atau isi `.env`.
 
@@ -220,19 +229,19 @@ Ringkasan dari `OPTIMASI-MOBILE.md` (baca file itu sebelum mengubah animasi, mod
 ## 11. Panduan Tugas Umum
 
 ### A. Mengganti teks, foto, harga, atau tanggal
-1. Cari di `src/data/<halaman>.js`. Ubah di sana.
+1. Cari file data di folder halamannya (`src/pages/<tab>/<halaman>/data/<halaman>.js`). Ubah di sana.
 2. Foto: file ditaruh di `public/images/...` (atau `public/project/...`), dirujuk dengan awalan `/`. `src` kosong = ilustrasi bawaan.
 3. Jangan lupa chatbot membaca data yang sama, jadi tidak perlu diubah terpisah.
 
 ### B. Menambah foto Gallery
 1. Taruh file di `public/images/gallery/`.
-2. Tambah item di `photos` pada `src/data/gallery.js` (`id`, `src`, `title`, `caption`, `tag`, `alt`, `album`). Filter, hitungan, dan mozaik otomatis menyesuaikan.
+2. Tambah item di `photos` pada `src/pages/gallery/data/gallery.js` (`id`, `src`, `title`, `caption`, `tag`, `alt`, `album`). Filter, hitungan, dan mozaik otomatis menyesuaikan.
 3. Isi `hero.featured` hanya dengan id foto yang ada.
 
 ### C. Menambah halaman Project atau Merchandise
-1. Salin pola halaman yang paling mirip (data + komponen + CSS berprefix).
-2. Daftarkan route: `ROUTE_PATH` dan `getRoute()` di `hooks.js`, import dan render di `App.jsx`, isi `ROUTE_LABEL` dan `ROUTE_TITLE`.
-3. Tambah item menu di `navItems` (`content.js`), ganti `soon: true` menjadi `to: '<route>'` bila sudah siap.
+1. Salin folder halaman yang paling mirip di `src/pages/<tab>/` (komponen utama + `data/` + `css/` berprefix), lalu impor CSS-nya di `src/main.jsx`.
+2. Daftarkan route: `ROUTE_PATH` dan `getRoute()` di `common/hooks/hooks.js`, import dan render di `App.jsx`, isi `ROUTE_LABEL` dan `ROUTE_TITLE`.
+3. Tambah item menu di `navItems` (`common/data/content.js`), ganti `soon: true` menjadi `to: '<route>'` bila sudah siap.
 4. Tambah ke `PAGES` di `server/knowledge.js`.
 5. Bila halaman punya tema warna sendiri, timpa token pada kelas pembungkus halaman saja, sediakan varian terang dan gelap.
 
@@ -284,7 +293,7 @@ Ubah logika di `server/`, bukan di komponen. Pertahankan perilaku cache dan fall
 ### Cara menyerahkan hasil kepada pemilik proyek
 Pemilik proyek lebih suka hasil siap salin-tempel:
 - Berikan **kode lengkap dari setiap file yang diubah** (bukan potongan, bukan diff, bukan zip), sehingga bisa langsung disalin.
-- Sertakan file lewat `present_files` bila tersedia, dan sebutkan dengan jelas **letak setiap file** di dalam proyek (misal `src/components/Streaming.jsx`).
+- Sertakan file lewat `present_files` bila tersedia, dan sebutkan dengan jelas **letak setiap file** di dalam proyek (misal `src/pages/schedule/streaming/Streaming.jsx`).
 - Komunikasi dalam bahasa Indonesia.
 - Bila ada foto atau aset yang harus ditaruh sendiri oleh pemilik, sebutkan nama file dan folder tujuannya.
 
@@ -294,10 +303,10 @@ Pemilik proyek lebih suka hasil siap salin-tempel:
 
 | Butuh | Lihat |
 |---|---|
-| Menu dan item dropdown | `src/data/content.js` (`navItems`) |
-| Daftar route | `src/hooks/hooks.js` (`ROUTE_PATH`, `getRoute`) |
+| Menu dan item dropdown | `src/common/data/content.js` (`navItems`) |
+| Daftar route | `src/common/hooks/hooks.js` (`ROUTE_PATH`, `getRoute`) |
 | Judul tab dan label breadcrumb | `src/App.jsx` (`ROUTE_TITLE`, `ROUTE_LABEL`) |
-| Warna dan tema | `src/styles/tokens.css` |
+| Warna dan tema | `src/common/styles/tokens.css` |
 | Identitas Kimmy untuk pencocokan lineup | `shared/kimmy.js` |
 | Akun dan profil Streaming | `shared/live.js` |
 | Batas dan jeda sinkronisasi jadwal | `CFG` di `server/jkt48.js` |
