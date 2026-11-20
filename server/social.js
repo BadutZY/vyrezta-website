@@ -9,6 +9,9 @@
    2. Memilih SATU postingan paling baru per platform, lalu mengembalikannya ke browser
       (browser membuat embed resmi X / TikTok dari link postingan itu).
    3. Menyimpan hasil di cache memori + header CDN, supaya kuota API key hemat.
+   4. TikTok: yang ditampilkan SELALU yang paling baru. Server memeriksa lewat oEmbed resmi TikTok (tanpa API key)
+      apakah video itu bisa di-embed; bila tidak, browser menampilkan kartu thumbnail + tombol putar
+      (bukan pemutar yang menampilkan "Unable to load player").
 
    Dipakai oleh:
    - api/sosmed.js     (Vercel Serverless Function, produksi)
@@ -219,14 +222,66 @@ function newer(a, b) {
   return 0;
 }
 
+/* ---------------------------------------------------------------------------
+   Pemeriksaan embed TikTok (oEmbed resmi, tanpa API key)
+   200 = publik & bisa di-embed; 400/404 = dihapus / privat / embed dimatikan; lainnya = tidak pasti.
+--------------------------------------------------------------------------- */
+const VERDICT = (globalThis.__vyrezta_tiktok_verdict ||= new Map()); // url -> { ok, thumb, at }
+const VERDICT_OK_MS = 6 * HOUR;
+const VERDICT_BAD_MS = 1 * HOUR;
+
+/** true = bisa di-embed, false = pasti tidak bisa, null = tidak diketahui (jaringan / TikTok sedang error). */
+async function tiktokEmbeddable(url) {
+  const hit = VERDICT.get(url);
+  if (hit && Date.now() - hit.at < (hit.ok ? VERDICT_OK_MS : VERDICT_BAD_MS)) return hit;
+  let res;
+  try {
+    res = await fetch(`https://www.tiktok.com/oembed?url=${enc(url)}`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; VyreztaBot/1.0)' },
+      signal: AbortSignal.timeout(8e3),
+    });
+  } catch (e) {
+    return { ok: null, thumb: null };
+  }
+  if (res.status === 400 || res.status === 404) {
+    const v = { ok: false, thumb: null, at: Date.now() };
+    VERDICT.set(url, v);
+    return v;
+  }
+  if (!res.ok) return { ok: null, thumb: null };
+  let j = null;
+  try { j = await res.json(); } catch (e) { /* abaikan */ }
+  // Respons 200 tanpa "html" berarti TikTok tidak menyediakan embed untuk postingan ini.
+  const ok = !!(j && (j.html || j.embed_product_id || j.title != null));
+  const thumb = j && /^https?:\/\//.test(str(j.thumbnail_url)) ? str(j.thumbnail_url) : null;
+  const v = { ok, thumb, at: Date.now() };
+  VERDICT.set(url, v);
+  if (VERDICT.size > 200) VERDICT.delete(VERDICT.keys().next().value);
+  return v;
+}
+
+const isTikTokVideo = (p) => /\/video\/\d+/.test(p.url);
+
+/** Selalu postingan TikTok PALING BARU. Bila TikTok memastikan video itu tidak bisa di-embed,
+    ditandai `embeddable: false` agar browser menampilkan kartu thumbnail + tombol putar (bukan pemutar yang error). */
+async function pickTikTok(posts) {
+  const p = posts[0];
+  if (!p) return null;
+  if (!isTikTokVideo(p)) return { ...p, embeddable: false }; // postingan foto: tidak bisa diputar di pemutar video
+  const v = await tiktokEmbeddable(p.url);
+  return { ...p, thumb: p.thumb || v.thumb || null, embeddable: v.ok !== false };
+}
+
 /** Ambil postingan terbaru satu platform; coba pengenal member berikutnya bila kosong / tidak ditemukan. */
 async function latestFor(api, platform, cfg) {
   let lastErr = null;
   for (const member of cfg.members) {
     try {
       const data = await api.get(cfg.path, { member, limit: SOCIAL_CFG.listLimit, ...cfg.query });
-      const posts = listOf(data).map((p) => normalize(platform, p)).filter(Boolean).sort(newer);
-      if (posts.length) return posts[0];
+      const raw = listOf(data);
+      const posts = raw.map((p) => normalize(platform, p)).filter(Boolean).sort(newer);
+      ST.debug[platform] = { member, diterima: raw.length, dipakai: posts.length, terbaru: posts[0] ? { id: posts[0].id, waktu: posts[0].createdAt } : null };
+      if (posts.length) return platform === 'tiktok' ? await pickTikTok(posts) : posts[0];
     } catch (e) {
       if (e.status === 401 || e.status === 429) throw e; // tidak akan berubah dengan pengenal lain
       lastErr = e;
@@ -243,6 +298,7 @@ const ST = (globalThis.__vyrezta_kimmy_social ||= {
   at: 0, // kapan terakhir mengambil data dari JKT48 Connect
   posts: {}, // { x, tiktok } -> postingan terakhir yang BERHASIL didapat
   errors: {}, // { platform: pesan }
+  debug: {}, // { platform: ringkasan hasil ambil terakhir } -> tampil di meta.debug untuk diagnosis
   blockedUntil: 0,
   error: null,
   inflight: null,
@@ -253,6 +309,7 @@ async function refresh(env) {
   const cfgs = platformsFor(env);
   const now = Date.now();
   ST.errors = {};
+  ST.debug = {};
   ST.error = null;
 
   if (!api.hasKey) {
@@ -318,6 +375,7 @@ export async function handleSosmed(env = process.env) {
         syncedAt: ST.at || null,
         error: ST.error || null,
         errors: ST.errors,
+        debug: ST.debug,
         quotaRemaining: ST.quotaRemaining ?? null,
         now: Date.now(),
       },

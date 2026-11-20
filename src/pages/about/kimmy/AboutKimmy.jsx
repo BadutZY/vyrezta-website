@@ -445,13 +445,30 @@ function agoLabel(iso) {
 }
 
 function SocialEmbed({ post, theme }) {
-  const src = embedSrc(post.platform, post.url, theme);
+  // `embeddable === false` = server sudah memastikan video ini tidak bisa diputar (dihapus / privat / embed dimatikan).
+  const [failed, setFailed] = useState(false);
+  const blocked = post.embeddable === false || failed;
+  const src = blocked ? '' : embedSrc(post.platform, post.url, theme);
   const hasHtml = !!(post.html && post.html.trim());
   const frame = useRef(null);
   const body = useRef(null);
   // Iframe X/TikTok (video, banyak script) hanya dipasang saat dekat layar dan DILEPAS saat jauh,
   // supaya tidak membebani browser ketika pengguna berada di bagian lain halaman (mis. modal Milestone).
   const live = useNearViewport(body);
+  useEffect(() => { setFailed(false); }, [post.url]);
+  // Pemutar TikTok mengirim pesan error lewat postMessage; bila terjadi, ganti dengan kartu "Buka di TikTok".
+  useEffect(() => {
+    if (post.platform !== 'tiktok' || !src || !live) return undefined;
+    const on = (e) => {
+      const f = frame.current;
+      if (!f || e.source !== f.contentWindow) return;
+      let d = e.data;
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+      if (d && typeof d === 'object' && d['x-tiktok-player'] && /error/i.test(String(d.type || ''))) setFailed(true);
+    };
+    addEventListener('message', on);
+    return () => removeEventListener('message', on);
+  }, [post.platform, src, live]);
   const resizable = post.platform === 'x';
   const autoH = useEmbedHeight(frame, post.platform, src, resizable && !!src && live);
   // X: tinggi mengikuti isi embed (pakai 9:16 sampai ukuran asli diterima). TikTok: selalu 9:16.
@@ -475,10 +492,11 @@ function SocialEmbed({ post, theme }) {
         ) : placeholder
       ) : post.url ? (
         /* Link postingan ada tetapi bentuknya tidak bisa di-embed: kartu ringkas dari data API. */
-        <a className="ab-soc-link" href={post.url} target="_blank" rel="noopener noreferrer">
+        <a className={`ab-soc-link ${post.platform}`} href={post.url} target="_blank" rel="noopener noreferrer">
           {post.thumb && <img src={post.thumb} alt="" loading="lazy" draggable="false" />}
-          {post.text && <p>{post.text}</p>}
-          <span>Buka postingan<Icon name="arrow" size={12} /></span>
+          {post.platform === 'tiktok' && post.thumb && <i className="ab-soc-play" aria-hidden="true"><Icon name="play" size={22} /></i>}
+          {post.platform !== 'tiktok' && post.text && <p>{post.text}</p>}
+          <span>{post.platform === 'tiktok' ? 'Tonton di TikTok' : 'Buka postingan'}<Icon name="arrow" size={12} /></span>
         </a>
       ) : (
         <div className="ab-soc-empty">
@@ -499,7 +517,7 @@ function Social() {
     const manual = socialPosts.find((p) => p.platform === platform) || {};
     const auto = posts[platform];
     return auto
-      ? { platform, label, auto: true, url: auto.url, text: auto.text, thumb: auto.thumb, createdAt: auto.createdAt, html: '' }
+      ? { platform, label, auto: true, url: auto.url, text: auto.text, thumb: auto.thumb, createdAt: auto.createdAt, embeddable: auto.embeddable, html: '' }
       : { platform, label, url: manual.url || '', html: manual.html || '' };
   }), [posts]);
   return (
