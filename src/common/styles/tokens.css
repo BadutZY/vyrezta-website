@@ -25,7 +25,8 @@
   --card: #FBF4EA;
   --card: color-mix(in srgb, var(--cream) 45%, var(--paper));
   --text: var(--ink);
-  --text-2: var(--slate);
+  --text-2: #5A5A5A; /* abu teks sekunder, kontras >= 4.5:1 di semua latar terang */
+  --hot-text: #C0000F; /* merah untuk TEKS kecil (kontras >= 4.5:1); --accent-hot tetap untuk garis/ikon/latar */
   --accent: var(--crimson);
   --accent-hot: var(--red);
   --line: rgba(168, 0, 0, 0.16);
@@ -47,6 +48,7 @@
   --card: #1F0A08;
   --text: var(--cream);
   --text-2: var(--mute);
+  --hot-text: #FF6B6B;
   --accent: var(--peach);
   --accent-hot: var(--red);
   --line: rgba(232, 184, 148, 0.16);
@@ -135,7 +137,7 @@ html.scroll-locked { overflow: hidden; scrollbar-gutter: stable; }
 .loader-mark { width: 100%; height: auto; animation: wing 1.2s var(--ease) both; filter: drop-shadow(0 0 30px rgba(229, 9, 20, 0.45)); }
 @keyframes wing { from { opacity: 0; transform: translateX(-40px) skewX(-12deg); } to { opacity: 1; transform: none; } }
 .loader-bar { height: 3px; background: rgba(249, 234, 214, 0.15); border-radius: 3px; overflow: hidden; }
-.loader-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--crimson), var(--red), var(--peach)); border-radius: 3px; }
+.loader-bar i { display: block; height: 100%; width: 100%; transform-origin: left center; will-change: transform; background: linear-gradient(90deg, var(--crimson), var(--red), var(--peach)); border-radius: 3px; }
 .loader-row { display: flex; justify-content: space-between; align-items: baseline; font: 400 14px var(--display); letter-spacing: 0.2em; color: var(--peach); }
 .loader-pct { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--cream); }
 
@@ -183,7 +185,7 @@ main, .foot { position: relative; z-index: 1; }
   color: var(--text-2); transition: color 0.25s;
 }
 .nav-links a:hover, .nav-links a.active { color: var(--text); }
-.nav-dot { position: absolute; left: 50%; bottom: 3px; width: 14px; height: auto; color: var(--accent-hot); transform: translateX(-50%) scale(0); transition: transform 0.35s var(--ease); }
+.nav-dot { position: absolute; left: 50%; bottom: 3px; width: 14px; height: auto; color: var(--hot-text); transform: translateX(-50%) scale(0); transition: transform 0.35s var(--ease); }
 .nav-links a.active .nav-dot, .nav-links a:hover .nav-dot { transform: translateX(-50%) scale(1); }
 
 .nav-actions { display: flex; align-items: center; gap: 10px; justify-self: end; }

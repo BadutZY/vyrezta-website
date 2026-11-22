@@ -1,7 +1,7 @@
 /* ============================================================================
    KNOWLEDGE BASE chatbot VYRÉZTA
 
-   Semua isi di sini DIAMBIL LANGSUNG dari file data website (file data di src/pages/**/ dan src/common/data/), jadi kalau kamu
+   Semua isi di sini DIAMBIL LANGSUNG dari file data website (file data di src/pages/ dan src/common/data/), jadi kalau kamu
    mengubah teks/tanggal/harga di file data, chatbot otomatis ikut berubah. Tidak ada data yang
    disalin manual (menghindari salah ketik).
 
@@ -13,6 +13,7 @@
 
    Hanya dipakai di server (api/chat.js). Tidak pernah dikirim ke browser.
    ============================================================================ */
+
 import { site, navItems, stats, announcement, corners, timeline, quickLinks } from '../src/common/data/content.js';
 import { kimmy } from '../src/pages/about/kimmy/data/kimmy.js';
 import * as vy from '../src/pages/about/vyrezta/data/vyrezta.js';

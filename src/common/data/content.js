@@ -13,12 +13,11 @@ export const site = {
     '/home/fotos/kimmy-home2.jfif',
     '/home/fotos/kimmy-home3.jfif'
   ],
-  // Link tombol "Join VYRÉZTA Family" di halaman Gabung (Discord / WhatsApp / Telegram, dll.).
-  // Kosongkan untuk sementara; isi dengan link lengkap, contoh: 'https://discord.gg/xxxx'
-  joinLink: '',
+  joinLink: 'https://docs.google.com/forms/d/e/1FAIpQLScaAiTa0MDBkZwvG2Dg0TnivoYh_Z8OOk5lvNvc_m2MA7IA5g/closedform',
   judul: 'Kimmy Moment',
   desc: 'Jikou Kimmy sejak Trainee',
-  momentsVideo: '/home/videos/jikou-kimmy.mp4', // contoh: '/images/teaser.mp4'
+  momentsVideo: '/home/videos/jikou-kimmy.mp4',
+  momentsVideoMobile: '/home/videos/jikou-kimmy-mobile.mp4',
   socials: [
     { id: 'x', label: 'X', href: 'https://x.com/VYREZTA' },
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/vyrezta/' },

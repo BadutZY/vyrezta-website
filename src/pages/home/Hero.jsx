@@ -7,11 +7,12 @@ import { goTo, prefersReducedMotion } from '../../common/hooks/hooks';
 
 /**
  * Garis kontur topografi (dibangkitkan, tanpa aset gambar).
- * 16 garis dibagi ke 4 lapisan SVG; yang dianimasikan adalah lapisan-nya (transform di GPU),
- * bukan tiap <path> (yang memaksa repaint SVG di setiap frame dan berat di HP). Tampilannya tetap sama:
- * tiap lapisan bergoyang dengan fase berbeda sehingga garis tetap terlihat "bernapas" bergantian.
+ * 16 garis dibagi ke 2 lapisan SVG; yang dianimasikan adalah lapisan-nya (transform di GPU),
+ * bukan tiap <path> (yang memaksa repaint SVG di setiap frame). Tiap lapisan bergoyang dengan fase berbeda
+ * (selisih setengah siklus) sehingga garis tetap terlihat "bernapas" bergantian. Dua lapisan (bukan empat)
+ * berarti separuh memori GPU dan separuh pekerjaan komposit untuk lapisan seukuran layar penuh.
  */
-const CONTOUR_LAYERS = 4;
+const CONTOUR_LAYERS = 2;
 function Contours() {
   const layers = useMemo(() => {
     const out = Array.from({ length: CONTOUR_LAYERS }, () => []);
@@ -19,7 +20,7 @@ function Contours() {
     for (let k = 0; k < 16; k++) {
       const base = 70 + k * 52;
       let d = '';
-      const N = 64;
+      const N = 48;
       for (let i = 0; i <= N; i++) {
         const a = (i / N) * Math.PI * 2;
         const w = 1 + 0.16 * Math.sin(a * 3 + k * 0.6) + 0.09 * Math.sin(a * 5 - k * 0.9) + 0.05 * Math.cos(a * 2 + k);
@@ -57,7 +58,8 @@ function SlideArt({ i }) {
 
 function Split({ text, base = 0 }) {
   return (
-    <span className="split" aria-label={text}>
+    <span className="split">
+      <span className="sr-only">{text}</span>
       {[...text].map((c, i) => (
         <span className="ch" key={i} aria-hidden="true" style={{ '--d': `${base + i * 45}ms` }}>
           <span>{c === ' ' ? ' ' : c}</span>
@@ -106,16 +108,32 @@ export default function Hero({ ready }) {
   }, []);
 
   // parallax mouse
+  // Dibatasi 1x per frame (rAF) dan langsung mengubah transform 3 elemen saja, tidak lagi mengubah variabel CSS
+  // di <section> (yang memaksa browser menghitung ulang style seluruh isi hero di setiap gerakan mouse).
   useEffect(() => {
     const el = stage.current;
     if (!el || prefersReducedMotion() || !matchMedia('(hover:hover)').matches) return;
-    const move = (e) => {
+    const layers = [
+      [el.querySelector('.contours'), -18, -12],
+      [el.querySelector('.hero-bgmark'), 26, 18],
+      [el.querySelector('.hero-card'), -12, -10],
+    ];
+    let raf = 0, cx = 0, cy = 0;
+    const apply = () => {
+      raf = 0;
       const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      const x = (cx - r.left) / r.width - 0.5;
+      const y = (cy - r.top) / r.height - 0.5;
+      for (const [node, kx, ky] of layers) {
+        if (node) node.style.transform = `translate3d(${(x * kx).toFixed(1)}px, ${(y * ky).toFixed(1)}px, 0)`;
+      }
     };
-    el.addEventListener('pointermove', move);
-    return () => el.removeEventListener('pointermove', move);
+    const move = (e) => {
+      cx = e.clientX; cy = e.clientY;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    el.addEventListener('pointermove', move, { passive: true });
+    return () => { el.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
 
   return (
@@ -133,7 +151,7 @@ export default function Hero({ ready }) {
           <div className="hero-card-in">
             {heroSlides.map((s, i) => (
               <div key={i} className={`slide ${slide === i ? 'on' : ''} ${prev === i ? 'prev' : ''}`} aria-hidden={slide !== i}>
-                {site.heroImages[i] ? <img src={site.heroImages[i]} alt="" decoding="async" draggable="false" {...(i === 0 ? { fetchPriority: 'high' } : {})} /> : <SlideArt i={i} />}
+                {site.heroImages[i] ? <img src={site.heroImages[i]} alt="" decoding="async" draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} /> : <SlideArt i={i} />}
               </div>
             ))}
             <i key={`sw${slide}`} className="slide-sweep" aria-hidden="true" />
@@ -150,7 +168,6 @@ export default function Hero({ ready }) {
             <b>{site.name} FANBASE</b>
             <span><i /> {heroSlides[slide].tag}</span>
           </div>
-          <div className="flame" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         </div>
 
         <aside className="hero-side">

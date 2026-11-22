@@ -80,7 +80,7 @@
 .cw-badge {
   position: absolute; top: -6px; right: -4px; z-index: 2; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
   display: grid; place-items: center; font: 800 12px/1 var(--body); color: #fff; pointer-events: none;
-  background: linear-gradient(135deg, #FF4545, var(--red) 55%, #B00010); border: 2px solid var(--bg);
+  background: linear-gradient(135deg, #E50914, #CC0812 55%, #A8000E); border: 2px solid var(--bg);
   box-shadow: 0 6px 12px -4px rgba(229, 9, 20, 0.7); scale: 0; opacity: 0;
   transition: scale 0.55s var(--cw-pop), opacity 0.2s ease;
 }

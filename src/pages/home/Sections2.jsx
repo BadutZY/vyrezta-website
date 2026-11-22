@@ -68,7 +68,7 @@ export function Videos() {
                   )}
                 </div>
                 <div className="vid-meta"><span>{date || 'Video'}</span><span><Icon name="yt" size={13} />YouTube</span></div>
-                <h4><a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">{title}</a></h4>
+                <h3><a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">{title}</a></h3>
               </article>
             );
           })}
@@ -109,7 +109,7 @@ export function Footer() {
         <p className="follow">Ikuti {site.name}</p>
         <div className="socials">
           {site.socials.map((s) => (
-            <a key={s.id} target="_blank" href={s.href} aria-label={s.label} title={s.label}><Icon name={socialIcon[s.id]} size={20} /></a>
+            <a key={s.id} target="_blank" rel="noopener noreferrer" href={s.href} aria-label={s.label} title={s.label}><Icon name={socialIcon[s.id]} size={20} /></a>
           ))}
         </div>
       </div>

@@ -66,7 +66,7 @@
   background: var(--ab-card); border: 1px solid var(--line); box-shadow: var(--shadow);
 }
 .pp-statement::before { content: ''; position: absolute; left: 0; top: 28px; bottom: 28px; width: 4px; border-radius: 4px; background: linear-gradient(180deg, var(--red), var(--peach)); }
-.pp-statement-ic { color: var(--accent-hot); animation: vySpin 12s linear infinite; }
+.pp-statement-ic { color: var(--hot-text); animation: vySpin 12s linear infinite; }
 .pp-lead { font: 400 clamp(30px, 4vw, 54px)/1.08 var(--display); text-transform: uppercase; }
 .pp-lead mark { background: none; color: transparent; -webkit-text-stroke: 1.5px var(--accent-hot); }
 [data-theme='dark'] .pp-lead mark { -webkit-text-stroke-color: var(--peach); }
@@ -106,13 +106,13 @@
   position: absolute; left: -58px; top: 18px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   background: var(--bg); border: 3px solid var(--accent-hot); box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 100%, transparent);
 }
-.pp-step-dot b { font: 400 20px/1 var(--display); color: var(--accent-hot); }
+.pp-step-dot b { font: 400 20px/1 var(--display); color: var(--hot-text); }
 .pp-step-card {
   padding: clamp(22px, 2.6vw, 32px); border-radius: 22px; background: var(--ab-card); border: 1px solid var(--line);
   box-shadow: 0 22px 40px -32px rgba(168, 0, 0, 0.55); transition: transform 0.4s var(--ease), box-shadow 0.4s;
 }
 .pp-step.rv.in:hover .pp-step-card { transform: translateY(-6px); box-shadow: var(--shadow); }
-.pp-step-card small { font: 800 9px var(--body); letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent-hot); }
+.pp-step-card small { font: 800 9px var(--body); letter-spacing: 0.24em; text-transform: uppercase; color: var(--hot-text); }
 .pp-step-card h3 { margin-top: 8px; font: 400 clamp(24px, 2.6vw, 34px)/1.1 var(--display); text-transform: uppercase; }
 .pp-step-card p { margin-top: 12px; font: 500 15px/1.75 var(--body); color: var(--text-2); }
 
@@ -127,7 +127,7 @@
 [data-theme='dark'] .pp-tg-glow { background: radial-gradient(closest-side, rgba(229, 9, 20, 0.3), transparent 72%); }
 .pp-tg-card > * { position: relative; }
 .pp-tg-lead { max-width: 24ch; font: 400 clamp(30px, 4.6vw, 62px)/1.04 var(--display); text-transform: uppercase; }
-.pp-tg-lead em { font-style: normal; color: var(--accent-hot); }
+.pp-tg-lead em { font-style: normal; color: var(--hot-text); }
 .pp-tg-body { max-width: 56ch; font: 500 clamp(15px, 1.35vw, 17px)/1.75 var(--body); color: var(--text-2); }
 .pp-verbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
 .pp-verbs li {
@@ -146,7 +146,7 @@
   display: flex; gap: 12px; align-items: flex-start; max-width: 62ch; margin: -6px 0 clamp(22px, 3vw, 34px); padding: 14px 18px; border-radius: 16px;
   background: var(--ab-card); border: 1px solid var(--line); border-left: 4px solid var(--red);
 }
-.pp-note .icon { flex: none; margin-top: 3px; color: var(--accent-hot); }
+.pp-note .icon { flex: none; margin-top: 3px; color: var(--hot-text); }
 .pp-note p { font: 500 italic 14px/1.65 var(--body); color: var(--text-2); }
 .pp-video {
   position: relative; aspect-ratio: 16 / 9; width: min(100%, 980px); margin-inline: auto; border-radius: 26px; overflow: hidden; background: var(--ink);

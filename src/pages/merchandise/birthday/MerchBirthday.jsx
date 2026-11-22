@@ -103,7 +103,7 @@ function Price({ label, value }) {
   return (
     <div ref={ref} className={`bd-price ${inView ? 'in' : ''}`}>
       <small>{label}</small>
-      <b aria-label={rupiah(value)}>{rupiah(v)}</b>
+      <b><span aria-hidden="true">{rupiah(v)}</span><span className="sr-only">{rupiah(value)}</span></b>
     </div>
   );
 }

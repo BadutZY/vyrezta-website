@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Embers, Loader, Navbar, ScrollUi } from './common/components/Chrome';
 import { CrossMarquee, Marquee } from './common/components/Common';
 import Hero from './pages/home/Hero';
@@ -8,23 +8,43 @@ import ChatWidget from './common/chat/ChatWidget';
 import { marquees } from './common/data/content';
 import { goTo, installLinkInterceptor, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './common/hooks/hooks';
 import { VMark } from './common/components/Logo';
-import AboutKimmy from './pages/about/kimmy/AboutKimmy';
-import AboutVyrezta from './pages/about/vyrezta/AboutVyrezta';
-import ProjectPinnacle from './pages/project/pinnacle/ProjectPinnacle';
-import ProjectSaisho from './pages/project/saisho/ProjectSaisho';
-import ProjectVishalarasa from './pages/project/vishalarasa/ProjectVishalarasa';
-import ProjectAurora from './pages/project/aurora/ProjectAurora';
-import ProjectNalura from './pages/project/nalura/ProjectNalura';
-import Gallery from './pages/gallery/Gallery';
 import Jadwal from './pages/schedule/schedule/Schedule';
-import Streaming from './pages/schedule/streaming/Streaming';
-import News from './pages/schedule/news/News';
-import NewsDetail from './pages/schedule/news/pages/NewsDetail';
-import Join from './pages/join/Join';
-import MerchFeedMe from './pages/merchandise/feed-me/MerchFeedMe';
-import StayAlive from './pages/merchandise/stay-alive/StayAlive';
-import MerchBirthday from './pages/merchandise/birthday/MerchBirthday';
 import Icon from './common/components/Icons';
+
+/* Halaman selain beranda & Jadwal dimuat terpisah (code splitting): pengunjung beranda tidak perlu mengunduh kode halaman lain.
+   Kode halaman diunduh lebih awal saat tautan diklik (selama tirai transisi menutup) dan di waktu senggang setelah beranda tampil. */
+const PAGES = {
+  'about-kimmy': () => import('./pages/about/kimmy/AboutKimmy'),
+  'about-vyrezta': () => import('./pages/about/vyrezta/AboutVyrezta'),
+  'project-pinnacle': () => import('./pages/project/pinnacle/ProjectPinnacle'),
+  'project-saisho': () => import('./pages/project/saisho/ProjectSaisho'),
+  'project-vishalarasa': () => import('./pages/project/vishalarasa/ProjectVishalarasa'),
+  'project-aurora': () => import('./pages/project/aurora/ProjectAurora'),
+  'project-nalura': () => import('./pages/project/nalura/ProjectNalura'),
+  'gallery': () => import('./pages/gallery/Gallery'),
+  'streaming': () => import('./pages/schedule/streaming/Streaming'),
+  'news': () => import('./pages/schedule/news/News'),
+  'news-detail': () => import('./pages/schedule/news/pages/NewsDetail'),
+  'gabung': () => import('./pages/join/Join'),
+  'merch-feedme': () => import('./pages/merchandise/feed-me/MerchFeedMe'),
+  'merch-stayalive': () => import('./pages/merchandise/stay-alive/StayAlive'),
+  'merch-birthday': () => import('./pages/merchandise/birthday/MerchBirthday'),
+};
+const AboutKimmy = lazy(PAGES['about-kimmy']);
+const AboutVyrezta = lazy(PAGES['about-vyrezta']);
+const ProjectPinnacle = lazy(PAGES['project-pinnacle']);
+const ProjectSaisho = lazy(PAGES['project-saisho']);
+const ProjectVishalarasa = lazy(PAGES['project-vishalarasa']);
+const ProjectAurora = lazy(PAGES['project-aurora']);
+const ProjectNalura = lazy(PAGES['project-nalura']);
+const Gallery = lazy(PAGES['gallery']);
+const Streaming = lazy(PAGES['streaming']);
+const News = lazy(PAGES['news']);
+const NewsDetail = lazy(PAGES['news-detail']);
+const Join = lazy(PAGES['gabung']);
+const MerchFeedMe = lazy(PAGES['merch-feedme']);
+const StayAlive = lazy(PAGES['merch-stayalive']);
+const MerchBirthday = lazy(PAGES['merch-birthday']);
 
 const ROUTE_LABEL = { home: 'Beranda', 'about-kimmy': 'About Kimmy', 'about-vyrezta': 'About VYRÉZTA', 'project-pinnacle': '#P1nn4clePursuit', 'project-saisho': '#SaishoNoRamune', 'project-vishalarasa': '#Vishalarasa', 'project-aurora': '#Aurora100kmAway', 'project-nalura': '#NaluraXVI', gallery: 'Gallery', jadwal: 'Jadwal Kimmy', streaming: 'Streaming', news: 'News', 'news-detail': 'Detail Berita', gabung: 'Gabung', 'merch-feedme': 'Feed Me', 'merch-stayalive': 'Stay Alive', 'merch-birthday': 'Birthday T-Shirt' };
 const ROUTE_TITLE = { home: 'VYRÉZTA - Fanbase Website', 'about-kimmy': 'VYRÉZTA - About Kimmy ', 'about-vyrezta': 'VYRÉZTA - About VYRÉZTA', 'project-pinnacle': 'VYRÉZTA - Pinnacle Pursuit', 'project-saisho': 'VYRÉZTA - Saisho No Ramune', 'project-vishalarasa': 'VYRÉZTA - Vishalarasa', 'project-aurora': 'VYRÉZTA - Aurora a Hundred Kilometer Away', 'project-nalura': 'VYRÉZTA - Nalura XVI', gallery: 'VYRÉZTA - Gallery', jadwal: 'VYRÉZTA - Jadwal Kimmy', streaming: 'VYRÉZTA - Live Streaming', news: 'VYRÉZTA - News JKT48', 'news-detail': 'VYRÉZTA - Detail Berita', gabung: 'VYRÉZTA - Gabung ', 'merch-feedme': 'VYRÉZTA - Feed Me', 'merch-stayalive': 'VYRÉZTA - Stay Alive', 'merch-birthday': 'VYRÉZTA - Kimmy Birthday T-Shirt' };
@@ -50,6 +70,7 @@ export default function App() {
   useEffect(() => {
     if (prevRoute.current === route) return;
     prevRoute.current = route;
+    if (PAGES[route]) PAGES[route]().catch(() => {}); // mulai unduh kode halaman selagi tirai menutup
     const root = document.documentElement;
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -90,6 +111,18 @@ export default function App() {
     }, T_SWAP);
   }, [route]);
 
+  // setelah beranda tampil dan browser senggang, siapkan kode halaman lain di latar belakang (navigasi jadi instan)
+  useEffect(() => {
+    if (!ready) return;
+    let t2 = 0;
+    const t1 = setTimeout(() => {
+      const run = () => Object.values(PAGES).forEach((load) => load().catch(() => {}));
+      if (window.requestIdleCallback) t2 = requestIdleCallback(run, { timeout: 4000 });
+      else t2 = setTimeout(run, 1000);
+    }, 6000);
+    return () => { clearTimeout(t1); if (window.cancelIdleCallback) cancelIdleCallback(t2); };
+  }, [ready]);
+
   // tautan internal biasa (<a href="/news/123">) berpindah halaman tanpa reload
   useEffect(() => installLinkInterceptor(), []);
 
@@ -118,6 +151,7 @@ export default function App() {
       <Navbar theme={theme} onTheme={toggleTheme} scrolled={scrolled} route={route} />
       <ScrollUi />
 
+      <Suspense fallback={null}>
       {shown === 'about-kimmy' ? (
         <AboutKimmy />
       ) : shown === 'about-vyrezta' ? (
@@ -164,6 +198,7 @@ export default function App() {
           <Videos />
         </main>
       )}
+      </Suspense>
 
       <Footer />
       <ChatWidget ready={ready} />

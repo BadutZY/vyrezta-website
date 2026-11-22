@@ -15,7 +15,11 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Font dimuat tanpa memblokir tampilan awal (teks tetap tampil dengan font cadangan lalu berganti) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+    <!-- Foto slide pertama hero: mulai diunduh lebih awal (samakan dengan site.heroImages[0] di src/common/data/content.js) -->
+    <link rel="preload" as="image" href="/home/fotos/kimmy-home1.jfif" fetchpriority="high" />
     <script>
       try {
         var t = localStorage.getItem('vyrezta-theme');

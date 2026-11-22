@@ -33,7 +33,7 @@
   background: var(--ab-card); border: 1px solid var(--line); border-left: 4px solid var(--red);
   box-shadow: 0 22px 40px -32px rgba(168, 0, 0, 0.55);
 }
-.vy-quote .icon { flex: none; margin-top: 4px; color: var(--accent-hot); animation: vySpin 9s linear infinite; }
+.vy-quote .icon { flex: none; margin-top: 4px; color: var(--hot-text); animation: vySpin 9s linear infinite; }
 .vy-quote p { font: 500 14px/1.6 var(--body); color: var(--text-2); }
 @keyframes vySpin { to { transform: rotate(360deg); } }
 .vy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
@@ -195,7 +195,7 @@
 .vy-value.rv.in:hover p { color: color-mix(in srgb, var(--cream) 78%, transparent); }
 .vy-value.rv.in:hover .vy-value-ic { background: var(--red); color: #fff; transform: rotate(-8deg) scale(1.08); }
 .vy-value-no { position: absolute; top: 14px; right: 18px; font: 400 44px/1 var(--display); color: var(--ghost); }
-.vy-value-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 70px; color: var(--accent-hot); background: color-mix(in srgb, var(--crimson) 10%, transparent); border: 1px solid var(--line); transition: 0.4s var(--ease); }
+.vy-value-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 70px; color: var(--hot-text); background: color-mix(in srgb, var(--crimson) 10%, transparent); border: 1px solid var(--line); transition: 0.4s var(--ease); }
 .vy-value h4 { font: 400 clamp(26px, 2.6vw, 34px)/1 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
 .vy-value p { margin-top: 10px; font-size: 14px; line-height: 1.65; color: var(--text-2); transition: color 0.4s; }
 .vy-value-line { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: linear-gradient(90deg, var(--red), var(--peach)); transition: width 0.6s var(--ease); }
@@ -207,7 +207,7 @@
 .vy-who .head { margin-bottom: 22px; }
 .vy-lead { font: 500 clamp(19px, 2vw, 26px)/1.4 var(--body); letter-spacing: -0.01em; max-width: 34ch; }
 .vy-welcome { display: flex; gap: 14px; margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--ab-card); border: 1px solid var(--line); font-size: 14px; line-height: 1.65; color: var(--text-2); }
-.vy-welcome .vmark { flex: none; width: 34px; height: auto; margin-top: 4px; color: var(--accent-hot); }
+.vy-welcome .vmark { flex: none; width: 34px; height: auto; margin-top: 4px; color: var(--hot-text); }
 .vy-who-list { display: grid; gap: 12px; }
 .vy-who-item { display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); transition: 0.4s var(--ease); }
 .vy-who-item.rv.in:hover { transform: translateX(-8px); border-color: var(--accent-hot); box-shadow: var(--shadow); }
@@ -227,7 +227,7 @@
 .vy-tier.rv.in:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
 .vy-tier.feat { background: linear-gradient(155deg, var(--ink) 0%, #3b0a09 70%, var(--crimson) 160%); color: var(--cream); border-color: transparent; }
 .vy-tier-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-.vy-tier-ic { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--accent-hot); border: 1px solid var(--line); }
+.vy-tier-ic { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--hot-text); border: 1px solid var(--line); }
 .vy-tier.feat .vy-tier-ic { background: var(--red); color: #fff; border-color: transparent; }
 .vy-tier-tag { padding: 7px 13px; border-radius: 999px; font: 800 9px var(--body); letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid var(--line); }
 .vy-tier.feat .vy-tier-tag { background: var(--peach); color: var(--ink); border-color: transparent; }
@@ -240,7 +240,7 @@
 .vy-tier-shine { position: absolute; top: -40%; left: -60%; width: 40%; height: 180%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent); transform: rotate(18deg); animation: vyShineX 5.5s ease-in-out infinite; pointer-events: none; }
 @keyframes vyShineX { 0% { left: -60%; } 55%, 100% { left: 140%; } }
 .vy-tier-note { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; font: 700 13px var(--body); color: var(--text-2); }
-.vy-tier-note .icon { color: var(--accent-hot); }
+.vy-tier-note .icon { color: var(--hot-text); }
 
 /* ============================================================
    LANGKAH BERGABUNG
@@ -257,7 +257,7 @@
 .vy-step.r .vy-step-card { grid-column: 2; justify-self: start; margin-left: clamp(28px, 4vw, 54px); }
 .vy-step.lit .vy-step-card { border-color: var(--accent-hot); box-shadow: var(--shadow); }
 .vy-step-card small { font: 400 38px/1 var(--display); color: var(--ghost); transition: color 0.5s; }
-.vy-step.lit .vy-step-card small { color: var(--accent-hot); }
+.vy-step.lit .vy-step-card small { color: var(--hot-text); }
 .vy-step-card h4 { margin-top: 6px; font: 800 17px/1.3 var(--body); }
 .vy-step-card p { margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--text-2); }
 .vy-step-dot {
@@ -267,7 +267,7 @@
 .vy-step.lit .vy-step-dot { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 0 0 7px rgba(229, 9, 20, 0.18); transform: scale(1.12); }
 .vy-warn { display: flex; gap: 16px; align-items: flex-start; margin: clamp(30px, 4vw, 50px) auto 0; max-width: 760px; padding: 20px 24px; border-radius: 18px; background: color-mix(in srgb, var(--red) 9%, var(--card)); border: 1px dashed var(--red); }
 .vy-warn-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--red); color: #fff; animation: vyPulse 2.4s ease-in-out infinite; }
-.vy-warn b { font: 800 11px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-hot); }
+.vy-warn b { font: 800 11px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--hot-text); }
 .vy-warn p { margin-top: 4px; font-size: 14px; line-height: 1.65; }
 
 /* setelah bergabung */
@@ -285,7 +285,7 @@
 /* ============================================================
    STRUKTUR ORGANISASI
    ============================================================ */
-.vy-org-badge { display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px; font: 800 9px var(--body); letter-spacing: 0.18em; text-transform: uppercase; background: var(--card); border: 1px dashed var(--accent-hot); color: var(--accent-hot); }
+.vy-org-badge { display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px; font: 800 9px var(--body); letter-spacing: 0.18em; text-transform: uppercase; background: var(--card); border: 1px dashed var(--accent-hot); color: var(--hot-text); }
 .vy-org-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: vyPulse 1.6s ease-in-out infinite; }
 .vy-org {
   position: relative; border-radius: 28px; background: var(--ab-card); border: 1px solid var(--line); overflow: hidden;
@@ -313,7 +313,7 @@
 }
 .vy-org.in .vy-org-node { opacity: 1; transform: none; }
 .vy-org.in .vy-org-node:hover { transform: translateY(-5px) scale(1.04); transition-delay: 0s; border-color: var(--accent-hot); box-shadow: var(--shadow); }
-.vy-org-av { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--accent-hot); border: 1px solid var(--line); }
+.vy-org-av { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--hot-text); border: 1px solid var(--line); }
 .vy-org-av .vmark { width: 62%; height: auto; }
 .vy-org-tx { display: grid; gap: 2px; min-width: 0; }
 .vy-org-tx small { font: 800 8px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); line-height: 1.35; }
@@ -388,17 +388,17 @@
 .vy-rules-intro { position: sticky; top: calc(var(--nav-h) + 70px); display: grid; gap: 14px; padding: 26px; border-radius: 24px; background: var(--ab-card); border: 1px solid var(--line); box-shadow: 0 26px 46px -34px rgba(168, 0, 0, 0.6); }
 .vy-rules-intro p { font-size: 14.5px; line-height: 1.72; color: var(--text-2); }
 .vy-rules-hello { display: flex; align-items: center; gap: 12px; font: 400 clamp(22px, 2.4vw, 30px)/1.1 var(--display) !important; text-transform: uppercase; color: var(--text) !important; letter-spacing: 0.01em; }
-.vy-rules-hello .vmark { width: 40px; height: auto; color: var(--accent-hot); }
+.vy-rules-hello .vmark { width: 40px; height: auto; color: var(--hot-text); }
 .vy-acc { display: grid; gap: 10px; }
 .vy-acc-i { border-radius: 18px; background: var(--card); border: 1px solid var(--line); overflow: hidden; transition: border-color 0.4s, box-shadow 0.4s, background 0.4s; }
 .vy-acc-i.open { border-color: var(--accent-hot); box-shadow: var(--shadow); background: var(--ab-card); }
 .vy-acc-i button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 20px; text-align: left; }
 .vy-acc-no { font: 400 22px/1 var(--display); color: var(--ghost); min-width: 28px; transition: color 0.4s; }
-.vy-acc-i.open .vy-acc-no { color: var(--accent-hot); }
-.vy-acc-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--accent-hot); border: 1px solid var(--line); transition: 0.4s var(--ease); }
+.vy-acc-i.open .vy-acc-no { color: var(--hot-text); }
+.vy-acc-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--crimson) 10%, transparent); color: var(--hot-text); border: 1px solid var(--line); transition: 0.4s var(--ease); }
 .vy-acc-i.open .vy-acc-ic { background: var(--red); color: #fff; transform: rotate(-8deg); }
 .vy-acc-i b { flex: 1; font: 800 14.5px/1.3 var(--body); }
-.vy-acc-plus { transition: transform 0.45s var(--ease); color: var(--accent-hot); }
+.vy-acc-plus { transition: transform 0.45s var(--ease); color: var(--hot-text); }
 .vy-acc-i.open .vy-acc-plus { transform: rotate(135deg); }
 .vy-acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease); }
 .vy-acc-i.open .vy-acc-body { grid-template-rows: 1fr; }
@@ -478,7 +478,7 @@
 .vy-sub-bar button.maint { display: inline-flex; align-items: center; gap: 7px; }
 .vy-sub-maint {
   font: 800 7.5px var(--body); font-style: normal; letter-spacing: 0.12em; padding: 3px 7px; border-radius: 999px;
-  background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--accent-hot); border: 1px dashed var(--accent-hot);
+  background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--hot-text); border: 1px dashed var(--accent-hot);
 }
 .vy-sub-bar button.maint.on .vy-sub-maint { background: rgba(255, 255, 255, 0.16); color: inherit; border-color: currentColor; }
 .vy-org.is-maint .vy-org-scroll { filter: blur(3px) grayscale(0.4); opacity: 0.45; pointer-events: none; user-select: none; cursor: default; }

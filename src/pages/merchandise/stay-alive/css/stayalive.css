@@ -62,7 +62,7 @@
 .sa-hero .fm-blob.b1 { background: radial-gradient(closest-side, rgba(57, 112, 235, 0.16), transparent); }
 .sa-hero .fm-blob.b2 { background: radial-gradient(closest-side, rgba(169, 171, 200, 0.4), transparent); }
 .sa-hero .fm-ring { border-color: rgba(75, 85, 99, 0.2); }
-.sa-hero .fm-stars { color: var(--accent-hot); }
+.sa-hero .fm-stars { color: var(--hot-text); }
 
 /* judul bergradasi slate; tiap huruf mengambil potongan gradasi yang sama sehingga tampak menyatu */
 .sa-title { filter: drop-shadow(0 18px 30px rgba(60, 70, 95, 0.16)); }
@@ -115,7 +115,7 @@
 .sa-word:hover { transform: translateY(-6px); border-color: rgba(57, 112, 235, 0.32); box-shadow: 0 38px 54px -34px rgba(60, 70, 95, 0.62); }
 .sa-word:hover::before { opacity: 1; }
 .sa-no { position: absolute; right: 22px; top: 16px; font: 800 12px var(--body); letter-spacing: 0.2em; color: var(--mute); transition: color 0.4s, transform 0.5s var(--ease); }
-.sa-word:hover .sa-no { color: var(--accent-hot); transform: translateY(-2px); }
+.sa-word:hover .sa-no { color: var(--hot-text); transform: translateY(-2px); }
 .sa-word h3 { position: relative; font: 700 clamp(28px, 3.2vw, 40px)/1.15 var(--serif); color: var(--head); }
 .sa-bar { position: relative; display: block; width: 46px; height: 3px; margin: 8px 0 clamp(14px, 1.8vw, 20px); border-radius: 3px; background: var(--head); transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease) 0.25s, width 0.5s var(--ease); }
 li.in .sa-bar { transform: scaleX(1); }
@@ -150,7 +150,7 @@ li.in .sa-bar { transform: scaleX(1); }
   background: linear-gradient(155deg, #EDEBE6, #DFDDD8); border: 1px solid var(--line); color: var(--head);
 }
 [data-theme='dark'] .sa-quote { background: linear-gradient(155deg, #232B3A, #1B222E); }
-.sa-quote svg { color: var(--accent-hot); fill: currentColor; stroke: none; animation: fmTwinkle 3.6s ease-in-out infinite; }
+.sa-quote svg { color: var(--hot-text); fill: currentColor; stroke: none; animation: fmTwinkle 3.6s ease-in-out infinite; }
 .sa-quote b { font: 700 clamp(24px, 3vw, 38px)/1.1 var(--serif); background: linear-gradient(100deg, #4C5664, #8A91A0); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 [data-theme='dark'] .sa-quote b { background-image: linear-gradient(100deg, #E3E9F7, #8EA0C6); }
 .sa-quote small { font: 800 9px var(--body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-2); }

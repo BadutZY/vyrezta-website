@@ -151,7 +151,7 @@ function ProfileCard({ profile, items, loading, now }) {
             </a>
           </div>
 
-          <div className="stm-clock" aria-label="Waktu Indonesia Barat">
+          <div className="stm-clock" role="group" aria-label="Waktu Indonesia Barat">
             <span className="stm-time"><Icon name="clock" size={16} stroke={2.4} />{fmtClock(now)}<small>WIB</small></span>
             <span className="stm-dot" aria-hidden="true" />
             <span className="stm-date">{DATE.format(now)}</span>

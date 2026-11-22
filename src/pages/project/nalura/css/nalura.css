@@ -103,7 +103,7 @@
   background: rgba(232, 101, 12, 0.12); border: 1px solid var(--line); color: var(--accent);
   font: 800 11px var(--body); letter-spacing: 0.12em;
 }
-.nx-hash .icon { color: var(--accent-hot); }
+.nx-hash .icon { color: var(--hot-text); }
 
 /* tentang */
 .nx-letter {
@@ -114,7 +114,7 @@
 [data-theme='dark'] .nx-letter-sun { background: radial-gradient(closest-side, rgba(240, 122, 28, 0.25), transparent); }
 .nx-letter p { position: relative; max-width: 74ch; font: 500 clamp(15px, 1.35vw, 17.5px)/1.9 var(--body); color: var(--text-2); }
 .nx-letter p.first::first-letter {
-  float: left; margin: 6px 12px 0 0; font: 400 clamp(58px, 6vw, 84px)/0.82 var(--display); color: var(--accent-hot);
+  float: left; margin: 6px 12px 0 0; font: 400 clamp(58px, 6vw, 84px)/0.82 var(--display); color: var(--hot-text);
 }
 .nx-dots { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
 .nx-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-hot); opacity: 0.8; }

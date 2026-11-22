@@ -113,7 +113,7 @@ const ShowCard = memo(function ShowCard({ it, i, st, rel, onOpen }) {
       <div className="sc-foot">
         <span className="sc-kimmy"><Face p={it.kimmy} /><em>{KIMMY.nickname}</em></span>
         {rest.length > 0 && (
-          <span className="sc-stack" aria-label={`Bersama ${rest.length} member lain`}>
+          <span className="sc-stack" role="group" aria-label={`Bersama ${rest.length} member lain`}>
             {rest.slice(0, 5).map((m, k) => <Face key={m.slug || m.name} p={m} style={{ '--k': k }} />)}
             {rest.length > 5 && <i className="sc-more">+{rest.length - 5}</i>}
           </span>
@@ -182,7 +182,7 @@ function NextUp({ it, now, loading, onOpen }) {
       )}
       <div className="sn-foot">
         {rest.length > 0 && (
-          <span className="sc-stack" aria-label={`Bersama ${rest.length} member lain`}>
+          <span className="sc-stack" role="group" aria-label={`Bersama ${rest.length} member lain`}>
             {rest.slice(0, 6).map((m, k) => <Face key={m.slug || m.name} p={m} style={{ '--k': k }} />)}
             {rest.length > 6 && <i className="sc-more">+{rest.length - 6}</i>}
           </span>
@@ -318,7 +318,7 @@ export function CalendarPanel({ items, onOpen, ym, onYm, openLabel = 'Lihat line
             </div>
           )}
           <div className="cd-list">
-            <h5>Bulan ini · {monthItems.length} acara</h5>
+            <h4>Bulan ini · {monthItems.length} acara</h4>
             {monthItems.length === 0 && <small>Belum ada acara terjadwal.</small>}
             {monthItems.map((e) => (
               <button key={e.id} onClick={() => setSel(e.dayKey)} className={sel === e.dayKey ? 'on' : ''}>

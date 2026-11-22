@@ -265,7 +265,7 @@ export const gallery = {
     { src: '/about-vyrezta/fotos/kegiatan9.jpg', caption: 'Foto kegiatan 09' },
     { src: '/about-vyrezta/fotos/kegiatan10.jpg', caption: 'Foto kegiatan 10' },
     { src: '/about-vyrezta/fotos/kegiatan11.jpg', caption: 'Foto kegiatan 11' },
-    { src: '/about-vyrezta/fotos/kegiatan1.jpg', caption: 'Foto kegiatan 12' },
+    { src: '/about-vyrezta/fotos/kegiatan12.jpg', caption: 'Foto kegiatan 12' },
   ],
   followLabel: 'Follow us',
 };

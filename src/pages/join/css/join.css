@@ -28,7 +28,7 @@
   font: 400 clamp(52px, 9vw, 112px)/0.95 var(--display); text-transform: uppercase; letter-spacing: 0.02em;
   color: var(--text); text-shadow: 0 0 60px rgba(229, 9, 20, 0.22);
 }
-.jn-head h1 em { font-style: normal; color: var(--accent-hot); }
+.jn-head h1 em { font-style: normal; color: var(--hot-text); }
 .jn-head p { margin-top: 16px; max-width: 46ch; color: var(--text-2); font-size: clamp(14px, 1.6vw, 16px); }
 .jn-bar { width: 96px; height: 3px; margin-top: 26px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent-hot), var(--peach), transparent); box-shadow: 0 0 18px rgba(229, 9, 20, 0.5); }
 

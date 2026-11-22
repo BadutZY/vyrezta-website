@@ -183,11 +183,61 @@ export function Explore() {
 }
 
 /* ================= MOMENTS ================= */
+/* Video Moments punya 2 versi (lihat site.momentsVideo & site.momentsVideoMobile di content.js).
+   Versi dipilih dari orientasi layar: tegak (portrait) = video mobile, mendatar (landscape) = video desktop.
+   Karena memakai orientasi layar sungguhan, pilihan ikut berganti saat HP diputar atau saat masuk layar penuh,
+   dan HP yang dimiringkan tetap mendapat video 16:9. Hanya satu video yang diunduh, sesuai yang dipilih. */
+function usePortrait() {
+  const q = '(orientation: portrait)';
+  const [portrait, setPortrait] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const on = () => setPortrait(mq.matches);
+    on();
+    if (mq.addEventListener) mq.addEventListener('change', on); else mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', on); else mq.removeListener(on); };
+  }, []);
+  return portrait;
+}
+
 export function Moments() {
   const root = useRef(null);
   const video = useRef(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(true);
+  const portrait = usePortrait();
+  const [mobileFail, setMobileFail] = useState(false); // file video mobile belum ada / gagal dimuat -> pakai video desktop
+  const [near, setNear] = useState(false); // video baru diunduh saat section mendekati layar (hemat data & CPU di beranda)
+  const [vis, setVis] = useState(false); // video hanya diputar saat terlihat
+  const wantMobile = portrait && !!site.momentsVideoMobile && !mobileFail;
+  const src = wantMobile ? site.momentsVideoMobile : (site.momentsVideo || site.momentsVideoMobile);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); setVis(true); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) setNear(true);
+      setVis(e.isIntersecting);
+    }, { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (vis && !paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    else v.pause();
+  }, [vis, paused, near, src]);
+
+  /* Saat sumber video berganti (layar diputar), pertahankan status bisu dan jeda yang dipilih pengunjung */
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    v.muted = muted;
+    if (paused) v.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
 
   const togglePlay = () => {
     setPaused((p) => {
@@ -203,15 +253,20 @@ export function Moments() {
   };
   const full = () => {
     const el = root.current;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else el.requestFullscreen?.();
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      return;
+    }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) req.call(el);
+    else video.current?.webkitEnterFullscreen?.(); // iPhone: hanya elemen video yang bisa layar penuh
   };
 
   return (
     <section className={`moments ${paused ? 'paused' : ''}`} ref={root} aria-label="Momen VYRÉZTA">
-      <div className={`mo-bg ${site.momentsVideo ? 'has-video' : ''}`}>
-        {site.momentsVideo ? (
-          <video ref={video} src={site.momentsVideo} autoPlay muted loop playsInline />
+      <div className={`mo-bg ${src ? 'has-video' : ''}`}>
+        {src ? (
+          <video ref={video} src={near ? src : undefined} preload="none" autoPlay muted loop playsInline onError={() => { if (wantMobile) setMobileFail(true); }} />
         ) : (
           <>
             <div className="mo-sun" />
@@ -220,13 +275,13 @@ export function Moments() {
         )}
       </div>
       <div className="mo-in">
-        <p className="eyebrow"><VMark className="eyebrow-mark" /><i />Official teaser</p>
+        <p className="eyebrow"><VMark className="eyebrow-mark" /><i />Kimmy Moment</p>
         <h2>{site.judul}</h2>
         <span className="h2-bar" />
         <p className="mo-desc">{site.desc}</p>
         <div className="mo-ctrl">
           <button onClick={togglePlay}><Icon name={paused ? 'play' : 'pause'} size={14} />{paused ? 'Putar' : 'Jeda'}</button>
-          {site.momentsVideo && <button onClick={toggleMute}><Icon name={muted ? 'volumeOff' : 'volume'} size={14} />{muted ? 'Suara' : 'Bisukan'}</button>}
+          {src && <button onClick={toggleMute}><Icon name={muted ? 'volumeOff' : 'volume'} size={14} />{muted ? 'Suara' : 'Bisukan'}</button>}
           <button onClick={full}><Icon name="expand" size={14} />Layar penuh</button>
         </div>
       </div>

@@ -13,7 +13,7 @@
   background: var(--ab-card); border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform 0.4s var(--ease), box-shadow 0.4s;
 }
 .vh-word.rv.in:hover { transform: translateY(-6px); }
-.vh-script { font: 700 clamp(52px, 6.4vw, 92px)/1.15 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', var(--body); color: var(--accent-hot); }
+.vh-script { font: 700 clamp(52px, 6.4vw, 92px)/1.15 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', var(--body); color: var(--hot-text); }
 .vh-word h3 { font: 400 clamp(28px, 3vw, 40px)/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
 .vh-word p { font: 500 italic 15px/1.5 var(--body); color: var(--text-2); }
 .vh-no { position: absolute; right: 18px; top: 10px; font: 400 54px/1 var(--display); color: var(--ghost); }

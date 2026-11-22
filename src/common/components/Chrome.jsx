@@ -12,13 +12,13 @@ export function Loader({ onDone }) {
     const quick = prefersReducedMotion();
     let raf;
     const t0 = performance.now();
-    const dur = quick ? 300 : 2000;
+    const dur = quick ? 300 : 1200;
     const tick = (t) => {
       const k = Math.min(1, (t - t0) / dur);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // mulus: awal & akhir sedikit melambat
       setN(Math.min(100, Math.max(1, Math.round(100 * e))));
       if (k < 1) raf = requestAnimationFrame(tick);
-      else setTimeout(() => { setOut(true); setTimeout(onDone, 800); }, 200);
+      else setTimeout(() => { setOut(true); setTimeout(onDone, 800); }, 100);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -28,7 +28,7 @@ export function Loader({ onDone }) {
     <div className={`loader ${out ? 'out' : ''}`} role="progressbar" aria-label="Memuat" aria-valuemin={1} aria-valuemax={100} aria-valuenow={n}>
       <div className="loader-in">
         <VMark className="loader-mark" />
-        <div className="loader-bar"><i style={{ width: `${n}%` }} /></div>
+        <div className="loader-bar"><i style={{ transform: `scaleX(${n / 100})` }} /></div>
         <div className="loader-row"><span>VYRÉZTA</span><span className="loader-pct">{n}%</span></div>
       </div>
     </div>
@@ -36,7 +36,7 @@ export function Loader({ onDone }) {
 }
 
 /* ---------- Embers (partikel api halus di latar) ---------- */
-const EMBERS = Array.from({ length: 22 }, (_, i) => {
+const EMBERS = Array.from({ length: 14 }, (_, i) => {
   const r = (n) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
   return { x: r(1) * 100, d: 11 + r(2) * 10, dl: -r(3) * 20, s: 3 + r(4) * 5, sw: (r(5) - 0.5) * 80, hue: r(6) > 0.6 ? 'peach' : 'red' };
 });

@@ -24,7 +24,7 @@
 .st-hero { display: grid; }
 .st-hero-l { display: grid; justify-items: start; }
 .st h1 { font: 400 clamp(54px, 9.5vw, 140px)/0.9 var(--display); text-transform: uppercase; letter-spacing: 0.005em; }
-.st h1 em { font-style: normal; color: var(--accent-hot); }
+.st h1 em { font-style: normal; color: var(--hot-text); }
 .st-lead { margin-top: 20px; max-width: 54ch; color: var(--text-2); font-size: clamp(14px, 1.5vw, 16px); }
 
 
@@ -287,7 +287,7 @@ a.stc-cta:hover .icon { transform: translate(2px, -2px); }
 
 .stm-clock { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 4px; }
 .stm-time { display: inline-flex; align-items: center; gap: 8px; font: 800 clamp(18px, 2vw, 22px)/1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
-.stm-time .icon { color: var(--accent-hot); }
+.stm-time .icon { color: var(--hot-text); }
 .stm-time small { font: 800 10px var(--body); letter-spacing: 0.16em; padding: 3px 7px; border-radius: 6px; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text-2); }
 .stm-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text-2); opacity: 0.6; }
 .stm-date { font: 600 13.5px var(--body); color: var(--text-2); }
@@ -298,7 +298,7 @@ a.stc-cta:hover .icon { transform: translate(2px, -2px); }
 .rp-sec { display: grid; gap: clamp(20px, 3vw, 34px); margin-top: clamp(10px, 2.4vw, 34px); }
 .rp-head { display: grid; justify-items: start; }
 .rp-head h2 { font: 400 clamp(46px, 7.5vw, 112px)/0.9 var(--display); text-transform: uppercase; letter-spacing: 0.005em; }
-.rp-head h2 em { font-style: normal; color: var(--accent-hot); }
+.rp-head h2 em { font-style: normal; color: var(--hot-text); }
 .rp-lead { margin-top: 16px; max-width: 58ch; color: var(--text-2); font-size: clamp(14px, 1.5vw, 16px); }
 
 .stc.rp .stc-glow { opacity: 0.5; }
