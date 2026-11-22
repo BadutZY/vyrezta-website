@@ -1,0 +1,23 @@
+/* ============================================================
+   Percepatan tampilan awal di HP / tablet (<= 1100px)
+   Hanya MEMPERSINGKAT jeda & durasi animasi masuk beranda agar foto hero
+   dan judul tampil lebih cepat (LCP & Speed Index di PageSpeed). Desktop tidak berubah.
+   File ini dimuat setelah layout.css & sections.css (lihat src/main.jsx).
+   ============================================================ */
+@media (max-width: 1100px) {
+  /* lambang di loader selesai bersamaan dengan loader singkat (lihat Loader di Chrome.jsx) */
+  .loader-mark { animation-duration: 0.35s; }
+
+  /* huruf judul "WELCOME TO VYRÉZTA": jeda antar huruf dipangkas ±70% dan durasi lebih singkat */
+  .hero .ch > span,
+  .hero .t2 .ch > span { transition-duration: 0.55s; transition-delay: calc(var(--d) * 0.3); }
+
+  /* kartu foto & kolom teks muncul lebih awal */
+  .hero.ready .hero-card { transition-delay: 0s; transition-duration: 0.35s, 0.45s, 0.45s; }
+  .hero .hero-side { transition-delay: 0.2s; transition-duration: 0.6s; }
+
+  /* slide pertama langsung tampil penuh (tanpa animasi tirai 1,2 dtk); slide berikutnya tetap beranimasi */
+  .slide.on.first,
+  .slide:nth-child(3n + 2).on.first,
+  .slide:nth-child(3n + 3).on.first { animation: none; }
+}

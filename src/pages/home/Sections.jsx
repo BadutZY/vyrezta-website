@@ -32,14 +32,16 @@ export function Info() {
           <span className="f-badge"><i />{announcement.badge}</span>
           <div className="f-video" style={{ aspectRatio: announcement.ratio || '16 / 9' }}>
             {announcement.video ? (
-              /* #t=0.001 -> browser menampilkan frame pertama video sebagai thumbnail (tanpa poster).
-                 Tidak ada autoplay: video baru berputar saat tombol play ditekan. */
+              /* Video 9 MB ini TIDAK diunduh saat halaman dibuka: yang tampil hanya gambar poster kecil (±11 KB),
+                 video baru diunduh saat tombol play ditekan (preload="none"). Ini penyebab terbesar skor PageSpeed mobile
+                 turun, karena dulu seluruh video ikut terunduh di beranda. */
               <video
                 className="f-player"
-                src={`${announcement.video}#t=0.001`}
+                src={announcement.video}
+                poster={announcement.poster}
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
               />
             ) : (
               <div className="f-art"><VMark className="f-mark" /><div className="f-lines" /></div>

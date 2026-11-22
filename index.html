@@ -13,18 +13,40 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Warna latar langsung ada sejak byte pertama (tidak ada kilatan putih sebelum CSS selesai dimuat) -->
+    <style>
+      html { background: #F9EAD6; }
+      html[data-theme='dark'] { background: #140504; }
+      body { margin: 0; }
+    </style>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Font dimuat tanpa memblokir tampilan awal (teks tetap tampil dengan font cadangan lalu berganti) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+    <!-- Font utama (hanya Anton + Plus Jakarta Sans = yang dipakai beranda). Dimuat tanpa memblokir tampilan awal. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+
     <!-- Foto slide pertama hero: mulai diunduh lebih awal (samakan dengan site.heroImages[0] di src/common/data/content.js) -->
-    <link rel="preload" as="image" href="/home/fotos/kimmy-home1.jfif" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/fotos/kimmy-home1.webp" type="image/webp" fetchpriority="high" />
+
     <script>
       try {
         var t = localStorage.getItem('vyrezta-theme');
         if (t) document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
+      /* Font tambahan (Caveat, Playfair Display, Noto Sans Devanagari) hanya dipakai halaman lain / chat:
+         dimuat belakangan saat browser senggang, jadi tidak ikut membebani pemuatan beranda. */
+      addEventListener('load', function () {
+        var go = function () {
+          var l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Playfair+Display:wght@600;700;800&display=swap';
+          document.head.appendChild(l);
+        };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+        else setTimeout(go, 2500);
+      });
     </script>
   </head>
   <body>

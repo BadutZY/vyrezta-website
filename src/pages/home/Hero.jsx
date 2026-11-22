@@ -76,6 +76,8 @@ export default function Hero({ ready }) {
   const [prev, setPrev] = useState(-1); // slide yang sedang keluar (tetap terlihat sampai transisi selesai)
   const [hold, setHold] = useState(false);
   const [live, setLive] = useState(true); // false saat hero sudah di luar layar -> semua animasi & slider dijeda
+  const [started, setStarted] = useState(false); // false = slide pertama masih tampil pertama kali (tanpa animasi tirai, langsung terlihat)
+  const [rest, setRest] = useState(false); // foto slide 2 & 3 baru diunduh setelah halaman tenang (foto pertama = LCP tidak berebut bandwidth)
   const paused = hold || !live;
   const stage = useRef(null);
   const cur = useRef(0);
@@ -83,6 +85,8 @@ export default function Hero({ ready }) {
 
   const go = useCallback((n) => {
     if (n === cur.current) return;
+    setStarted(true);
+    setRest(true);
     setPrev(cur.current);
     cur.current = n;
     setSlide(n);
@@ -91,6 +95,16 @@ export default function Hero({ ready }) {
   }, []);
 
   useEffect(() => () => clearTimeout(clearPrev.current), []);
+
+  // setelah hero tampil dan browser senggang, unduh foto slide berikutnya
+  useEffect(() => {
+    if (!ready || rest) return undefined;
+    let id = 0;
+    const run = () => setRest(true);
+    if (window.requestIdleCallback) id = requestIdleCallback(run, { timeout: 2500 });
+    else id = setTimeout(run, 1500);
+    return () => { if (window.cancelIdleCallback && window.requestIdleCallback) cancelIdleCallback(id); else clearTimeout(id); };
+  }, [ready, rest]);
 
   useEffect(() => {
     if (paused || prefersReducedMotion()) return;
@@ -150,8 +164,8 @@ export default function Hero({ ready }) {
         <div className="hero-card" onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}>
           <div className="hero-card-in">
             {heroSlides.map((s, i) => (
-              <div key={i} className={`slide ${slide === i ? 'on' : ''} ${prev === i ? 'prev' : ''}`} aria-hidden={slide !== i}>
-                {site.heroImages[i] ? <img src={site.heroImages[i]} alt="" decoding="async" draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} /> : <SlideArt i={i} />}
+              <div key={i} className={`slide ${slide === i ? 'on' : ''} ${prev === i ? 'prev' : ''} ${i === 0 && !started ? 'first' : ''}`} aria-hidden={slide !== i}>
+                {site.heroImages[i] ? <img src={i === 0 || rest ? site.heroImages[i] : undefined} alt="" width="820" height={i === 0 ? 616 : 1092} decoding={i === 0 ? 'sync' : 'async'} draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} /> : <SlideArt i={i} />}
               </div>
             ))}
             <i key={`sw${slide}`} className="slide-sweep" aria-hidden="true" />

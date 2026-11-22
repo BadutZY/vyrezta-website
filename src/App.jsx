@@ -4,31 +4,37 @@ import { CrossMarquee, Marquee } from './common/components/Common';
 import Hero from './pages/home/Hero';
 import { Explore, Info, Journey, Moments } from './pages/home/Sections';
 import { Calendar, Footer, Videos } from './pages/home/Sections2';
-import ChatWidget from './common/chat/ChatWidget';
 import { marquees } from './common/data/content';
 import { goTo, installLinkInterceptor, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './common/hooks/hooks';
 import { VMark } from './common/components/Logo';
 import Jadwal from './pages/schedule/schedule/Schedule';
 import Icon from './common/components/Icons';
 
+/* CSS halaman lain (src/common/styles/pages.js) dimuat bersama kode halamannya, bukan di beranda (hemat ±290 KB CSS di HP). */
+const loadPageStyles = () => import('./common/styles/pages.js');
+const withStyles = (load) => () => Promise.all([loadPageStyles(), load()]).then(([, mod]) => mod);
+
+/* Widget chat (±24 KB JS + 23 KB CSS) tidak dibutuhkan untuk tampilan awal: dimuat belakangan, saat browser senggang. */
+const ChatWidget = lazy(() => Promise.all([import('./common/chat/chat.css'), import('./common/chat/ChatWidget')]).then(([, mod]) => mod));
+
 /* Halaman selain beranda & Jadwal dimuat terpisah (code splitting): pengunjung beranda tidak perlu mengunduh kode halaman lain.
    Kode halaman diunduh lebih awal saat tautan diklik (selama tirai transisi menutup) dan di waktu senggang setelah beranda tampil. */
 const PAGES = {
-  'about-kimmy': () => import('./pages/about/kimmy/AboutKimmy'),
-  'about-vyrezta': () => import('./pages/about/vyrezta/AboutVyrezta'),
-  'project-pinnacle': () => import('./pages/project/pinnacle/ProjectPinnacle'),
-  'project-saisho': () => import('./pages/project/saisho/ProjectSaisho'),
-  'project-vishalarasa': () => import('./pages/project/vishalarasa/ProjectVishalarasa'),
-  'project-aurora': () => import('./pages/project/aurora/ProjectAurora'),
-  'project-nalura': () => import('./pages/project/nalura/ProjectNalura'),
-  'gallery': () => import('./pages/gallery/Gallery'),
-  'streaming': () => import('./pages/schedule/streaming/Streaming'),
-  'news': () => import('./pages/schedule/news/News'),
-  'news-detail': () => import('./pages/schedule/news/pages/NewsDetail'),
-  'gabung': () => import('./pages/join/Join'),
-  'merch-feedme': () => import('./pages/merchandise/feed-me/MerchFeedMe'),
-  'merch-stayalive': () => import('./pages/merchandise/stay-alive/StayAlive'),
-  'merch-birthday': () => import('./pages/merchandise/birthday/MerchBirthday'),
+  'about-kimmy': withStyles(() => import('./pages/about/kimmy/AboutKimmy')),
+  'about-vyrezta': withStyles(() => import('./pages/about/vyrezta/AboutVyrezta')),
+  'project-pinnacle': withStyles(() => import('./pages/project/pinnacle/ProjectPinnacle')),
+  'project-saisho': withStyles(() => import('./pages/project/saisho/ProjectSaisho')),
+  'project-vishalarasa': withStyles(() => import('./pages/project/vishalarasa/ProjectVishalarasa')),
+  'project-aurora': withStyles(() => import('./pages/project/aurora/ProjectAurora')),
+  'project-nalura': withStyles(() => import('./pages/project/nalura/ProjectNalura')),
+  'gallery': withStyles(() => import('./pages/gallery/Gallery')),
+  'streaming': withStyles(() => import('./pages/schedule/streaming/Streaming')),
+  'news': withStyles(() => import('./pages/schedule/news/News')),
+  'news-detail': withStyles(() => import('./pages/schedule/news/pages/NewsDetail')),
+  'gabung': withStyles(() => import('./pages/join/Join')),
+  'merch-feedme': withStyles(() => import('./pages/merchandise/feed-me/MerchFeedMe')),
+  'merch-stayalive': withStyles(() => import('./pages/merchandise/stay-alive/StayAlive')),
+  'merch-birthday': withStyles(() => import('./pages/merchandise/birthday/MerchBirthday')),
 };
 const AboutKimmy = lazy(PAGES['about-kimmy']);
 const AboutVyrezta = lazy(PAGES['about-vyrezta']);
@@ -54,6 +60,7 @@ const T_OPEN = 900; // lama animasi membuka sebelum overlay disembunyikan
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const [chatOn, setChatOn] = useState(false); // widget chat dimuat belakangan (lihat ChatWidget di atas)
   const [theme, toggleTheme] = useTheme();
   const scrolled = useScrolled(30);
   const [toast, setToast] = useState('');
@@ -111,15 +118,33 @@ export default function App() {
     }, T_SWAP);
   }, [route]);
 
-  // setelah beranda tampil dan browser senggang, siapkan kode halaman lain di latar belakang (navigasi jadi instan)
+  // Halaman "Jadwal" ikut bundel utama (kalendernya tampil di beranda), tapi CSS halaman lain tetap dimuat terpisah
+  useEffect(() => { if (route === 'jadwal') loadPageStyles().catch(() => {}); }, [route]);
+
+  // Widget chat: dipasang setelah beranda tampil dan browser senggang (bukan bagian dari pemuatan awal)
   useEffect(() => {
-    if (!ready) return;
+    if (!ready) return undefined;
+    let id = 0;
+    const run = () => setChatOn(true);
+    if (window.requestIdleCallback) id = requestIdleCallback(run, { timeout: 3000 });
+    else id = setTimeout(run, 1500);
+    return () => { if (window.cancelIdleCallback && window.requestIdleCallback) cancelIdleCallback(id); else clearTimeout(id); };
+  }, [ready]);
+
+  // setelah beranda tampil dan browser senggang, siapkan kode halaman lain di latar belakang (navigasi jadi instan).
+  // Dilewati bila pengunjung memakai Penghemat Data / koneksi 2G-3G; di layar kecil ditunda lebih lama supaya tidak
+  // berebut bandwidth dengan pemuatan beranda (pengukuran PageSpeed mobile).
+  useEffect(() => {
+    if (!ready) return undefined;
+    const conn = navigator.connection || {};
+    if (conn.saveData || /(^|-)[23]g$/.test(conn.effectiveType || '')) return undefined;
+    const small = matchMedia('(max-width: 1100px)').matches;
     let t2 = 0;
     const t1 = setTimeout(() => {
       const run = () => Object.values(PAGES).forEach((load) => load().catch(() => {}));
       if (window.requestIdleCallback) t2 = requestIdleCallback(run, { timeout: 4000 });
       else t2 = setTimeout(run, 1000);
-    }, 6000);
+    }, small ? 15000 : 6000);
     return () => { clearTimeout(t1); if (window.cancelIdleCallback) cancelIdleCallback(t2); };
   }, [ready]);
 
@@ -201,7 +226,11 @@ export default function App() {
       </Suspense>
 
       <Footer />
-      <ChatWidget ready={ready} />
+      {chatOn && (
+        <Suspense fallback={null}>
+          <ChatWidget ready={ready} />
+        </Suspense>
+      )}
 
       <div className={`pt ${phase}`} aria-hidden="true">
         <div className="pt-layer a">{SLATS.map((i) => <i key={i} style={{ '--i': i }} />)}</div>

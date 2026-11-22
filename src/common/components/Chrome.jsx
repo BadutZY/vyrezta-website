@@ -5,27 +5,32 @@ import { navItems } from '../data/content';
 import { ROUTE_PATH, goTo, navigate, prefersReducedMotion, useScrollLock } from '../hooks/hooks';
 
 /* ---------- Loader ---------- */
+/* Loader sengaja singkat: selama loader tampil, konten beranda belum terlihat, dan itu langsung menambah
+   waktu LCP / Speed Index di PageSpeed. HP: ±0,35 dtk isi + 0,4 dtk buka (dulu 1,2 + 0,8 dtk). */
+const isSmallScreen = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1100px)').matches;
 export function Loader({ onDone }) {
   const [n, setN] = useState(1);
   const [out, setOut] = useState(false);
+  const small = useRef(isSmallScreen()).current;
+  const closeMs = small ? 400 : 800;
   useEffect(() => {
     const quick = prefersReducedMotion();
     let raf;
     const t0 = performance.now();
-    const dur = quick ? 300 : 1200;
+    const dur = quick ? 200 : small ? 350 : 900;
     const tick = (t) => {
       const k = Math.min(1, (t - t0) / dur);
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // mulus: awal & akhir sedikit melambat
       setN(Math.min(100, Math.max(1, Math.round(100 * e))));
       if (k < 1) raf = requestAnimationFrame(tick);
-      else setTimeout(() => { setOut(true); setTimeout(onDone, 800); }, 100);
+      else setTimeout(() => { setOut(true); setTimeout(onDone, closeMs); }, small ? 0 : 80);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line
   }, []);
   return (
-    <div className={`loader ${out ? 'out' : ''}`} role="progressbar" aria-label="Memuat" aria-valuemin={1} aria-valuemax={100} aria-valuenow={n}>
+    <div className={`loader ${out ? 'out' : ''}`} style={small ? { transitionDuration: `${closeMs}ms` } : undefined} role="progressbar" aria-label="Memuat" aria-valuemin={1} aria-valuemax={100} aria-valuenow={n}>
       <div className="loader-in">
         <VMark className="loader-mark" />
         <div className="loader-bar"><i style={{ transform: `scaleX(${n / 100})` }} /></div>
@@ -41,9 +46,11 @@ const EMBERS = Array.from({ length: 14 }, (_, i) => {
   return { x: r(1) * 100, d: 11 + r(2) * 10, dl: -r(3) * 20, s: 3 + r(4) * 5, sw: (r(5) - 0.5) * 80, hue: r(6) > 0.6 ? 'peach' : 'red' };
 });
 export function Embers() {
+  // HP: 6 partikel saja (dulu 14) -> lebih sedikit animasi yang berjalan terus-menerus
+  const list = useRef(isSmallScreen() ? EMBERS.slice(0, 6) : EMBERS).current;
   return (
     <div className="embers" aria-hidden="true">
-      {EMBERS.map((e, i) => (
+      {list.map((e, i) => (
         <span key={i} className={`ember ${e.hue}`} style={{ '--x': `${e.x}%`, '--d': `${e.d}s`, '--dl': `${e.dl}s`, '--s': `${e.s}px`, '--sway': `${e.sw}px` }} />
       ))}
     </div>
@@ -246,13 +253,14 @@ export function ScrollUi() {
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const onSize = () => { measure(); onScroll(); };
-    measure();
-    paint();
+    // Tidak ada measure()/paint() sinkron saat mount (memaksa reflow). ResizeObserver di bawah langsung
+    // memanggil onSize() sekali setelah layout selesai, jadi ukuran awal tetap terisi.
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onSize);
     // tinggi halaman berubah (ganti halaman, gambar/konten selesai dimuat) -> ukur ulang tanpa memaksa layout saat scroll
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onSize) : null;
     ro?.observe(document.body);
+    if (!ro) requestAnimationFrame(onSize);
     return () => {
       removeEventListener('scroll', onScroll);
       removeEventListener('resize', onSize);

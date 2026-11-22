@@ -9,9 +9,9 @@ export const site = {
   tagline: 'Fanbase',
   established: 'Est. 2023',
   heroImages: [
-    '/home/fotos/kimmy-home1.jfif',
-    '/home/fotos/kimmy-home2.jfif',
-    '/home/fotos/kimmy-home3.jfif'
+    '/home/fotos/kimmy-home1.webp',
+    '/home/fotos/kimmy-home2.webp',
+    '/home/fotos/kimmy-home3.webp'
   ],
   joinLink: 'https://docs.google.com/forms/d/e/1FAIpQLScaAiTa0MDBkZwvG2Dg0TnivoYh_Z8OOk5lvNvc_m2MA7IA5g/closedform',
   judul: 'Kimmy Moment',
@@ -86,6 +86,7 @@ export const stats = [
 export const announcement = {
   badge: 'Pengumuman utama',
   video: '/home/videos/vyrezta.mp4', // ganti dengan path mp4 milikmu (di folder public)
+  poster: '/home/videos/vyrezta-poster.webp', // gambar sampul video (supaya video 9 MB tidak diunduh sebelum diputar)
   ratio: '16 / 9', // bentuk bingkai video; video kamu 4:3, isi '4 / 3' kalau ingin tanpa bar hitam di kiri-kanan
   title: 'Perubahan dari GROVY menjadi VYRÉZTA',
   body:
