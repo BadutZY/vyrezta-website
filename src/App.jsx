@@ -143,23 +143,18 @@ export default function App() {
     }, T_SWAP);
   }, [route]);
 
-  // Widget chat: dipasang setelah beranda tampil. Desktop: saat browser senggang.
-  // HP: menunggu sentuhan/scroll pertama (atau 10 dtk) supaya tidak berebut bandwidth dengan pemuatan awal.
+  // Widget chat: dipasang setelah beranda tampil, menunggu interaksi pertama pengunjung (atau 10 dtk) supaya
+  // kode + CSS chat tidak berebut bandwidth/CPU dengan pemuatan awal (HP: sentuhan/scroll, desktop: mouse/scroll).
   useEffect(() => {
     if (!ready) return undefined;
     let id = 0;
     const run = () => setChatOn(true);
-    if (isSmall()) {
-      const evs = ['pointerdown', 'scroll', 'keydown'];
-      const stop = () => { evs.forEach((e) => removeEventListener(e, fire)); clearTimeout(id); };
-      const fire = () => { stop(); run(); };
-      evs.forEach((e) => addEventListener(e, fire, { passive: true, once: true }));
-      id = setTimeout(fire, 10000);
-      return stop;
-    }
-    if (window.requestIdleCallback) id = requestIdleCallback(run, { timeout: 3000 });
-    else id = setTimeout(run, 1500);
-    return () => { if (window.cancelIdleCallback && window.requestIdleCallback) cancelIdleCallback(id); else clearTimeout(id); };
+    const evs = isSmall() ? ['pointerdown', 'scroll', 'keydown'] : ['pointermove', 'pointerdown', 'scroll', 'keydown'];
+    const stop = () => { evs.forEach((e) => removeEventListener(e, fire)); clearTimeout(id); };
+    const fire = () => { stop(); run(); };
+    evs.forEach((e) => addEventListener(e, fire, { passive: true, once: true }));
+    id = setTimeout(fire, 10000);
+    return stop;
   }, [ready]);
 
   // setelah beranda tampil dan browser senggang, siapkan kode halaman lain di latar belakang (navigasi jadi instan).

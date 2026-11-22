@@ -305,16 +305,24 @@ export function useDragScroll() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Pengukuran awal TIDAK dilakukan sinkron saat mount (memaksa reflow, audit "Ubah posisi/geometri yang dipaksa").
+    // ResizeObserver memanggil upd() sekali setelah layout selesai, dan lagi saat ukuran carousel berubah.
+    let raf = 0;
     const upd = () => {
+      raf = 0;
       const max = el.scrollWidth - el.clientWidth;
       setProgress(max > 0 ? el.scrollLeft / max : 0);
     };
-    upd();
-    el.addEventListener('scroll', upd, { passive: true });
-    addEventListener('resize', upd);
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null;
+    if (ro) ro.observe(el);
+    else addEventListener('resize', onScroll);
     return () => {
-      el.removeEventListener('scroll', upd);
-      removeEventListener('resize', upd);
+      el.removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onScroll);
+      if (ro) ro.disconnect();
+      cancelAnimationFrame(raf);
     };
   }, []);
 
