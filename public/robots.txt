@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://vyrezta.vercel.app/sitemap.xml
+Agentmap: https://vyrezta.vercel.app/.well-known/ard.json

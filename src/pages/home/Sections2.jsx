@@ -5,11 +5,9 @@ import { Button, Reveal, SectionHead } from '../../common/components/Common';
 import { footerCols, site } from '../../common/data/content';
 import { videos } from './data/videos';
 import { getYouTubeId, useYouTubeMeta } from '../../common/hooks/youtube';
-import { ROUTE_PATH, goTo, navigate, useDragScroll } from '../../common/hooks/hooks';
+import { ROUTE_PATH, goTo, navigate, useDragScroll, useInView } from '../../common/hooks/hooks';
 
-/* ================= KALENDER ================= */
-/* Kalender Home memakai komponen yang sama dengan halaman Jadwal (lihat Schedule.jsx). */
-export { CalendarSection as Calendar } from '../schedule/schedule/Schedule';
+/* Kalender beranda dirender oleh HomeCalendar di src/App.jsx (dimuat saat mendekati layar). */
 
 /* ================= VIDEO ================= */
 /* Data video ada di src/pages/home/data/videos.js. Judul, tanggal & durasi diambil otomatis dari YouTube. */
@@ -22,11 +20,13 @@ export function Videos() {
       .filter((v) => v.id),
     []
   );
-  const meta = useYouTubeMeta(items.map((v) => v.id));
+  // judul/durasi dari YouTube baru diambil saat section mendekati layar (bukan saat halaman dibuka)
+  const [vref, near] = useInView({ rootMargin: '600px 0px' });
+  const meta = useYouTubeMeta(near ? items.map((v) => v.id) : []);
   const [playing, setPlaying] = useState(null);
 
   return (
-    <section id="video" className="sec sec-wide">
+    <section id="video" className="sec sec-wide" ref={vref}>
       <div className="sec-inner">
         <SectionHead eyebrow="YouTube" title="Featured" accent="Videos" ghost="VIDEOS" row
           desc="Ikuti keseruan, vlog, show practice, serta momen terbaik VYRÉZTA.">

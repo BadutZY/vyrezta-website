@@ -3,16 +3,38 @@ import { Embers, Loader, Navbar, ScrollUi } from './common/components/Chrome';
 import { CrossMarquee, Marquee } from './common/components/Common';
 import Hero from './pages/home/Hero';
 import { Explore, Info, Journey, Moments } from './pages/home/Sections';
-import { Calendar, Footer, Videos } from './pages/home/Sections2';
+import { Footer, Videos } from './pages/home/Sections2';
 import { marquees } from './common/data/content';
 import { goTo, installLinkInterceptor, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './common/hooks/hooks';
 import { VMark } from './common/components/Logo';
-import Jadwal from './pages/schedule/schedule/Schedule';
 import Icon from './common/components/Icons';
 
 /* CSS halaman lain (src/common/styles/pages.js) dimuat bersama kode halamannya, bukan di beranda (hemat ±290 KB CSS di HP). */
 const loadPageStyles = () => import('./common/styles/pages.js');
 const withStyles = (load) => () => Promise.all([loadPageStyles(), load()]).then(([, mod]) => mod);
+
+/* Halaman Jadwal + kalender beranda (Schedule.jsx ±80 KB JS dan schedule.css ±30 KB) tidak ikut bundel utama lagi. */
+const loadSchedule = () => Promise.all([import('./pages/schedule/schedule/css/schedule.css'), import('./pages/schedule/schedule/Schedule')]).then(([, mod]) => mod);
+const CalendarSection = lazy(() => loadSchedule().then((mod) => ({ default: mod.CalendarSection })));
+const isSmall = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1100px)').matches;
+
+/* Kalender di beranda baru dimuat (kode + data /api/jadwal) saat section-nya mendekati layar.
+   Penampung ber-id "kalender" tetap ada supaya tautan #kalender tetap bisa menggulir ke sini. */
+function HomeCalendar() {
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (on) return undefined;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setOn(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: '800px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [on]);
+  const holder = <section id="kalender" className="sec" ref={on ? undefined : ref} style={{ minHeight: 720 }} aria-hidden="true" />;
+  if (!on) return holder;
+  return <Suspense fallback={holder}><CalendarSection /></Suspense>;
+}
 
 /* Widget chat (±24 KB JS + 23 KB CSS) tidak dibutuhkan untuk tampilan awal: dimuat belakangan, saat browser senggang. */
 const ChatWidget = lazy(() => Promise.all([import('./common/chat/chat.css'), import('./common/chat/ChatWidget')]).then(([, mod]) => mod));
@@ -31,6 +53,7 @@ const PAGES = {
   'streaming': withStyles(() => import('./pages/schedule/streaming/Streaming')),
   'news': withStyles(() => import('./pages/schedule/news/News')),
   'news-detail': withStyles(() => import('./pages/schedule/news/pages/NewsDetail')),
+  'jadwal': withStyles(loadSchedule),
   'gabung': withStyles(() => import('./pages/join/Join')),
   'merch-feedme': withStyles(() => import('./pages/merchandise/feed-me/MerchFeedMe')),
   'merch-stayalive': withStyles(() => import('./pages/merchandise/stay-alive/StayAlive')),
@@ -48,6 +71,7 @@ const Streaming = lazy(PAGES['streaming']);
 const News = lazy(PAGES['news']);
 const NewsDetail = lazy(PAGES['news-detail']);
 const Join = lazy(PAGES['gabung']);
+const Jadwal = lazy(PAGES['jadwal']);
 const MerchFeedMe = lazy(PAGES['merch-feedme']);
 const StayAlive = lazy(PAGES['merch-stayalive']);
 const MerchBirthday = lazy(PAGES['merch-birthday']);
@@ -59,7 +83,8 @@ const T_SWAP = 760; // halaman diganti saat layar tertutup penuh
 const T_OPEN = 900; // lama animasi membuka sebelum overlay disembunyikan
 
 export default function App() {
-  const [ready, setReady] = useState(false);
+  // HP / tablet: tanpa loader, beranda langsung tampil (loader menambah waktu LCP di PageSpeed mobile). Desktop tetap memakai loader.
+  const [ready, setReady] = useState(() => isSmall());
   const [chatOn, setChatOn] = useState(false); // widget chat dimuat belakangan (lihat ChatWidget di atas)
   const [theme, toggleTheme] = useTheme();
   const scrolled = useScrolled(30);
@@ -118,14 +143,20 @@ export default function App() {
     }, T_SWAP);
   }, [route]);
 
-  // Halaman "Jadwal" ikut bundel utama (kalendernya tampil di beranda), tapi CSS halaman lain tetap dimuat terpisah
-  useEffect(() => { if (route === 'jadwal') loadPageStyles().catch(() => {}); }, [route]);
-
-  // Widget chat: dipasang setelah beranda tampil dan browser senggang (bukan bagian dari pemuatan awal)
+  // Widget chat: dipasang setelah beranda tampil. Desktop: saat browser senggang.
+  // HP: menunggu sentuhan/scroll pertama (atau 10 dtk) supaya tidak berebut bandwidth dengan pemuatan awal.
   useEffect(() => {
     if (!ready) return undefined;
     let id = 0;
     const run = () => setChatOn(true);
+    if (isSmall()) {
+      const evs = ['pointerdown', 'scroll', 'keydown'];
+      const stop = () => { evs.forEach((e) => removeEventListener(e, fire)); clearTimeout(id); };
+      const fire = () => { stop(); run(); };
+      evs.forEach((e) => addEventListener(e, fire, { passive: true, once: true }));
+      id = setTimeout(fire, 10000);
+      return stop;
+    }
     if (window.requestIdleCallback) id = requestIdleCallback(run, { timeout: 3000 });
     else id = setTimeout(run, 1500);
     return () => { if (window.cancelIdleCallback && window.requestIdleCallback) cancelIdleCallback(id); else clearTimeout(id); };
@@ -218,7 +249,7 @@ export default function App() {
           <Explore />
           <Moments />
           <Journey />
-          <Calendar />
+          <HomeCalendar />
           <CrossMarquee {...marquees.video} />
           <Videos />
         </main>

@@ -241,7 +241,32 @@ function chatApi(mode) {
   };
 }
 
+/**
+ * Menyisipkan CSS utama langsung ke dalam index.html saat build (<style>), menggantikan <link rel="stylesheet">.
+ * Dengan begitu browser tidak perlu menunggu satu permintaan jaringan lagi sebelum bisa menggambar halaman
+ * (audit "Permintaan pemblokiran render" di PageSpeed). Hanya CSS beranda; CSS halaman lain tetap file terpisah.
+ */
+function inlineMainCss() {
+  return {
+    name: 'vyrezta-inline-main-css',
+    apply: 'build',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx || !ctx.bundle) return html;
+        return html.replace(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/g, (tag, href) => {
+          const asset = ctx.bundle[href.replace(/^\//, '')];
+          if (!asset || asset.type !== 'asset') return tag;
+          const css = typeof asset.source === 'string' ? asset.source : Buffer.from(asset.source).toString('utf8');
+          return `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`;
+        });
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi(), chatApi(mode)],
+  plugins: [react(), inlineMainCss(), jadwalApi(mode), sosmedApi(mode), liveApi(mode), replayApi(mode), youtubeApi(mode), newsApi(mode), mediaApi(), hlsApi(), chatApi(mode)],
   base: '/',
 }));

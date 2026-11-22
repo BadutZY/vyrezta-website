@@ -165,7 +165,7 @@ export default function Hero({ ready }) {
           <div className="hero-card-in">
             {heroSlides.map((s, i) => (
               <div key={i} className={`slide ${slide === i ? 'on' : ''} ${prev === i ? 'prev' : ''} ${i === 0 && !started ? 'first' : ''}`} aria-hidden={slide !== i}>
-                {site.heroImages[i] ? <img src={i === 0 || rest ? site.heroImages[i] : undefined} alt="" width="820" height={i === 0 ? 616 : 1092} decoding={i === 0 ? 'sync' : 'async'} draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} /> : <SlideArt i={i} />}
+                {site.heroImages[i] ? <img src={i === 0 || rest ? site.heroImages[i] : undefined} alt="" width={i === 0 ? 680 : 820} height={i === 0 ? 511 : 1092} decoding={i === 0 ? 'sync' : 'async'} draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} /> : <SlideArt i={i} />}
               </div>
             ))}
             <i key={`sw${slide}`} className="slide-sweep" aria-hidden="true" />

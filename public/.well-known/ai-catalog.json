@@ -1,0 +1,26 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:vyrezta.vercel.app:site:vyrezta-fanbase",
+      "displayName": "VYRÉZTA Fanbase Website",
+      "type": "application/vnd.vyrezta.site-info+json",
+      "description": "Website fanbase untuk Victoria Kimberly (Kimmy) JKT48: jadwal theater, live streaming, berita JKT48, galeri, project fanbase, merchandise, dan informasi bergabung. Bahasa Indonesia.",
+      "version": "1.0",
+      "tags": ["jkt48", "fanbase", "kimmy", "indonesia"],
+      "representativeQueries": [
+        "jadwal theater Kimmy JKT48",
+        "berita terbaru JKT48",
+        "cara bergabung dengan fanbase Kimmy JKT48",
+        "merchandise fanbase Kimmy JKT48"
+      ],
+      "data": {
+        "name": "VYRÉZTA",
+        "language": "id",
+        "url": "https://vyrezta.vercel.app/",
+        "documentation": "https://vyrezta.vercel.app/llms.txt",
+        "sitemap": "https://vyrezta.vercel.app/sitemap.xml"
+      }
+    }
+  ]
+}
