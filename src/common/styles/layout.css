@@ -246,6 +246,15 @@ a.dd-item.on b { color: var(--hot-text); }
 .dd-item.soon { opacity: 0.55; cursor: not-allowed; }
 .dd-item em { position: absolute; right: 12px; top: 12px; font: 800 8px var(--body); font-style: normal; letter-spacing: 0.16em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-2); }
 
+/* Dropdown berkelompok (Merchandise): VYRÉZTA (kiri) dan JKT48 Resmi (kanan), judul saja tanpa deskripsi */
+.dd-panel.has-groups { width: 600px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 12px; }
+.dd-group { min-width: 0; }
+.dd-group + .dd-group { margin-top: 0; margin-left: 12px; padding-top: 0; padding-left: 12px; border-top: 0; border-left: 1px dashed var(--line); }
+.dd-group-head { display: flex; align-items: center; padding: 6px 14px 12px; margin-bottom: 6px; border-bottom: 2px solid var(--crimson); }
+.dd-group-title { font: 800 17px/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hot-text); }
+.dd-group.g-jkt48 .dd-group-head { border-bottom-color: var(--text); }
+.dd-group.g-jkt48 .dd-group-title { color: var(--text); }
+
 /* drawer: accordion About */
 .drawer-group { opacity: 0; transform: translateY(30px); transition: 0.5s var(--ease); }
 .drawer.open .drawer-group { opacity: 1; transform: none; transition-delay: calc(0.25s + var(--i) * 60ms); }
@@ -263,6 +272,11 @@ a.dd-item.on b { color: var(--hot-text); }
 }
 .drawer-sub a.on { color: var(--red); }
 .drawer-sub .soon { opacity: 0.5; }
+.drawer-subgroup { display: grid; }
+.drawer-subgroup + .drawer-subgroup { margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(249, 234, 214, 0.25); }
+.drawer-sub-title { display: flex; align-items: center; gap: 10px; font: 800 11px var(--body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--cream); }
+.drawer-sub-title em { font: 800 9px var(--body); font-style: normal; letter-spacing: 0.16em; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(249, 234, 214, 0.4); color: var(--peach); }
+.drawer-sub-note { margin: 4px 0 4px; font: 500 12px/1.45 var(--body); color: rgba(249, 234, 214, 0.7); }
 .drawer-sub .soon em { font: 800 9px var(--body); font-style: normal; letter-spacing: 0.16em; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(249, 234, 214, 0.3); }
 .nav-links a.dd-item { color: var(--text); font: 500 12px var(--body); letter-spacing: 0; text-transform: none; }
 .nav-links a.dd-item small { font: 500 12px/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--text-2); }

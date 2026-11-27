@@ -5,6 +5,42 @@ import { Button, Reveal, SectionHead } from '../../common/components/Common';
 import { announcement, corners, quickLinks, site, stats, timeline } from '../../common/data/content';
 import { ROUTE_PATH, goTo, navigate, useCountUp, useDragScroll, useInView, usePresence, useScrollLock } from '../../common/hooks/hooks';
 
+/* Thumbnail video pengumuman: gambar sampul + tombol play. Video baru dimuat dan diputar setelah ditekan. */
+function AnnouncementVideo({ src, poster, title }) {
+  const ref = useRef(null);
+  const [started, setStarted] = useState(false);
+  const [posterOk, setPosterOk] = useState(!!poster);
+
+  const start = () => setStarted(true);
+  // setelah tombol play ditekan, sumber video baru terpasang lalu diputar
+  useEffect(() => {
+    const v = ref.current;
+    if (started && v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  }, [started]);
+
+  return (
+    <>
+      <video
+        ref={ref}
+        className="f-player"
+        src={started ? src : undefined}
+        poster={poster}
+        controls={started}
+        playsInline
+        preload="none"
+        autoPlay={started}
+      />
+      {!started && (
+        <button type="button" className="f-thumb" onClick={start} aria-label={`Putar video: ${title}`}>
+          {posterOk && <img src={poster} alt="" loading="lazy" decoding="async" draggable="false" onError={() => setPosterOk(false)} />}
+          <span className="f-thumb-shade" />
+          <span className="f-thumb-play"><Icon name="play" size={26} /></span>
+        </button>
+      )}
+    </>
+  );
+}
+
 /* ================= INFO ================= */
 export function Info() {
   return (
@@ -32,17 +68,10 @@ export function Info() {
           <span className="f-badge"><i />{announcement.badge}</span>
           <div className="f-video" style={{ aspectRatio: announcement.ratio || '16 / 9' }}>
             {announcement.video ? (
-              /* Video 9 MB ini TIDAK diunduh saat halaman dibuka: yang tampil hanya gambar poster kecil (±11 KB),
-                 video baru diunduh saat tombol play ditekan (preload="none"). Ini penyebab terbesar skor PageSpeed mobile
+              /* Video 9 MB ini TIDAK diunduh saat halaman dibuka: yang tampil hanya thumbnail kecil (announcement.poster di content.js),
+                 video baru diunduh saat tombol play ditekan. Ini penyebab terbesar skor PageSpeed mobile
                  turun, karena dulu seluruh video ikut terunduh di beranda. */
-              <video
-                className="f-player"
-                src={announcement.video}
-                poster={announcement.poster}
-                controls
-                playsInline
-                preload="none"
-              />
+              <AnnouncementVideo src={announcement.video} poster={announcement.poster} title={announcement.title} />
             ) : (
               <div className="f-art"><VMark className="f-mark" /><div className="f-lines" /></div>
             )}
@@ -209,10 +238,19 @@ export function Moments() {
   const [muted, setMuted] = useState(true);
   const portrait = usePortrait();
   const [mobileFail, setMobileFail] = useState(false); // file video mobile belum ada / gagal dimuat -> pakai video desktop
+  const [ready, setReady] = useState(false); // video sudah punya gambar pertama -> foto pengganti dipudarkan
+  const [posterMobileFail, setPosterMobileFail] = useState(false); // foto mobile belum ada -> pakai foto desktop
+  const [posterFail, setPosterFail] = useState(false); // foto desktop juga belum ada -> tidak menampilkan foto
   const [near, setNear] = useState(false); // video baru diunduh saat section mendekati layar (hemat data & CPU di beranda)
   const [vis, setVis] = useState(false); // video hanya diputar saat terlihat
   const wantMobile = portrait && !!site.momentsVideoMobile && !mobileFail;
   const src = wantMobile ? site.momentsVideoMobile : (site.momentsVideo || site.momentsVideoMobile);
+  /* Foto pengganti selama video loading (site.momentsPoster & site.momentsPosterMobile di content.js), dipilih dengan orientasi yang sama seperti video */
+  const wantPosterMobile = portrait && !!site.momentsPosterMobile && !posterMobileFail;
+  const poster = wantPosterMobile ? site.momentsPosterMobile : (site.momentsPoster || '');
+
+  // ganti video (layar diputar) -> tampilkan foto lagi sampai video baru siap
+  useEffect(() => { setReady(false); }, [src]);
 
   useEffect(() => {
     const el = root.current;
@@ -268,12 +306,25 @@ export function Moments() {
     <section className={`moments ${paused ? 'paused' : ''}`} ref={root} aria-label="Momen VYRÉZTA">
       <div className={`mo-bg ${src ? 'has-video' : ''}`}>
         {src ? (
-          <video ref={video} src={near ? src : undefined} preload="none" autoPlay muted loop playsInline onError={() => { if (wantMobile) setMobileFail(true); }} />
+          <video ref={video} src={near ? src : undefined} preload="none" autoPlay muted loop playsInline
+            onLoadedData={() => setReady(true)} onPlaying={() => setReady(true)}
+            onError={() => { if (wantMobile) setMobileFail(true); }} />
         ) : (
           <>
             <div className="mo-sun" />
             <VMark className="mo-mark" />
           </>
+        )}
+        {poster && !posterFail && (
+          <img
+            key={poster}
+            className={`mo-poster ${src && ready ? 'hide' : ''}`}
+            src={poster}
+            alt=""
+            decoding="async"
+            draggable="false"
+            onError={() => { if (wantPosterMobile) setPosterMobileFail(true); else setPosterFail(true); }}
+          />
         )}
       </div>
       <div className="mo-in">

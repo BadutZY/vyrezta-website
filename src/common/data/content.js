@@ -18,6 +18,11 @@ export const site = {
   desc: 'Jikou Kimmy sejak Trainee',
   momentsVideo: '/home/videos/jikou-kimmy.mp4',
   momentsVideoMobile: '/home/videos/jikou-kimmy-mobile.mp4',
+  // Foto pengganti selama video Kimmy Moment masih loading. Taruh fotonya di folder public/home/fotos/ dengan nama persis seperti ini.
+  // Desktop / layar mendatar (disarankan 16:9, mis. 1920x1080) dan Mobile / layar tegak (disarankan 9:16, mis. 1080x1920).
+  // Jika file mobile belum ada, otomatis memakai foto desktop. Jika keduanya belum ada, yang tampil tetap latar merah seperti biasa.
+  momentsPoster: '/home/fotos/kimmy-moment-desktop.webp',
+  momentsPosterMobile: '/home/fotos/kimmy-moment-mobile.webp',
   socials: [
     { id: 'x', label: 'X', href: 'https://x.com/VYREZTA' },
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/vyrezta/' },
@@ -52,10 +57,14 @@ export const navItems = [
   {
     id: 'merch',
     label: 'Merchandise',
+    groups: [
+      { id: 'vyrezta', label: 'VYRÉZTA' },
+      { id: 'jkt48', label: 'JKT48' },
+    ],
     children: [
-      { label: 'Feed Me', desc: 'Merchandise pertama, penuh kelucuan', to: 'merch-feedme' },
-      { label: 'Stay Alive', desc: 'Merchandise kedua, tetap bertahan bersama', to: 'merch-stayalive' },
-      { label: 'Birthday T-Shirt', desc: 'Kimmy Birthday Edition 2026', to: 'merch-birthday' },
+      { group: 'vyrezta', label: 'Feed Me', desc: 'Merchandise pertama, penuh kelucuan', to: 'merch-feedme' },
+      { group: 'vyrezta', label: 'Stay Alive', desc: 'Merchandise kedua, tetap bertahan bersama', to: 'merch-stayalive' },
+      { group: 'jkt48', label: 'Birthday T-Shirt 2026', desc: 'Birthday T-Shirt 2026, merchandise resmi JKT48', to: 'merch-birthday' },
     ],
   },
   {

@@ -70,6 +70,19 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
   const on = (c) => c.to === route || (c.also && c.also.includes(route)); // `also` = halaman turunan (mis. detail berita)
   const isActive = (n) => (n.children ? n.children.some(on) : n.to === route);
 
+  /* Satu baris item di dropdown desktop */
+  const renderItem = (c) =>
+    c.soon ? (
+      <span key={c.label} className="dd-item soon" role="menuitem" aria-disabled="true">
+        <b>{c.label}</b><small>{c.desc}</small><em>Segera</em>
+      </span>
+    ) : (
+      <a key={c.label} href={ROUTE_PATH[c.to]} role="menuitem" onClick={go(c.to)} className={`dd-item ${on(c) ? 'on' : ''}`}>
+        <b>{c.label}</b><small>{c.desc}</small>
+        <Icon name="arrow" size={15} className="dd-arrow" />
+      </a>
+    );
+
   useScrollLock(open);
 
   useEffect(() => {
@@ -146,18 +159,21 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
                   <Icon name="chevronDown" size={13} stroke={3} className="nav-caret" />
                   <VMark className="nav-dot" mono />
                 </button>
-                <div className="dd-panel" role="menu">
-                  {n.children.map((c) =>
-                    c.soon ? (
-                      <span key={c.label} className="dd-item soon" role="menuitem" aria-disabled="true">
-                        <b>{c.label}</b><small>{c.desc}</small><em>Segera</em>
-                      </span>
-                    ) : (
-                      <a key={c.label} href={ROUTE_PATH[c.to]} role="menuitem" onClick={go(c.to)} className={`dd-item ${on(c) ? 'on' : ''}`}>
-                        <b>{c.label}</b><small>{c.desc}</small>
-                        <Icon name="arrow" size={15} className="dd-arrow" />
-                      </a>
-                    )
+                <div className={`dd-panel ${n.groups ? 'has-groups' : ''}`} role="menu">
+                  {n.groups ? (
+                    /* Menu berkelompok (mis. Merchandise): tiap kelompok punya judul, tanda, dan keterangan sendiri */
+                    n.groups.map((g) => (
+                      <div key={g.id} className={`dd-group g-${g.id}`}>
+                        <div className="dd-group-head">
+                          <span className="dd-group-title">{g.label}</span>
+                          {g.tag && <em className="dd-group-tag">{g.tag}</em>}
+                        </div>
+                        {g.note && <p className="dd-group-note">{g.note}</p>}
+                        {n.children.filter((c) => c.group === g.id).map(renderItem)}
+                      </div>
+                    ))
+                  ) : (
+                    n.children.map(renderItem)
                   )}
                 </div>
               </div>
@@ -203,13 +219,19 @@ export function Navbar({ theme, onTheme, scrolled, route }) {
                 </button>
                 <div className="drawer-sub">
                   <div>
-                    {n.children.map((c) =>
-                      c.soon ? (
-                        <span key={c.label} className="soon">{c.label}<em>Segera</em></span>
-                      ) : (
-                        <a key={c.label} href={ROUTE_PATH[c.to]} onClick={go(c.to)} className={on(c) ? 'on' : ''} tabIndex={open && sub === n.id ? 0 : -1}>{c.label}</a>
-                      )
-                    )}
+                    {(n.groups || [{ id: '', label: '', note: '' }]).map((g) => (
+                      <div key={g.id} className="drawer-subgroup">
+                        {g.label && <p className="drawer-sub-title">{g.label}{g.tag && <em>{g.tag}</em>}</p>}
+                        {g.note && <p className="drawer-sub-note">{g.note}</p>}
+                        {n.children.filter((c) => !n.groups || c.group === g.id).map((c) =>
+                          c.soon ? (
+                            <span key={c.label} className="soon">{c.label}<em>Segera</em></span>
+                          ) : (
+                            <a key={c.label} href={ROUTE_PATH[c.to]} onClick={go(c.to)} className={on(c) ? 'on' : ''} tabIndex={open && sub === n.id ? 0 : -1}>{c.label}</a>
+                          )
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
