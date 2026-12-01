@@ -13,7 +13,7 @@ export const site = {
     '/home/fotos/kimmy-home2.webp',
     '/home/fotos/kimmy-home3.webp'
   ],
-  joinLink: 'https://docs.google.com/forms/d/e/1FAIpQLScaAiTa0MDBkZwvG2Dg0TnivoYh_Z8OOk5lvNvc_m2MA7IA5g/closedform',
+  joinLink: '', // dikosongkan: website ini proyek portofolio, tidak menerima pendaftaran apa pun
   judul: 'Kimmy Moment',
   desc: 'Jikou Kimmy sejak Trainee',
   momentsVideo: '/home/videos/jikou-kimmy.mp4',
@@ -23,11 +23,8 @@ export const site = {
   // Jika file mobile belum ada, otomatis memakai foto desktop. Jika keduanya belum ada, yang tampil tetap latar merah seperti biasa.
   momentsPoster: '/home/fotos/kimmy-moment-desktop.webp',
   momentsPosterMobile: '/home/fotos/kimmy-moment-mobile.webp',
-  socials: [
-    { id: 'x', label: 'X', href: 'https://x.com/VYREZTA' },
-    { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/vyrezta/' },
-    { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@vyrezta_id' }
-  ],
+  // Dikosongkan: website ini bukan platform resmi VYRÉZTA, jadi tidak boleh menautkan ke akun resmi fanbase yang asli.
+  socials: [],
 };
 
 // Header: Home + About (dropdown) + Project (dropdown). Tambah menu baru di sini.
@@ -132,7 +129,7 @@ export const quickLinks = [
 export const corners = [
   { kicker: 'Perjalanan', title: 'Milestone', desc: 'Jejak langkah perjalanan karier dari awal hingga hari ini.', icon: 'flag', tone: 'crimson', link: 'about-kimmy' },
   { kicker: 'Foto', title: 'Galeri Foto', desc: 'Koleksi foto berkualitas tinggi momen panggung, event, dan keseharian.', icon: 'image', tone: 'light', link: 'gallery' },
-  { kicker: 'Merch', title: 'Merchandise', desc: 'Kaos dan merchandise resmi VYRÉZTA.', icon: 'shirt', tone: 'dark', link: 'merch-feedme' },
+  { kicker: 'Merch', title: 'Merchandise', desc: 'Contoh halaman merchandise (simulasi, tidak diperjualbelikan).', icon: 'shirt', tone: 'dark', link: 'merch-feedme' },
   { kicker: 'Project', title: 'Project', desc: 'Project yang kami buat untuk Kimmy.', icon: 'camera', tone: 'light', link: 'project-nalura' },
   { kicker: 'Anggota', title: 'Gabung VYRÉZTA', desc: 'Bergabung bersama kami.', icon: 'users', tone: 'dark', link: 'gabung' },
 ];
@@ -140,14 +137,14 @@ export const corners = [
 
 export const news = [
   {
-    tag: 'Pernyataan resmi',
+    tag: 'Contoh konten',
     date: '4 November 2026',
     title: 'Pernyataan VYRÉZTA mengenai privasi dan batasan personal',
     body:
       'Kami memahami antusiasme teman-teman dalam mengikuti berbagai aktivitas. Namun penting untuk diingat bahwa tidak semua hal yang kita temukan di media sosial perlu menjadi konsumsi publik. Setiap individu memiliki ruang personal dan hak untuk menentukan apa yang dibagikan.',
   },
   {
-    tag: 'Resmi',
+    tag: 'Contoh konten',
     date: '21 Juli 2026',
     title: 'Laporan kas semester pertama',
     body:
@@ -165,7 +162,7 @@ export const news = [
     date: '19 Mei 2026',
     title: 'Keanggotaan gelombang pertama dibuka',
     body:
-      'Pendaftaran anggota gelombang pertama resmi dibuka. Pantau kanal resmi untuk syarat dan tata cara pendaftaran yang lengkap.',
+      'Contoh konten simulasi. Website ini tidak membuka pendaftaran anggota dalam bentuk apa pun.',
   },
 ];
 
@@ -173,7 +170,7 @@ export const timeline = [
   { year: '2023', title: 'Awal perjalanan', desc: 'Langkah pertama dimulai dan dukungan pertama berdatangan.' },
   { year: '2024', title: 'Komunitas tumbuh', desc: 'Fanbase terbentuk dan kegiatan pertama berhasil digelar.' },
   { year: '2025', title: 'Semakin Tumbuh', desc: 'Fanbase kami semakin tumbuh seiring berjalannya waktu' },
-  { year: '2026', title: 'Terbang lebih tinggi', desc: 'Website resmi, keanggotaan resmi, dan program yang kian lengkap.' },
+  { year: '2026', title: 'Terbang lebih tinggi', desc: 'Website simulasi dan program yang kian lengkap.' },
 ];
 
 // Target link: 'nama-route' (halaman, ada di ROUTE_PATH) atau id section di Home.
@@ -195,11 +192,11 @@ export const footerCols = [
 ---------------------------------------------------------------- */
 export const marquees = {
   // di antara Hero dan section "Informasi Terkini" (pita tunggal)
-  hero: ['Fanbase Victoria Kimberly', 'Est. 2023', 'Pengumuman resmi', 'Info open member', 'VYRÉZTA'],
+  hero: ['Fanbase Victoria Kimberly', 'Est. 2023', 'Proyek portofolio', 'Simulasi desain', 'VYRÉZTA'],
   // di antara "Informasi Terkini" dan "Eksplorasi seluruh sudut"
   explore: {
-    a: ['Jelajahi VYRÉZTA', 'Milestone Kimmy', 'Galeri foto', 'Merchandise resmi', 'VYRÉZTA'],
-    b: ['Project untuk Kimmy', 'Daftar member', 'Gabung VYRÉZTA', 'VYRÉZTA'],
+    a: ['Jelajahi VYRÉZTA', 'Milestone Kimmy', 'Galeri foto', 'Contoh merchandise', 'VYRÉZTA'],
+    b: ['Project untuk Kimmy', 'Eksplorasi desain', 'Portofolio pribadi', 'VYRÉZTA'],
   },
   // di antara "Kalender Kegiatan" dan "Featured Videos"
   video: {

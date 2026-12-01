@@ -7,7 +7,7 @@ export const J = {
   accent: 'News',
   subtitle: 'Semua update terbaru dari VYRÉZTA dan VYRÉZTA Family',
   hint: 'Tap untuk detail lebih lanjut',
-  link: 'https://docs.google.com/forms/d/e/1FAIpQLScaAiTa0MDBkZwvG2Dg0TnivoYh_Z8OOk5lvNvc_m2MA7IA5g/closedform',
+  link: '', // dikosongkan: tidak ada pendaftaran lewat website simulasi ini
   cards: [
     {
       icon: 'chat',
@@ -34,5 +34,6 @@ export const J = {
     title: 'Stay Connected!',
     desc: 'Jangan sampai ketinggalan update terbaru dari VYRÉZTA Family',
     cta: 'Join VYRÉZTA Family',
+    note: 'Halaman ini hanya contoh desain. Tidak ada pendaftaran yang dibuka melalui website ini.',
   },
 };

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import Icon, { socialIcon } from '../../common/components/Icons';
+import Icon from '../../common/components/Icons';
+import { DisclaimerFooter } from '../../common/components/Disclaimer';
 import { VMark } from '../../common/components/Logo';
 import { Button, Reveal, SectionHead } from '../../common/components/Common';
 import { footerCols, site } from '../../common/data/content';
@@ -106,12 +107,7 @@ export function Footer() {
 
         <h2 className="foot-title">Terbang bersama,<br /><em>VYRÉZTA!</em></h2>
 
-        <p className="follow">Ikuti {site.name}</p>
-        <div className="socials">
-          {site.socials.map((s) => (
-            <a key={s.id} target="_blank" rel="noopener noreferrer" href={s.href} aria-label={s.label} title={s.label}><Icon name={socialIcon[s.id]} size={20} /></a>
-          ))}
-        </div>
+        <DisclaimerFooter />
       </div>
 
       <div className="foot-end">
@@ -121,7 +117,7 @@ export function Footer() {
           </svg>
         </div>
         <div className="foot-bot">
-          <span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span>
+          <span>Proyek simulasi desain untuk portofolio pribadi. Bukan platform resmi {site.name}.</span>
         </div>
       </div>
     </footer>

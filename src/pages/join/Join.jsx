@@ -45,15 +45,19 @@ export default function Join() {
         <Reveal className="jn-stay" delay={160}>
           <h3>{J.stay.title}</h3>
           <p>{J.stay.desc}</p>
-          <Button
-            variant="red"
-            icon="arrowUpRight"
-            target="_blank"
-            href={J.link}
-            className="jn-join"
-          >
-            {J.stay.cta}
-          </Button>
+          {J.link ? (
+            <Button
+              variant="red"
+              icon="arrowUpRight"
+              target="_blank"
+              href={J.link}
+              className="jn-join"
+            >
+              {J.stay.cta}
+            </Button>
+          ) : (
+            <p className="jn-note"><b>{J.stay.note}</b></p>
+          )}
         </Reveal>
       </div>
     </main>

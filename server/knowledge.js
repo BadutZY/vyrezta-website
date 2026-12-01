@@ -64,12 +64,12 @@ const sec = (title, body) => `\n## ${title}\n${body.trim()}\n`;
 function general() {
   const nav = navItems.map((n) => (n.children ? `${n.label}: ${n.children.map((c) => `${c.label} (${c.desc})`).join('; ')}` : n.label));
   return sec('INFO UMUM WEBSITE', `
-Nama: ${site.name} (dibaca "Vyrézta"), ${site.tagline} ${site.established}. Website resmi fanbase Victoria Kimberly (Kimmy).
+Nama: ${site.name} (dibaca "Vyrézta"), ${site.tagline} ${site.established}. Website ini BUKAN platform resmi, tidak dikelola oleh, dan tidak berafiliasi dengan pihak official fanbase VYRÉZTA yang asli. Website ini murni proyek simulasi atau eksplorasi desain untuk portofolio pribadi pengembang. Desain antarmuka (UI/UX) terinspirasi dari Cavallery. Jika ditanya soal keanggotaan, pendaftaran, atau merchandise, jawab bahwa website ini tidak menyediakannya.
 Sapaan di Beranda: "Home of ${site.name}'s". Teks sambutan: "From first support to endless memories. ${site.name} menyambut setiap pendukung dengan kehangatan yang sama, menciptakan kenangan indah di setiap babak berikutnya."
 Footer: "${site.name}. Hadir untuk mendukung, merayakan, dan berbagi setiap langkah perjalanan bersama." dengan slogan "Terbang bersama, VYRÉZTA!"
 Tema tampilan: website punya mode terang dan gelap (tombol tema di header).
 Menu header: ${nav.join(' | ')}.
-Media sosial resmi VYRÉZTA: ${site.socials.map((s) => `${s.label} ${s.href}`).join(' | ')}.
+Website ini tidak menautkan ke media sosial fanbase mana pun.
 Nama lama: fanbase ini sebelumnya bernama GROVY. Pengumuman utama di Beranda (${announcement.date}, ${announcement.place}) berjudul "${announcement.title}".
 Isi pengumuman: "${clean(announcement.body)}" Tautan selengkapnya: ${announcement.selengkapnya}
 Angka yang ditampilkan di Beranda: ${stats.map((s) => `${s.value}${s.suffix} ${s.label}`).join(', ')}.

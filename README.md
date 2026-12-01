@@ -4,7 +4,9 @@
 
 # VYRÉZTA
 
-**Website Resmi Fanbase VYRÉZTA - Rumah bagi Seluruh Pendukung Kimmy**
+**Proyek Simulasi Desain VYRÉZTA (BUKAN website resmi) - untuk portofolio pribadi**
+
+> **Disclaimer:** Website ini bukan platform resmi, tidak dikelola oleh, dan tidak berafiliasi dengan pihak official fanbase VYRÉZTA yang asli. Murni proyek simulasi/eksplorasi desain untuk portofolio pribadi. UI/UX terinspirasi dari dan digunakan dengan izin terbatas dari Tim IT Cavallery. **Dilarang dipublikasikan ke publik atau dikomersialkan** (hanya untuk lamaran kerja/pratinjau tertutup ke perekrut). Dilarang memakai aset, data, API, atau source code milik Cavallery.
 
 [![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen?style=for-the-badge)]()
 [![Platform](https://img.shields.io/badge/Platform-Web-0078D6?style=for-the-badge)]()
@@ -42,7 +44,7 @@
 
 ## Tentang
 
-VYRÉZTA adalah fanbase resmi untuk Victoria Kimberly (Kimmy) dari JKT48. Website ini menjadi pusat informasi komunitas: profil Kimmy, perjalanan project fanbase, merchandise, galeri, jadwal show, siaran langsung, dan berita resmi JKT48.
+Proyek ini adalah simulasi website fanbase untuk Victoria Kimberly (Kimmy) dari JKT48 (bukan fanbase resmi). Website ini menjadi pusat informasi komunitas: profil Kimmy, perjalanan project fanbase, merchandise, galeri, jadwal show, siaran langsung, dan berita resmi JKT48.
 
 Tampilan terinspirasi gaya Cavallery (tipografi Anton raksasa, teks outline, pita marquee silang, kartu terang dan gelap) dengan palet warna VYRÉZTA. Website berjalan sebagai aplikasi satu halaman dengan router History API (URL bersih tanpa tanda #), sehingga hosting perlu mengembalikan index.html untuk semua alamat halaman (sudah diatur lewat rewrites di vercel.json). Data dinamis (jadwal, media sosial, live, berita, replay, chatbot) dilayani oleh fungsi server yang menyimpan semua API key, sehingga tidak ada kunci rahasia yang sampai ke browser.
 

@@ -48,7 +48,7 @@ export function Info() {
       <div className="info-grid">
         <div>
           <SectionHead eyebrow="Agenda & pengumuman" title="Informasi" accent="Terkini" ghost="TERKINI"
-            desc="Pengumuman resmi komunitas, info open member, kopdar, serta kegiatan terbaru VYRÉZTA." />
+            desc="Contoh pengumuman, info kegiatan, dan konten simulasi untuk kebutuhan portofolio desain." />
           <p className="count"><b>01</b> pengumuman aktif</p>
           <ul className="quick">
             {quickLinks.map((q, i) => (

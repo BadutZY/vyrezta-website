@@ -539,16 +539,18 @@ function Gallery() {
             </Reveal>
           ))}
         </div>
-        <Reveal className="vy-follow">
-          <span>{G.followLabel}</span>
-          <div>
-            {site.socials.filter((s) => s.id !== 'youtube').map((s) => (
-              <a key={s.id} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
-                <Icon name={socialIcon[s.id]} size={17} /><b>{s.label}</b>
-              </a>
-            ))}
-          </div>
-        </Reveal>
+        {site.socials.length > 0 && (
+          <Reveal className="vy-follow">
+            <span>{G.followLabel}</span>
+            <div>
+              {site.socials.filter((s) => s.id !== 'youtube').map((s) => (
+                <a key={s.id} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
+                  <Icon name={socialIcon[s.id]} size={17} /><b>{s.label}</b>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        )}
       </div>
       {modal}
     </section>

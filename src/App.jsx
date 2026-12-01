@@ -7,6 +7,7 @@ import { Footer, Videos } from './pages/home/Sections2';
 import { marquees } from './common/data/content';
 import { goTo, installLinkInterceptor, prefersReducedMotion, takePendingSection, useRoute, useScrolled, useTheme } from './common/hooks/hooks';
 import { VMark } from './common/components/Logo';
+import { DisclaimerNotice, DisclaimerSection } from './common/components/Disclaimer';
 import Icon from './common/components/Icons';
 
 /* CSS halaman lain (src/common/styles/pages.js) dimuat bersama kode halamannya, bukan di beranda (hemat ±290 KB CSS di HP). */
@@ -238,6 +239,7 @@ export default function App() {
       ) : (
         <main>
           <Hero ready={ready} />
+          <DisclaimerSection />
           <Marquee items={marquees.hero} variant="red" tilt={-1.2} />
           <Info />
           <CrossMarquee {...marquees.explore} />
@@ -252,6 +254,7 @@ export default function App() {
       </Suspense>
 
       <Footer />
+      <DisclaimerNotice active={ready} />
       {chatOn && (
         <Suspense fallback={null}>
           <ChatWidget ready={ready} />

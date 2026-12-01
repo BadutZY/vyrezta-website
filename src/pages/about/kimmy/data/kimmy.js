@@ -8,7 +8,7 @@
 
 export const kimmy = {
   name: 'KIMMY',
-  subName: 'Official Kimmy Profile',
+  subName: 'Kimmy Fan Profile',
   eyebrow: 'Profil · Kimmy',
   followUrl: '#',
   photo: '/about-kimmy/fotos/kimmy2.jfif',
@@ -51,13 +51,13 @@ export const kimmy = {
     // (taruh file di public/images/about-kimmy/setlist/). Kosong = placeholder.
     setlists: [
       { title: 'Pertaruhan Cinta', photo: 'https://images.genius.com/1cc0b5fb65b4a34c97e85363a7a8b5ea.1000x1000x1.png' },
-      { title: 'Passion 200%', photo: 'https://cavallery.id/images/passion.jpg' },
+      { title: 'Passion 200%', photo: '' },
       { title: 'Ramune No Namikata', photo: 'https://i1.sndcdn.com/artworks-zlqyEUnbc3NMUlcn-RyxjyA-t240x240.jpg' },
-      { title: 'Renai Kinshi Jourei', photo: 'https://cavallery.id//images/rkj.jpg' },
-      { title: 'Te wo Tsunaginagara', photo: 'https://cavallery.id/images/twt.jpg' },
+      { title: 'Renai Kinshi Jourei', photo: '' },
+      { title: 'Te wo Tsunaginagara', photo: '' },
       { title: 'Kira-Kira Girls', photo: 'https://pbs.twimg.com/media/G53vOrYaUAAw1wU?format=jpg&name=large' },
       { title: 'Aitakatta', photo: 'https://t2.genius.com/unsafe/781x0/https%3A%2F%2Fimages.genius.com%2F47f1868f021877bd97e8660369c99676.1000x1000x1.jpg' },
-      { title: 'Pajama Drive', photo: 'https://cavallery.id/images/pajama.jpg' },
+      { title: 'Pajama Drive', photo: '' },
     ],
   },
   // Social media kini diatur di src/pages/about/kimmy/data/kimmySocial.js

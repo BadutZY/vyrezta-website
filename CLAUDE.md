@@ -6,7 +6,7 @@ Dokumen ini dibaca Claude Code di awal setiap sesi. Isinya menjelaskan apa proye
 
 ## 1. Ringkasan Proyek
 
-- **Nama:** VYRÉZTA (dibaca "Vyrézta"), website resmi fanbase Victoria Kimberly (Kimmy), member JKT48.
+- **Nama:** VYRÉZTA (dibaca "Vyrézta"), proyek SIMULASI/portofolio pribadi (BUKAN website resmi fanbase) bergaya fanbase Victoria Kimberly (Kimmy), member JKT48. Izin terbatas dari Tim IT Cavallery: tidak boleh dipublikasikan ke publik atau dikomersialkan, disclaimer + kredit Cavallery wajib tampil di halaman utama dan footer (src/common/data/disclaimer.js), tidak boleh memakai aset/data/API/source code Cavallery, dan tidak boleh ada tautan ke akun resmi fanbase asli.
 - **Jenis:** Aplikasi satu halaman (SPA) React 19 + Vite 6, JavaScript murni (tanpa TypeScript), tanpa library UI dan tanpa Tailwind.
 - **Backend:** Fungsi server di folder `server/`, dibungkus Vercel Functions di `api/`. Saat `dev`, plugin di `vite.config.js` menyajikan route yang sama.
 - **Layanan luar:** JKT48 Connect (jadwal, sosmed, live, berita), YouTube Data API v3, Supabase (penyimpanan jadwal), Google Gemini (chatbot), CDN IDN Live dan Showroom (video).

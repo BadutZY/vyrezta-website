@@ -149,18 +149,18 @@ export const steps = {
   list: [
     {
       icon: 'ig',
-      title: 'Follow Media Sosial Resmi VYRÉZTA',
-      text: 'Terhubung dengan Instagram, Twitter/X, dan channel resmi kami lainnya untuk tetap mendapat informasi tentang semua pengumuman dan update.',
+      title: 'Contoh Langkah: Ikuti Media Sosial',
+      text: 'Bagian ini hanya contoh alur untuk keperluan desain. Website ini tidak terhubung dengan akun media sosial resmi VYRÉZTA yang asli.',
     },
     {
       icon: 'calendar',
       title: 'Tunggu Pengumuman Open Member',
-      text: 'Registrasi keanggotaan resmi dibuka secara berkala. Semua pengumuman akan dibagikan eksklusif melalui akun media sosial resmi kami.',
+      text: 'Contoh alur simulasi. Website ini tidak membuka registrasi keanggotaan apa pun.',
     },
     {
       icon: 'send',
       title: 'Isi Formulir Registrasi',
-      text: 'Ketika registrasi dibuka, lengkapi formulir resmi yang disediakan melalui channel kami. Pastikan semua informasi akurat dan lengkap.',
+      text: 'Contoh alur simulasi. Tidak ada formulir registrasi yang aktif pada website ini.',
     },
     {
       icon: 'clock',
@@ -169,12 +169,12 @@ export const steps = {
     },
     {
       icon: 'check',
-      title: 'Konfirmasi Resmi',
-      text: 'Anggota yang disetujui akan menerima konfirmasi resmi dan instruksi untuk bergabung dengan platform komunitas internal dan aktivitas.',
+      title: 'Konfirmasi',
+      text: 'Contoh alur simulasi. Tidak ada keanggotaan yang diproses melalui website ini.',
     },
   ],
   noteTitle: 'Catatan Penting',
-  note: 'VYRÉZTA tidak menerima aplikasi keanggotaan di luar periode Open Member resmi. Formulir atau klaim registrasi dari sumber tidak resmi harus diabaikan.',
+  note: 'Website ini BUKAN platform resmi VYRÉZTA dan tidak menerima aplikasi keanggotaan. Untuk info keanggotaan yang sebenarnya, hubungi pihak official fanbase VYRÉZTA yang asli.',
 };
 
 export const afterJoin = {
